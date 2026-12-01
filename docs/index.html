@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Reviewer Quiz</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2563eb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Reviewer Quiz"><link rel="apple-touch-icon" href="icon-180.png"><link href="https://fonts.googleapis.com/css2?family=Caveat&family=Lora&family=Orbitron&family=Pacifico&family=Press+Start+2P&family=Roboto+Slab&display=swap" rel="stylesheet">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Reviewer Quiz</title><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" crossorigin="anonymous"><script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" crossorigin="anonymous"></script><meta name="theme-color" content="#2563eb"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Reviewer Quiz"><link rel="apple-touch-icon" href="icon-180.png"><link href="https://fonts.googleapis.com/css2?family=Caveat&family=Lora&family=Orbitron&family=Pacifico&family=Press+Start+2P&family=Roboto+Slab&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fff;--fg:#1a1a1a;--card:#f2f3f5;--ac:#2563eb;--ok:#16a34a;--bad:#dc2626;--okt:#15803d;--badt:#b91c1c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -11,7 +11,7 @@ h2{margin:14px 0}button,textarea,input{font:inherit;color:inherit}
 .row{display:flex;gap:8px}.row .b{text-align:center}textarea{width:100%;height:240px;background:var(--card);border:0;border-radius:12px;padding:10px}
 input{width:100%;background:var(--card);border:0;border-radius:12px;padding:12px;margin-bottom:8px}
 .g{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.g button{padding:10px 0;border-radius:10px;border:2px solid transparent;background:var(--card);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .12s ease,box-shadow .15s ease}.g button:hover{transform:translateY(-2px);box-shadow:0 5px 10px rgba(0,0,0,.28)}.g button:active{transform:scale(.92)}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-small{opacity:.75}.xw{color:var(--badt);border-left:3px solid var(--bad);padding-left:8px;margin-top:8px}.xr{color:var(--okt);border-left:3px solid var(--ok);padding-left:8px;margin-top:8px}.hd-ok{color:var(--okt)}.hd-bad{color:var(--badt)}.cg{display:block}.grid .cg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid .cg .b{margin:0}.bar{height:6px;background:var(--card);border-radius:4px;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac);border-radius:4px}.shk{animation:shk .4s}@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}.glow .ok{animation:gl 1.1s infinite alternate}@keyframes gl{to{box-shadow:0 0 16px var(--ok)}}.half{display:inline-block;width:calc(50% - 6px);margin-right:4px;text-align:center}.ex{background:var(--card);border-radius:12px;padding:12px;margin-top:8px}
+small{opacity:.75}.xw{color:var(--badt);border-left:3px solid var(--bad);padding-left:8px;margin-top:8px}.xr{color:var(--okt);border-left:3px solid var(--ok);padding-left:8px;margin-top:8px}.hd-ok{color:var(--okt)}.hd-bad{color:var(--badt)}.cg{display:block}.grid .cg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid .cg .b{margin:0}.bar{height:6px;background:var(--card);border-radius:4px;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac);border-radius:4px}.shk{animation:shk .4s}@keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}.glow .ok{animation:gl 1.1s infinite alternate}@keyframes gl{to{box-shadow:0 0 16px var(--ok)}}.fi{padding:6px 0;border-bottom:1px solid rgba(127,127,127,.18)}.fx{overflow-x:auto;overflow-y:hidden}.fx .katex-display{margin:.2em 0;text-align:left}.fx .katex-display>.katex{text-align:left}.half{display:inline-block;width:calc(50% - 6px);margin-right:4px;text-align:center}.ex{background:var(--card);border-radius:12px;padding:12px;margin-top:8px}
 </style></head><body><div id="app">Loading…</div><script src="config.js"></script><script>
 const L='ABCD',$=document.getElementById('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let snd=localStorage.getItem('rq_snd')!=='0',AC=null;
@@ -88,7 +88,7 @@ async function doImport(){const t=document.getElementById('t').value.trim();let 
 try{const j=JSON.parse(t);qs=Array.isArray(j)?j:j.questions;title=title||j.title}catch(e){qs=parse(t)}
 if(!qs||!qs.length){alert('No questions found.');return}
 qs=qs.map(x=>({q:x.q,c:Array.from(x.c||[]).map(s=>s||''),a:x.a??null,e:x.e??'',x:x.x||null}));if(await putSet(title||'Set',qs)){view='home';render()}}
-function home(){return `<h2>Reviewer Quiz <small>v15</small></h2><button class="b" onclick="togSnd()">${snd?'🔊 Sound on':'🔇 Sound off'}</button><p><small>Level ${lvl(prof.xp)} · ${prof.xp} XP · 🪙 ${prof.cn} · 🔥 ${prof.ds||0}-day streak</small></p><div class="row"><button class="b" onclick="view='sr';render()">🔍 Search</button><button class="b" onclick="view='fm';render()">∑ Formulas</button></div><div class="row"><button class="b" onclick="view='store';render()">🛒 Store</button><button class="b" onclick="view='cfg';render()">⚙ Settings</button></div>`+(navigator.onLine?'':'<p><small>Offline: your answers are saved on this phone and will sync when you’re back online.</small></p>')+(isEd?`<button class="b p" onclick="view='imp';render()">+ Add questions</button>`:'')+bl()+
+function home(){return `<h2>Reviewer Quiz <small>v17</small></h2><button class="b" onclick="togSnd()">${snd?'🔊 Sound on':'🔇 Sound off'}</button><p><small>Level ${lvl(prof.xp)} · ${prof.xp} XP · 🪙 ${prof.cn} · 🔥 ${prof.ds||0}-day streak</small></p><div class="row"><button class="b" onclick="view='sr';render()">🔍 Search</button><button class="b" onclick="view='fm';render()">∑ Formulas</button></div><div class="row"><button class="b" onclick="view='store';render()">🛒 Store</button><button class="b" onclick="view='cfg';render()">⚙ Settings</button></div>`+(navigator.onLine?'':'<p><small>Offline: your answers are saved on this phone and will sync when you’re back online.</small></p>')+(isEd?`<button class="b p" onclick="view='imp';render()">+ Add questions</button>`:'')+bl()+
 (sets.length?sets.map(s=>{const lines=Object.keys(results).filter(u=>results[u][s.id]).map(u=>{const p=results[u][s.id];return `${u===me?'You':esc(names[u]?.name||'Someone')}: ${p.ok}/${p.g} correct · ${p.n}/${s.n} answered`}).join('<br>');
 return `<button class="b" onclick="openSet('${s.id}')"><b>${esc(s.title)}</b> <small>(${s.n} questions)</small>${lines?'<br><small>'+lines+'</small>':''}</button>`}).join(''):'<p><small>No quizzes yet.</small></p><button class="b" onclick="loadStarter()">Load the 2 starter sets</button>')}
 function imp(){return `<h2>Add questions</h2><label class="b">📄 Upload a PDF (text PDFs only)<input type="file" accept="application/pdf" onchange="pdfIn(this.files[0])" style="margin-top:6px"></label><input id="n" placeholder="Set name (optional)"><textarea id="t" placeholder="Or paste question text or JSON"></textarea><button class="b p" onclick="doImport()">Save to server</button><button class="b" onclick="view='home';render()">Cancel</button>`}
@@ -151,14 +151,53 @@ return `<div class="row"><button class="b" onclick="view='setup';render()">←</
 function fcn(ok){const K=fcq.shift();if(!ok)fcq.push(K);else{gain(2);saveP()}fcs=false;render()}
 function sr(){return `<h2>Search</h2><input id="sq" placeholder="Type a word…" oninput="doSearch(this.value)"><div id="sres"></div><button class="b" onclick="view='home';render()">Back</button>`}
 function doSearch(v){v=v.trim().toLowerCase();const out=[];if(v.length>1)for(const s of sets)Q(s).forEach(q=>{if(out.length<40&&(q.q+' '+q.c.join(' ')).toLowerCase().includes(v))out.push(`<details class="b"><summary>${esc(q.q)} <small>(${esc(s.title)})</small></summary><p><b>Answer:</b> ${esc(q.c[L.indexOf(q.a)]||'no key')}</p>${q.e?'<small>'+esc(q.e)+'</small>':''}</details>`)});document.getElementById('sres').innerHTML=out.join('')||'<p><small>No matches.</small></p>'}
-const FM=[['Power cycles',['Otto: η = 1 − 1/r^(k−1)','Diesel: η = 1 − [1/r^(k−1)]·(rc^k − 1)/(k(rc − 1))','Brayton: η = 1 − 1/rp^((k−1)/k)','Isentropic: T2 = T1(P2/P1)^((k−1)/k)','Rankine: η = (h1 − h2)/(h1 − hf) (pump work neglected)','mep = Wnet / Vd','Load factor = average load / peak load']],
-['Heat transfer',['Fourier: q = −kA(dT/dx)','Convection: q = hAΔT','Radiation: q = εσA T⁴, σ = 5.67×10⁻⁸ W/m²K⁴','LMTD = (ΔT1 − ΔT2)/ln(ΔT1/ΔT2)','NTU = UA/Cmin','Bi = hL/k   Nu = hL/k   Pr = μcp/k   Re = ρvD/μ']],
-['Fluids and pumps',['Water hp = Q(gpm)·H(ft)/3960','Power = ρ g Q H','Affinity: Q ∝ N, H ∝ N², P ∝ N³','Specific speed Ns = N√Q / H^0.75','Darcy: hf = f L v² /(2 g D)']],
-['Machine design',['Goodman: 1/n = σa/Se + σm/Su','Soderberg: 1/n = σm/Sy + σa/Se','Thin cylinder: σ(hoop) = pD/2t, σ(long) = pD/4t','Euler: Pcr = π²EI/L²','Shaft torsion: τ = 16T/(πd³)','Power = T·ω','Grashof: s + l ≤ p + q','Gruebler: F = 3(n − 1) − 2j','Band: F1/F2 = e^(μθ)','Disc clutch (uniform wear): T = μ Fa (ro + ri)/2']],
-['Refrigeration',['1 TR = 3.517 kW','COP = refrigerating effect / work','Carnot COP = TL/(TH − TL)   Heat pump = TH/(TH − TL)','Volumetric efficiency = 1 − c[(P2/P1)^(1/k) − 1]','Two-stage intercooler: Pi = √(P1·P2)']],
-['Units',['1 hp = 0.746 kW','1 psi = 6.895 kPa','1 bar = 100 kPa','1 gal (US) = 3.785 L','°F = 1.8°C + 32']]];
-function fm(){return `<h2>Formula sheet</h2><input placeholder="Filter…" oninput="fmf(this.value)">`+FM.map(([t,a])=>`<details open><summary><b>${t}</b></summary>${a.map(x=>`<div class="fi" style="padding:4px 0">${esc(x)}</div>`).join('')}</details>`).join('')+`<button class="b p" onclick="view='home';render()">Back</button>`}
+const FM=[['Power cycles',[
+['Otto efficiency','\\eta = 1-\\frac{1}{r^{\\,k-1}}','η = 1 − 1/r^(k−1)'],
+['Diesel efficiency','\\eta = 1-\\frac{1}{r^{\\,k-1}}\\cdot\\frac{r_c^{\\,k}-1}{k\\,(r_c-1)}','η = 1 − [1/r^(k−1)]·(rc^k − 1)/(k(rc − 1))'],
+['Brayton efficiency','\\eta = 1-\\frac{1}{r_p^{\\,(k-1)/k}}','η = 1 − 1/rp^((k−1)/k)'],
+['Isentropic temperature','T_2 = T_1\\left(\\frac{P_2}{P_1}\\right)^{\\frac{k-1}{k}}','T2 = T1(P2/P1)^((k−1)/k)'],
+['Rankine efficiency','\\eta = \\frac{h_1-h_2}{h_1-h_f}','η = (h1 − h2)/(h1 − hf)'],
+['Mean effective pressure','\\text{mep}=\\frac{W_{net}}{V_d}','mep = Wnet / Vd'],
+['Load factor','\\text{LF}=\\frac{\\text{average load}}{\\text{peak load}}','LF = average load / peak load']]],
+['Heat transfer',[
+['Fourier (conduction)','q=-kA\\,\\frac{dT}{dx}','q = −kA(dT/dx)'],
+['Convection','q=hA\\,\\Delta T','q = hAΔT'],
+['Radiation','q=\\varepsilon\\sigma A\\,T^{4},\\quad \\sigma=5.67\\times10^{-8}\\ \\mathrm{W/m^2K^4}','q = εσA T⁴'],
+['Log-mean temperature difference','\\text{LMTD}=\\frac{\\Delta T_1-\\Delta T_2}{\\ln\\left(\\Delta T_1/\\Delta T_2\\right)}','LMTD = (ΔT1 − ΔT2)/ln(ΔT1/ΔT2)'],
+['Number of transfer units','\\text{NTU}=\\frac{UA}{C_{min}}','NTU = UA/Cmin'],
+['Dimensionless numbers','Bi=\\frac{hL}{k},\\quad Nu=\\frac{hL}{k},\\quad Pr=\\frac{\\mu c_p}{k},\\quad Re=\\frac{\\rho v D}{\\mu}','Bi = hL/k, Nu = hL/k, Pr = μcp/k, Re = ρvD/μ']]],
+['Fluids and pumps',[
+['Water horsepower','\\text{WHP}=\\frac{Q_{gpm}\\,H_{ft}}{3960}','WHP = Q(gpm)·H(ft)/3960'],
+['Pump power','P=\\rho\\,g\\,Q\\,H','P = ρ g Q H'],
+['Affinity laws','\\frac{Q_2}{Q_1}=\\frac{N_2}{N_1},\\quad \\frac{H_2}{H_1}=\\left(\\frac{N_2}{N_1}\\right)^{2},\\quad \\frac{P_2}{P_1}=\\left(\\frac{N_2}{N_1}\\right)^{3}','Q ∝ N, H ∝ N², P ∝ N³'],
+['Specific speed','N_s=\\frac{N\\sqrt{Q}}{H^{3/4}}','Ns = N√Q / H^0.75'],
+['Darcy friction loss','h_f=\\frac{f\\,L\\,v^{2}}{2\\,g\\,D}','hf = f L v² /(2 g D)']]],
+['Machine design',[
+['Goodman','\\frac{1}{n}=\\frac{\\sigma_a}{S_e}+\\frac{\\sigma_m}{S_u}','1/n = σa/Se + σm/Su'],
+['Soderberg','\\frac{1}{n}=\\frac{\\sigma_m}{S_y}+\\frac{\\sigma_a}{S_e}','1/n = σm/Sy + σa/Se'],
+['Thin cylinder','\\sigma_{hoop}=\\frac{pD}{2t},\\quad \\sigma_{long}=\\frac{pD}{4t}','σhoop = pD/2t, σlong = pD/4t'],
+['Euler buckling','P_{cr}=\\frac{\\pi^{2}EI}{L^{2}}','Pcr = π²EI/L²'],
+['Shaft torsion','\\tau=\\frac{16\\,T}{\\pi d^{3}}','τ = 16T/(πd³)'],
+['Power from torque','P=T\\,\\omega','P = Tω'],
+['Grashof law','s+l\\le p+q','s + l ≤ p + q'],
+['Gruebler equation','F=3(n-1)-2j','F = 3(n − 1) − 2j'],
+['Band friction','\\frac{F_1}{F_2}=e^{\\mu\\theta}','F1/F2 = e^(μθ)'],
+['Disc clutch (uniform wear)','T=\\frac{\\mu\\,F_a\\,(r_o+r_i)}{2}','T = μFa(ro + ri)/2']]],
+['Refrigeration',[
+['Ton of refrigeration','1\\ \\text{TR}=3.517\\ \\text{kW}','1 TR = 3.517 kW'],
+['Coefficient of performance','\\text{COP}=\\frac{\\text{refrigerating effect}}{\\text{work input}}','COP = refrigerating effect / work'],
+['Carnot COP','COP_R=\\frac{T_L}{T_H-T_L},\\quad COP_{HP}=\\frac{T_H}{T_H-T_L}','COPR = TL/(TH − TL), COPHP = TH/(TH − TL)'],
+['Volumetric efficiency','\\eta_v=1-c\\left[\\left(\\frac{P_2}{P_1}\\right)^{1/k}-1\\right]','ηv = 1 − c[(P2/P1)^(1/k) − 1]'],
+['Two-stage intercooler pressure','P_i=\\sqrt{P_1\\,P_2}','Pi = √(P1·P2)']]],
+['Units',[
+['Horsepower','1\\ \\text{hp}=0.746\\ \\text{kW}','1 hp = 0.746 kW'],
+['Pressure','1\\ \\text{psi}=6.895\\ \\text{kPa},\\quad 1\\ \\text{bar}=100\\ \\text{kPa}','1 psi = 6.895 kPa, 1 bar = 100 kPa'],
+['Volume','1\\ \\text{gal (US)}=3.785\\ \\text{L}','1 gal = 3.785 L'],
+['Temperature','^{\\circ}\\mathrm{F}=1.8\\,^{\\circ}\\mathrm{C}+32','°F = 1.8°C + 32']]]];
+function tex(t,p){try{if(typeof katex!=='undefined')return katex.renderToString(t,{throwOnError:false,displayMode:true})}catch(e){}return '<code>'+esc(p)+'</code>'}
+function fm(){return `<h2>Formula sheet</h2><input placeholder="Filter…" oninput="fmf(this.value)">`+FM.map(([t,a])=>`<details open><summary><b>${t}</b></summary>${a.map(([n,l,p])=>`<div class="fi"><small>${esc(n)}</small><div class="fx">${tex(l,p)}</div></div>`).join('')}</details>`).join('')+`<button class="b p" onclick="view='home';render()">Back</button>`}
 function fmf(v){v=v.toLowerCase();document.querySelectorAll('.fi').forEach(e=>e.style.display=e.textContent.toLowerCase().includes(v)?'':'none')}
+addEventListener('load',()=>{if(view==='fm')render()});
 const STORE=[['t:sunset','Sunset theme',150],['t:ocean','Ocean theme',150],['t:neon','Neon theme',250],['f:serif','Serif font',100],['f:mono','Mono font',100],['f:round','Rounded font',100],['f:lora','Lora (book serif) font',100],['f:slab','Slab font',100],['f:hand','Handwriting font',120],['f:script','Script font',130],['f:orbitron','Orbitron (tech) font',140],['f:pixel','Pixel (retro game) font',150],['e:confetti','Effect: confetti on correct answers',200],['e:shake','Effect: screen shake on wrong answers',150],['e:glow','Effect: glowing correct answer',150],['e:fire','Effect: streak fire banner',120],['u:boost','2× XP boost (next 50 answers)',120]];
 const on=k=>prof.ow.includes('e:'+k)&&!(ui.off||[]).includes(k);
 const isEq=id=>id[0]==='t'?ui.th===id.slice(2):ui.font===id.slice(2);
@@ -169,7 +208,7 @@ function buy(id,c){const own=prof.ow.includes(id),u=id[0]==='u';
 if(id[0]==='e'&&own){const k=id.slice(2),o=ui.off||[];setUI('off',o.includes(k)?o.filter(x=>x!==k):[...o,k]);return}
 if(u||!own){if(prof.cn<c){alert('Not enough coins yet.');return}prof.cn-=c;if(u)prof.bo+=50;else prof.ow.push(id);saveP()}
 if(id[0]==='t')setUI('th',id.slice(2));else if(id[0]==='f')setUI('font',id.slice(2));else{applyUI();render()}}
-const bl=()=>bats.length?`<h3>⚔ Battles</h3>`+bats.slice(0,3).map(b=>`<button class="b" onclick="${b.mode==='coop'?'joinC':'joinB'}('${b.id}')">${b.mode==='coop'?'🤝 Boss fight: '+esc(b.boss):'⚔ '+esc(b.title)} · ${b.n} questions<br><small>started by ${b.host===me?'you':esc(b.hostName)} · tap to ${b.host===me?'open':'join'}</small></button>`).join(''):'';
+const bl=()=>bats.length?`<h3>⚔ Battles</h3>`+bats.slice(0,3).map(b=>`<div class="row"><button class="b" onclick="${b.mode==='coop'?'joinC':'joinB'}('${b.id}')">${b.mode==='coop'?'🤝 Boss fight: '+esc(b.boss):'⚔ '+esc(b.title)} · ${b.n} questions<br><small>started by ${b.host===me?'you':esc(b.hostName)} · tap to ${b.host===me?'open':'join'}</small></button><button class="b" style="width:60px;flex:none;text-align:center" onclick="delB('${b.id}')">🗑</button></div>`).join(''):'';
 async function battleAsk(){const n=parseInt(prompt('How many questions in the battle?','20'),10);if(!(n>0))return;const qs=Q(cur),ks=[...qs.keys()].filter(K=>qs[K].a);if(ks.length<2){alert('This set needs answer keys.');return}
 const sub=shuf(ks,Math.random).slice(0,n),id=String(Date.now());
 const bd={sid:cur.id,title:cur.title,sub,seed:Math.floor(Math.random()*2147483647),host:me,hostName:myName,ts:Date.now(),n:sub.length};
@@ -214,6 +253,8 @@ h+=`<h3>${esc(q.q)}</h3><div class="cg">`+pm.map((src,j)=>{const l=L[j];let cl='
 return h+(a?`<button class="b p" onclick="coNext()">Next</button>`:'')}
 function coPick(l){const b=bat.b,S=sess(bat.set,{s:b.seed,o:'c',sub:b.sub}),K=coCur,q=S.qs[K],ca=L[S.perm[K].indexOf(L.indexOf(q.a))];if(btMine.a[K])return;const ok=l===ca;btMine.a[K]=l;(btMine.ev=btMine.ev||[]).push({K,ok:ok?1:0,t:Date.now()});beep(ok);fx(ok);saveB();render()}
 function coNext(){coCur=null;render()}
+async function delB(id){if(!confirm('Delete this battle or boss fight for both of you?'))return;if(bat&&bat.id===id)leaveB();
+try{try{await fs.deleteDoc(fs.doc(DB,'battles',id,'players',me))}catch(e){}await fs.deleteDoc(fs.doc(DB,'battles',id));bats=bats.filter(b=>b.id!==id);render()}catch(e){err(e)}}
 function leaveB(){coCur=null;if(btUn){btUn();btUn=null}bat=null;btMine=null;view='home';render()}
 async function pdfIn(f){if(!f)return;const b=document.getElementById('t');b.value='Reading PDF…';
 try{if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
