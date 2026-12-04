@@ -127,13 +127,14 @@ try{await fs.setDoc(fs.doc(DB,'sets',String(ts||Date.now())),{title,ts:ts||Date.
 async function loadStarter(){let t=Date.now();for(const f of ['terms_all.json','set8_terms.json']){try{const j=await (await fetch(f)).json();await putSet(j.title,j.questions,t++)}catch(e){err(e)}}}
 addEventListener('online',()=>draw());addEventListener('offline',()=>draw());
 function draw(){if(!['imp','login','sr','fm','ed','pv','fa','bx'].includes(view))render()}
-function render(){if(view!=='quiz'&&tmr){clearInterval(tmr);tmr=0}if(view!=='bxq'&&bxTmr){clearInterval(bxTmr);bxTmr=0}$.innerHTML=({home,imp,setup,quiz,res,login,cfg,fc,sr,fm,ed,store,bt:btv,btr,cp:cpv,pv,fa,st:stv,bx:bxs,bxq,bxr,nb:nbv})[view]();padInit();
+let lastSk='',homeY=0;
+function render(){const y0=window.scrollY;if(view!=='quiz'&&tmr){clearInterval(tmr);tmr=0}if(view!=='bxq'&&bxTmr){clearInterval(bxTmr);bxTmr=0}$.innerHTML=({home,imp,setup,quiz,res,login,cfg,fc,sr,fm,ed,store,bt:btv,btr,cp:cpv,pv,fa,st:stv,bx:bxs,bxq,bxr,nb:nbv})[view]();padInit();{const sk=view+'|'+(['quiz','setup','res'].includes(view)?(cur?cur.id:'')+'|'+i+'|'+grid:'');if(sk!==lastSk){if(lastSk.startsWith('home|'))homeY=y0;lastSk=sk;window.scrollTo(0,view==='home'?homeY:0)}}
 try{const nv=document.getElementById('nav'),nh=navHtml();nv.innerHTML=nh;nv.style.display=nh?'flex':'none';document.body.classList.toggle('hasnav',!!nh);
 if(lastV!==view){lastV=view;$.classList.remove('vin');void $.offsetWidth;$.classList.add('vin')}}catch(e){}}
 let lastV='';
 const NAV=[['home','🏠','Home'],['sr','🔍','Search'],['fm','∑','Formulas'],['st','📊','Stats'],['store','🛒','Store'],['cfg','⚙','Settings']];
 function navHtml(){return NAV.some(n=>n[0]===view)?NAV.map(([v,i,t])=>`<button class="${view===v?'on':''}" onclick="view='${v}';render()"><span>${i}</span><small>${t}</small></button>`).join(''):''}
-const Q=s=>{const k=s.id+'|'+(s.v||0)+'|'+s.ts;return cache[k]||(cache[k]=JSON.parse(s.data))};
+const Q=s=>{const k=s.id+'|'+(s.v||0)+'|'+s.ts;return cache[k]||(cache[k]=fixX(JSON.parse(s.data)))};
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 function shuf(a,r){for(let k=a.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
 function sess(s,p){const qs=Q(s),r=rng(p.s);let o=p.sub?p.sub.slice():[...qs.keys()];if(p.o.includes('q'))shuf(o,r);if(p.ord)o=p.ord.slice();
@@ -227,12 +228,23 @@ toast('Building PDF…');let blob;try{const pg=[];for(const e of es)pg.push(awai
 const f=new File([blob],'solutions-notebook.pdf',{type:'application/pdf'});
 if(navigator.canShare&&/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Solutions notebook'});return}catch(x){if(x&&x.name==='AbortError')return}}
 const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='solutions-notebook.pdf';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+
+/* ===== Hint (shows the extra explanation before answering) ===== */
+let hintQ={};
+const fe=t=>'<span style="white-space:pre-wrap">'+esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')+'</span>';
+function hintHtml(k,q,hide){if(!q.e||hide)return'';const o=hintQ[k];return `<div class="hint"><button class="b" style="width:auto;display:inline-block;margin:6px 0" onclick="hintTog('${k}')">💡 ${o?'Hide hint':'Show hint'}</button>${o?`<div class="ex" style="margin:4px 0 8px"><small>${fe(q.e)}</small></div>`:''}</div>`}
+function hintTog(k){hintQ[k]=!hintQ[k];render()}
+/* Per-choice notes: some sets list the correct explanation first, then the others in order.
+   Re-key them so every note sits under its own choice letter. */
+function fixX(qs){try{qs.forEach(q=>{const X=q.x;if(!X||!/^[A-D]$/.test(q.a||''))return;if(/^Tama\b/i.test(X[q.a]||''))return;
+const ks=Object.keys(X).sort(),tk=ks.find(k=>/^Tama\b/i.test(X[k]));if(!tk)return;
+const others=['A','B','C','D'].filter(l=>l!==q.a),N={};N[q.a]=X[tk];ks.filter(k=>k!==tk).forEach((k,j)=>{if(others[j])N[others[j]]=X[k]});q.x=N})}catch(e){}return qs}
 function home(){const lv=lvl(prof.xp),a=50*(lv-1)*(lv-1),b=50*lv*lv,pc=Math.max(0,Math.min(100,Math.round(100*(prof.xp-a)/(b-a))));
 const hero=`<div class="hero"><div class="row0"><div><small>Welcome back</small><h1>${esc(myName||'Player')}</h1></div><button class="ic" onclick="togSnd()">${snd?'🔊':'🔇'}</button></div><div class="lv"><span class="badge">Lv ${lv}</span><div class="xpb"><i style="width:${pc}%"></i></div><small>${prof.xp} / ${b} XP</small></div><div class="chips"><span class="chip">🪙 ${prof.cn}</span><span class="chip">🔥 ${prof.ds||0}-day streak</span><span class="chip">🏅 ${prof.bd.length} badges</span><span class="chip">🔁 ${prof.rt||0} retries</span></div></div>`;
 const sc=s=>{const mp=results[me]&&results[me][s.id],tot=mp&&mp.sub?mp.sub.length:s.n,done=mp?Object.keys(mp.a||{}).length:0,pc2=Math.min(100,Math.round(100*done/Math.max(1,tot)));
 const chips=Object.keys(results).filter(u=>results[u][s.id]).map(u=>{const p=results[u][s.id];return `<span class="chip">${u===me?'You':esc(names[u]&&names[u].name||'Someone')} · ${p.ok}/${p.g} ✓ · Attempt ${p.r||1}</span>`}).join('');
 return `<button class="card set" onclick="openSet('${s.id}')"><div class="sh"><b>${esc(s.title)}</b><small>${s.n} questions</small></div><div class="pbar"><i style="width:${pc2}%"></i></div><div class="chips">${chips||'<span class="chip">Not started</span>'}<span class="chip">${pc2}% done</span></div></button>`};
-return hero+cdCard()+goalCard()+(navigator.onLine?'':'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>')+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+`<div class="sec">Your quizzes</div>`+(sets.length?sets.map(sc).join(''):'<p><small>No quizzes yet.</small></p><button class="b" onclick="loadStarter()">Load the 2 starter sets</button>')+`<p class="ver">Reviewer Quiz v29</p>`}
+return hero+cdCard()+goalCard()+(navigator.onLine?'':'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>')+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+`<div class="sec">Your quizzes</div>`+(sets.length?sets.map(sc).join(''):'<p><small>No quizzes yet.</small></p><button class="b" onclick="loadStarter()">Load the 2 starter sets</button>')+`<p class="ver">Reviewer Quiz v30</p>`}
 function imp(){return `<h2>Add questions</h2><label class="b">📄 Upload a PDF (text PDFs only)<input type="file" accept="application/pdf" onchange="pdfIn(this.files[0])" style="margin-top:6px"></label><input id="n" placeholder="Set name (optional)" value="${esc(impN)}"><textarea id="t" placeholder="Or paste question text or JSON">${esc(impT)}</textarea><button class="b p" onclick="doPreview()">Preview before saving</button><button class="b" onclick="view='home';render()">Cancel</button>`}
 const nk=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function doPreview(){const t=document.getElementById('t').value.trim();let title=document.getElementById('n').value.trim(),qs;impT=t;impN=title;
@@ -284,16 +296,16 @@ nav=`<div class="row qnav"><button class="b" ${i?'':'disabled'} onclick="go(i-1)
 let h=`<div class="row"><button class="b" onclick="view='setup';render()">←</button><button class="b" onclick="grid=!grid;render()">${i+1} / ${S.o.length}</button><button class="b" onclick="fin()">Finish</button></div>`+(ui.bar?`<div class="bar"><i style="width:${Math.round(100*Object.keys(p.a).length/S.o.length)}%"></i></div>`:'')+(on('fire')&&prof.st>=3?`<div class="hd-ok">🔥 ${prof.st} in a row!</div>`:'')+(live?'<div id="tm"><small>⏱</small></div>':'')+(ui.navTop?nav:'');
 if(live&&!tmr)tmr=setInterval(tick,1000);
 if(grid)return h+`<div class="g">${S.o.map((k,n)=>`<button onclick="go(${n})" style="${p.a[k]?'border-color:var(--ac)':''}">${n+1}</button>`).join('')}</div>`;
-h+=`<div class="qw"><div class="ql">${isHard(cur.id,K)?'<span class="chip">🔥 Hard question</span>':''}${p.rd&&p.rd[K]?'<span class="chip">↻ Redo</span>':''}<h3>${i+1}. ${esc(q.q)}</h3>${padHtml(cur.id+'|'+K,{id:cur.id+'|'+K,t:cur.title,n:K+1,q:q.q,ch:pm.map(src=>q.c[src]),ca:ca||'',a:a||''})}<div class="cg">`;
+h+=`<div class="qw"><div class="ql">${isHard(cur.id,K)?'<span class="chip">🔥 Hard question</span>':''}${p.rd&&p.rd[K]?'<span class="chip">↻ Redo</span>':''}<h3>${i+1}. ${esc(q.q)}</h3>${hintHtml(cur.id+'|'+K,q,live||(rt?solved:!!a))}${padHtml(cur.id+'|'+K,{id:cur.id+'|'+K,t:cur.title,n:K+1,q:q.q,ch:pm.map(src=>q.c[src]),ca:ca||'',a:a||''})}<div class="cg">`;
 pm.forEach((src,j)=>{const l=L[j];let cl='';if(live){if(l===a)cl='sel'}else if(rt){if(t.includes(l))cl=l===ca?'ok':'bad'}else if(a){if(ca)cl=l===ca?'ok':(l===a?'bad':'');else if(l===a)cl='sel'}h+=`<button class="b ${cl}" onclick="pick('${l}')"><b>${l}.</b> ${esc(q.c[src])}</button>`});h+='</div></div><div class="qr">';
 if(live){}
 else if(rt&&t){const X=q.x||{},xc=X[L[pm[L.indexOf(ca)]]];let ex=solved?'<b class="hd-ok">Correct'+(t.length>1?' (after '+(t.length-1)+' wrong '+(t.length>2?'tries':'try')+')':'')+'</b>':'<b class="hd-bad">Not quite. Try again.</b>';
 for(const w of t){if(w===ca)continue;const xw=X[L[pm[L.indexOf(w)]]];if(xw)ex+='<div class="xw"><b>You chose '+w+':</b> '+esc(xw)+'</div>'}
-if(solved){if(xc)ex+='<div class="xr"><b>Why '+ca+' is right:</b> '+esc(xc)+'</div>';if(ui.allx)ex+=oth(q,pm,ca,t);if(q.e)ex+='<br><small>'+esc(q.e)+'</small>'}h+='<div class="ex">'+ex+'</div>'}
+if(solved){if(xc)ex+='<div class="xr"><b>Why '+ca+' is right:</b> '+esc(xc)+'</div>';if(ui.allx)ex+=oth(q,pm,ca,t);if(q.e)ex+='<br><small>'+fe(q.e)+'</small>'}h+='<div class="ex">'+ex+'</div>'}
 else if(a&&ca){const X=q.x||{},xa=X[L[pm[L.indexOf(a)]]],xc=X[L[pm[L.indexOf(ca)]]],ok=a===ca;let ex='<b class="'+(ok?'hd-ok':'hd-bad')+'">'+(ok?'Correct':'Wrong. Correct answer: '+ca)+'</b>';
 if(!ok&&xa)ex+='<div class="xw"><b>Why your answer ('+a+') is wrong:</b> '+esc(xa)+'</div>';
 if(xc)ex+='<div class="xr">'+(ok?'':'<b>Why '+ca+' is right:</b> ')+esc(xc)+'</div>';if(ui.allx)ex+=oth(q,pm,ca,ok?'':a);
-if(q.e)ex+='<br><small>'+esc(q.e)+'</small>';h+='<div class="ex">'+ex+'</div>'}
+if(q.e)ex+='<br><small>'+fe(q.e)+'</small>';h+='<div class="ex">'+ex+'</div>'}
 if(a&&!ca&&!live)h+=`<div class="ex"><small>No answer key for this item.</small></div>`;
 if(p.ord&&a&&ca&&a!==ca&&!live)h+='<div class="ex"><small>↻ Missed. It will be mixed back into the remaining questions when you move on.</small></div>';h+='</div></div>';
 h+=`<div class="row" style="margin-top:8px"><button class="b" onclick="flag(${K})">${fg?'🚩 Flagged':'⚑ Flag'}</button>${isEd?`<button class="b" onclick="editQ(${K})">✎ Edit</button>`:''}</div>`;
@@ -350,14 +362,14 @@ function bxr(){const b=bx;if(!b||!b.res)return '';const r=b.res,pass=r.p>=b.pass
 return `<h2>Exam results</h2><div class="hero" style="${pass?'':'background:linear-gradient(135deg,#dc2626,#7f1d1d)'}"><small>${pass?'PASSED 🎉':'Not passed yet'}</small><h1>${r.p}%</h1><small>${r.ok} / ${r.n} correct · passing mark ${b.pass}% · ${r.ans} answered</small></div><div class="sec">By subject</div>`+
 Object.keys(r.by).map(k=>{const o=r.by[k],p=Math.round(100*o.c/o.n);return `<div class="card" style="cursor:default"><div class="sh"><b>${esc(k)}</b><small>${o.c}/${o.n}</small></div><div class="pbar"><i style="width:${p}%;${p<b.pass?'background:var(--bad)':''}"></i></div><small>${p}%</small></div>`}).join('')+
 `<div class="sec">Review your misses</div>`+b.items.map((it,n)=>{const set=sets.find(s=>s.id===it.sid);if(!set)return '';const q=Q(set)[it.K];if(it.a===q.a)return '';const ca=q.c[L.indexOf(q.a)];
-return `<div class="ex" style="margin:8px 0"><b>${n+1}. ${esc(q.q)}</b><br>${it.a?`<span class="hd-bad">Your answer: ${it.a}. ${esc(q.c[L.indexOf(it.a)])}</span>`:'<span class="hd-bad">Not answered</span>'}<br><span class="hd-ok">Correct: ${q.a}. ${esc(ca)}</span>${q.x&&q.x[q.a]?`<div class="xr">${esc(q.x[q.a])}</div>`:''}${q.e?`<br><small>${esc(q.e)}</small>`:''}</div>`}).join('')+
+return `<div class="ex" style="margin:8px 0"><b>${n+1}. ${esc(q.q)}</b><br>${it.a?`<span class="hd-bad">Your answer: ${it.a}. ${esc(q.c[L.indexOf(it.a)])}</span>`:'<span class="hd-bad">Not answered</span>'}<br><span class="hd-ok">Correct: ${q.a}. ${esc(ca)}</span>${q.x&&q.x[q.a]?`<div class="xr">${esc(q.x[q.a])}</div>`:''}${q.e?`<br><small>${fe(q.e)}</small>`:''}</div>`}).join('')+
 `<button class="b p" onclick="view='bx';render()">New exam</button><button class="b" onclick="view='home';render()">Home</button>`}
 function fcStart(){fcq=shuf([...Array(Q(cur).length).keys()],Math.random);fcs=false;view='fc';render()}
 function fc(){if(!fcq.length)return `<h2>Deck finished 🎉</h2><button class="b p" onclick="view='setup';render()">Back</button>`;const q=Q(cur)[fcq[0]],ans=q.c[L.indexOf(q.a)]||'(no answer key)';
-return `<div class="row"><button class="b" onclick="view='setup';render()">←</button><button class="b">${fcq.length} left</button></div><h3>${esc(q.q)}</h3>`+(fcs?`<div class="ex xr"><b>${esc(ans)}</b>${q.e?'<br><small>'+esc(q.e)+'</small>':''}</div><div class="row"><button class="b" onclick="fcn(false)">Again</button><button class="b p" onclick="fcn(true)">Got it +2</button></div>`:`<button class="b p" onclick="fcs=true;render()">Show answer</button>`)}
+return `<div class="row"><button class="b" onclick="view='setup';render()">←</button><button class="b">${fcq.length} left</button></div><h3>${esc(q.q)}</h3>`+(fcs?`<div class="ex xr"><b>${esc(ans)}</b>${q.e?'<br><small>'+fe(q.e)+'</small>':''}</div><div class="row"><button class="b" onclick="fcn(false)">Again</button><button class="b p" onclick="fcn(true)">Got it +2</button></div>`:`<button class="b p" onclick="fcs=true;render()">Show answer</button>`)}
 function fcn(ok){const K=fcq.shift();if(!ok)fcq.push(K);else{gain(2);saveP()}fcs=false;render()}
 function sr(){return `<h2>Search</h2><input id="sq" placeholder="Type a word…" oninput="doSearch(this.value)"><div id="sres"></div><button class="b" onclick="view='home';render()">Back</button>`}
-function doSearch(v){v=v.trim().toLowerCase();const out=[];if(v.length>1)for(const s of sets)Q(s).forEach(q=>{if(out.length<40&&(q.q+' '+q.c.join(' ')).toLowerCase().includes(v))out.push(`<details class="b"><summary>${esc(q.q)} <small>(${esc(s.title)})</small></summary><p><b>Answer:</b> ${esc(q.c[L.indexOf(q.a)]||'no key')}</p>${q.e?'<small>'+esc(q.e)+'</small>':''}</details>`)});document.getElementById('sres').innerHTML=out.join('')||'<p><small>No matches.</small></p>'}
+function doSearch(v){v=v.trim().toLowerCase();const out=[];if(v.length>1)for(const s of sets)Q(s).forEach(q=>{if(out.length<40&&(q.q+' '+q.c.join(' ')).toLowerCase().includes(v))out.push(`<details class="b"><summary>${esc(q.q)} <small>(${esc(s.title)})</small></summary><p><b>Answer:</b> ${esc(q.c[L.indexOf(q.a)]||'no key')}</p>${q.e?'<small>'+fe(q.e)+'</small>':''}</details>`)});document.getElementById('sres').innerHTML=out.join('')||'<p><small>No matches.</small></p>'}
 const FM=[['Power cycles',[
 ['Otto efficiency','\\eta = 1-\\frac{1}{r^{\\,k-1}}','η = 1 − 1/r^(k−1)'],
 ['Diesel efficiency','\\eta = 1-\\frac{1}{r^{\\,k-1}}\\cdot\\frac{r_c^{\\,k}-1}{k\\,(r_c-1)}','η = 1 − [1/r^(k−1)]·(rc^k − 1)/(k(rc − 1))'],
