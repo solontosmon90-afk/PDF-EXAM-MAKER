@@ -29,7 +29,7 @@ const BD={first:['First steps','Answer 1 question',p=>p.ta>=1],c50:['Sharp','50 
 const lvl=x=>Math.floor(Math.sqrt(x/50))+1;
 function ask(label,def){return new Promise(done=>{const old=document.getElementById('askbox');if(old)old.cancel();
 const o=document.createElement('div');o.id='askbox';o.style.cssText='position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:15vh 16px 0';
-o.innerHTML='<form style="width:100%;max-width:420px;background:var(--bg);color:var(--fg);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.4)"><label for="askin" style="display:block;margin-bottom:8px"></label><input id="askin" autocomplete="off"><div class="row"><button type="button" class="b">Cancel</button><button type="submit" class="b p">OK</button></div></form>';
+o.innerHTML='<form style="width:100%;max-width:420px;background:var(--bg);color:var(--fg);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.4)"><label for="askin" style="display:block;margin-bottom:8px;white-space:pre-line"></label><input id="askin" autocomplete="off"><div class="row"><button type="button" class="b">Cancel</button><button type="submit" class="b p">OK</button></div></form>';
 o.querySelector('label').textContent=label;const i=o.querySelector('input');i.value=def==null?'':def;
 const end=v=>{o.remove();done(v)};o.cancel=()=>end(null);o.querySelector('[type=button]').onclick=o.cancel;o.querySelector('form').onsubmit=e=>{e.preventDefault();end(i.value)};o.onkeydown=e=>{if(e.key==='Escape')end(null)};
 document.body.appendChild(o);i.focus();i.select()})}
@@ -91,7 +91,7 @@ if(mode!=='e'&&/^[A-D]\.\s/.test(l)){for(const p of l.split(/\s+(?=[A-D]\.\s)/))
 if(mode==='e')q.e+=(q.e?' ':'')+l;else if(mode==='c')q.c[last]+=' '+l;else q.q+=' '+l}
 return qs.filter(x=>x.c.filter(Boolean).length>=2)}
 async function doImport(){const t=document.getElementById('t').value.trim();let title=document.getElementById('n').value.trim(),qs;
-try{const j=JSON.parse(t);qs=Array.isArray(j)?j:j.questions;title=title||j.title}catch(e){qs=parse(t)}
+try{const j=JSON.parse(t);qs=Array.isArray(j)?j:(j.questions||j.items);title=title||j.title}catch(e){qs=parse(t)}
 if(!qs||!qs.length){alert('No questions found.');return}
 qs=qs.map(x=>({q:x.q,c:Array.from(x.c||[]).map(s=>s||''),a:x.a??null,e:x.e??'',x:x.x||null}));if(await putSet(title||'Set',qs)){view='home';render()}}
 const EXAM_M=1,EXAM_D=15;
@@ -249,8 +249,8 @@ orgBusy=true;let n=0;for(const s of a){if(!await removeSet(s))break;n++}orgBusy=
 
 function home(){const lv=lvl(prof.xp),a=50*(lv-1)*(lv-1),b=50*lv*lv,pc=Math.max(0,Math.min(100,Math.round(100*(prof.xp-a)/(b-a))));
 const hero=`<div class="hero"><div class="row0"><div><small>Welcome back</small><h1>${esc(myName||'Player')}</h1></div><button class="ic" onclick="togSnd()">${snd?'🔊':'🔇'}</button></div><div class="lv"><span class="badge">Lv ${lv}</span><div class="xpb"><i style="width:${pc}%"></i></div><small>${prof.xp} / ${b} XP</small></div><div class="chips"><span class="chip">🪙 ${prof.cn}</span><span class="chip">🔥 ${prof.ds||0}-day streak</span><span class="chip">🏅 ${prof.bd.length} badges</span><span class="chip">🔁 ${prof.rt||0} retries</span></div></div>`;
-return hero+(USE_FB&&!navigator.onLine?'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>':'')+cdCard()+goalCard()+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+library()+`<p class="ver">Reviewer Quiz v30</p>`}
-function imp(){return `<h2>Add questions</h2><label class="b">📄 Upload a PDF (text PDFs only)<input type="file" accept="application/pdf" onchange="pdfIn(this.files[0])" style="margin-top:6px"></label><input id="n" placeholder="Set name (optional)" value="${esc(impN)}"><textarea id="t" placeholder="Or paste question text or JSON">${esc(impT)}</textarea><button class="b p" onclick="doPreview()">Preview before saving</button><button class="b" onclick="view='home';render()">Cancel</button>`}
+return hero+(USE_FB&&!navigator.onLine?'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>':'')+cdCard()+goalCard()+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+library()+`<p class="ver">Reviewer Quiz v32</p>`}
+function imp(){return `<h2>Add questions</h2><div class="row"><label class="b" style="text-align:left">📄 Upload PDF<br><small>Text PDFs only</small><input type="file" accept="application/pdf" onchange="pdfIn(this.files[0])" style="margin-top:6px"></label><label class="b" style="text-align:left">📋 Upload JSON<br><small>.json quiz file</small><input type="file" accept=".json,application/json" onchange="jsonIn(this.files[0])" style="margin-top:6px"></label></div><input id="n" placeholder="Set name (optional)" value="${esc(impN)}"><textarea id="t" placeholder="Or paste question text or JSON">${esc(impT)}</textarea><button class="b p" onclick="doPreview()">Preview before saving</button><button class="b" onclick="view='home';render()">Cancel</button>`}
 const nk=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function doPreview(){const t=document.getElementById('t').value.trim();let title=document.getElementById('n').value.trim(),qs;impT=t;impN=title;
 try{const j=JSON.parse(t);qs=Array.isArray(j)?j:j.questions;title=title||j.title}catch(e){qs=parse(t)}
@@ -284,6 +284,7 @@ return `<div class="row" style="align-items:center"><button class="b" style="fle
 (p?`<div class="card" style="cursor:default"><div class="sh"><b>Your attempt</b><small>${n} / ${tot} answered</small></div><div class="pbar"><i style="width:${Math.round(100*n/Math.max(1,tot))}%"></i></div><button class="b p" onclick="resume()">Resume</button></div>`:'')+
 `<div class="sec">Options</div><div class="card" style="cursor:default;padding:4px 16px">${sw('c','Shuffle A–D','Mix the order of the choices')}${sw('q','Random question order','Shuffle the order and numbers')}${sw('r','Retry mode','Explains only the answer you picked, then lets you try again. First try counts.')}${sw('w','Missed questions come back','Get one wrong and it is mixed back into the remaining questions until you get it right. First try still counts.')}</div>`+
 `<div class="sec">Start</div><div class="tiles">${tile('▶','Start new','All questions',"start('all')",'primary')}${tile('🚩','Flagged',fl+' saved',"start('flag')")}${tile('🔥','Hard',hardN+' found',"start('hard')")}${tile('🃏','Flashcards','Flip to reveal',"fcStart()")}${tile('⏱','Mock exam','Timed, no hints',"mockAsk()")}</div>`+
+`<div class="sec">Multiplayer</div><div class="tiles">${tile('⚔','Battle','1v1 score race',"battleAsk()")}${tile('👹','Boss fight','Co-op vs boss',"coopAsk()")}</div>`+
 (isEd?`<div class="sec">Manage</div><div class="row"><button class="b" onclick="renameSet()">✎ Rename</button><button class="b" onclick="setSubject()">🏷 Subject</button></div><div class="row"><button class="b" onclick="setFolder()">📁 Folder</button><button class="b" onclick="del()">🗑 Delete</button></div>`:'')}
 function start(f,n,m){const old=mine[cur.id],tot=Q(cur).length;let sub=null;
 if(f!=='all'){let ks=[...Array(tot).keys()];const fl=prof.fl[cur.id]||[];
@@ -477,7 +478,8 @@ function buy(id,c){const own=prof.ow.includes(id),u=id[0]==='u';
 if(id[0]==='e'&&own){const k=id.slice(2),o=ui.off||[];setUI('off',o.includes(k)?o.filter(x=>x!==k):[...o,k]);return}
 if(u||!own){if(prof.cn<c){alert('Not enough coins yet.');return}prof.cn-=c;if(u)prof.bo+=50;else prof.ow.push(id);saveP()}
 if(id[0]==='t')setUI('th',id.slice(2));else if(id[0]==='f')setUI('font',id.slice(2));else{applyUI();render()}}
-const bl=()=>bats.length?`<div class="sec">Battles</div>`+bats.slice(0,3).map(b=>`<div class="row"><button class="card bt" style="flex:1" onclick="${b.mode==='coop'?'joinC':'joinB'}('${b.id}')"><b>${b.mode==='coop'?'🤝 Boss fight: '+esc(b.boss):'⚔ '+esc(b.title)}</b><small>${b.n} questions · started by ${b.host===me?'you':esc(b.hostName)} · tap to ${b.host===me?'open':'join'}</small></button><button class="ic del" onclick="delB('${b.id}')">🗑</button></div>`).join(''):'';
+const bl=()=>(bats.length||sets.length)?`<div class="sec">Battles &amp; Boss Fights</div>`+bats.slice(0,3).map(b=>`<div class="row"><button class="card bt" style="flex:1" onclick="${b.mode==='coop'?'joinC':'joinB'}('${b.id}')"><b>${b.mode==='coop'?'👹 Boss fight: '+esc(b.boss):'⚔ '+esc(b.title)}</b><small>${b.n} questions · started by ${b.host===me?'you':esc(b.hostName)} · tap to ${b.host===me?'open':'join'}</small></button><button class="ic del" onclick="delB('${b.id}')">🗑</button></div>`).join('')+(sets.length?`<div class="row"><button class="b" onclick="quickBat('battle')">⚔ New Battle</button><button class="b" onclick="quickBat('coop')">👹 New Boss Fight</button></div>`:''):'';
+async function quickBat(mode){if(!sets.length){alert('Add a quiz set first.');return}let s=sets[0];if(sets.length>1){const list=sets.map((x,idx)=>`${idx+1}. ${x.title}`).join('\n');const pick=parseInt(await ask(`Choose a set number:\n${list}`,'1'),10);if(!(pick>=1&&pick<=sets.length))return;s=sets[pick-1]}cur=s;if(mode==='coop')await coopAsk();else await battleAsk()}
 async function battleAsk(){const n=parseInt(await ask('How many questions in the battle?','20'),10);if(!(n>0))return;const qs=Q(cur),ks=[...qs.keys()].filter(K=>qs[K].a);if(ks.length<2){alert('This set needs answer keys.');return}
 const sub=shuf(ks,Math.random).slice(0,n),id=String(Date.now());
 const bd={sid:cur.id,title:cur.title,sub,seed:Math.floor(Math.random()*2147483647),host:me,hostName:myName,ts:Date.now(),n:sub.length};
@@ -532,6 +534,7 @@ for(let n=1;n<=pdf.numPages;n++){const c=await(await pdf.getPage(n)).getTextCont
 Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{txt+=rows[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(' ').replace(/\s+/g,' ')+'\n'})}
 b.value=txt;const nn=document.getElementById('n');if(!nn.value)nn.value=f.name.replace(/\.pdf$/i,'');
 const k=parse(txt).length;alert(k?'Found '+k+' questions. Tap “Preview before saving”.':'No questions found. Scanned PDFs can’t be read; check the text box.')}catch(e){b.value='';alert('Couldn’t read that PDF.')}}
+async function jsonIn(f){if(!f)return;const b=document.getElementById('t');try{const txt=await f.text(),j=JSON.parse(txt),qs=Array.isArray(j)?j:(j.questions||j.items);if(!Array.isArray(qs)||!qs.length){alert('No questions found in that JSON file.');return}b.value=txt;impT=txt;const nn=document.getElementById('n');if(nn&&!nn.value.trim())nn.value=(j.title||f.name.replace(/\.json$/i,''));doPreview()}catch(e){alert('Invalid JSON file. Check the file format and try again.')}}
 
 applyUI();init();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
