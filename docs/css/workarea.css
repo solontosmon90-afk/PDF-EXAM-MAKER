@@ -1,0 +1,119 @@
+/* ==========================================================================
+   Work area: inline pad + page-first full-screen paper
+   Colours come from the app theme variables (--bg --fg --card --ac --bad).
+   ========================================================================== */
+
+/* ---------- shared bits ---------- */
+body.padon { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+body.padon input, body.padon textarea { -webkit-user-select: text; user-select: text }
+.wbsz { display: flex; align-items: center; gap: 6px; font-size: 13px; flex: none }
+.wbsz input { width: 120px; margin: 0; padding: 0; background: transparent }
+.wbselbar, .wbchip, #wbq, .wbrow, .wbpo, #wbnav .qnav button, #wbtime {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 1px solid rgba(127, 127, 127, .28); box-shadow: 0 6px 22px rgba(0, 0, 0, .28);
+}
+
+/* ---------- inline work area ---------- */
+.pad { position: relative; background: var(--card); border-radius: 14px; padding: 8px; margin: 10px 0 }
+body .pad canvas { -webkit-tap-highlight-color: transparent; width: 100%; background: #fff; border-radius: 10px; touch-action: none; display: block; cursor: crosshair }
+.wbgrip { height: 22px; margin-top: 2px; display: flex; align-items: center; justify-content: center; cursor: ns-resize; touch-action: none; border-radius: 8px; outline: 0 }
+.wbgrip i { width: 56px; height: 5px; border-radius: 3px; background: rgba(127, 127, 127, .55); transition: background .15s, width .15s }
+.wbgrip:hover i, .wbgrip.on i, .wbgrip:focus-visible i { background: var(--ac); width: 72px }
+.wbgrip:focus-visible { box-shadow: 0 0 0 2px var(--ac) }
+
+.pt { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; align-items: center }
+.pt button { padding: 8px 10px; border-radius: 10px; border: 2px solid transparent; background: var(--bg); color: var(--fg); cursor: pointer; white-space: nowrap }
+.pt button.on { border-color: var(--ac) }
+.pt button.warn, .wbpo button.warn { background: color-mix(in srgb, var(--bad, #dc2626) 30%, var(--bg)); border-color: var(--bad, #dc2626) }
+.pt button[data-dot] { width: 28px; height: 28px; border-radius: 50%; padding: 0; border: 3px solid var(--bg); flex: none }
+.pt button[data-dot].on { border-color: var(--ac) }
+.pt button.sv { margin-left: auto; background: var(--ac); color: #fff }
+.pt i, .wbrow i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid #888; vertical-align: -2px }
+
+/* lasso mini-bar (Duplicate / Delete): inline and full screen */
+.wbselbar { position: absolute; z-index: 5; transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; border-radius: 999px }
+.wbselbar[hidden] { display: none }
+.wbselbar button { border: 0; background: transparent; color: inherit; border-radius: 999px; padding: 7px 12px; cursor: pointer; white-space: nowrap; font-size: .9em }
+.wbselbar button:hover { background: rgba(127, 127, 127, .2) }
+
+/* ---------- full screen: the canvas is the page, everything else floats ---------- */
+#wbfull {
+  --sa-t: env(safe-area-inset-top, 0px); --sa-b: env(safe-area-inset-bottom, 0px);
+  --sa-l: env(safe-area-inset-left, 0px); --sa-r: env(safe-area-inset-right, 0px);
+  position: fixed; inset: 0; z-index: 7; background: #8b93a1; color: var(--fg); overflow: hidden;
+}
+.wbstage { position: absolute; inset: 0 }
+#wbc { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; cursor: crosshair }
+
+.wbhud { position: absolute; top: calc(var(--sa-t) + 8px); z-index: 2; display: flex; gap: 8px; align-items: center; pointer-events: none }
+.wbhud > * { pointer-events: auto }
+.wbtl { left: calc(var(--sa-l) + 8px) }
+.wbtr { right: calc(var(--sa-r) + 8px) }
+.wbchip { border-radius: 999px; padding: 8px 14px; color: inherit; cursor: pointer; font-size: .9em; white-space: nowrap }
+#wbtime { font-variant-numeric: tabular-nums; padding: 7px 11px; border-radius: 999px; font-size: .9em }
+#wbtime:empty { display: none }
+
+/* "Show question": compact, semi-transparent card floating at the top of the canvas */
+#wbq {
+  position: absolute; z-index: 1; top: calc(var(--sa-t) + 8px); left: 50%; transform: translateX(-50%);
+  width: min(760px, calc(100% - 280px)); max-height: 36vh; overflow: auto; padding: 8px 12px; border-radius: 14px;
+  font-size: .92em; -webkit-overflow-scrolling: touch; transition: opacity .15s;
+}
+#wbq:empty { display: none }
+#wbq h3 { margin: 2px 0 8px; font-size: 1em; line-height: 1.35 }
+#wbq .cg { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 5px }
+#wbq .b { margin: 0; padding: 6px 10px; box-shadow: none; font-size: .95em }
+#wbq .cg .b { margin: 0 }
+
+/* Prev / Next: small pills in the bottom corners */
+#wbnav .qnav { display: contents }
+#wbnav .qnav button {
+  position: absolute; z-index: 2; bottom: calc(var(--sa-b) + 10px); width: auto; margin: 0; padding: 10px 18px; border-radius: 999px;
+  color: inherit; cursor: pointer; transition: opacity .15s;
+}
+#wbnav .qnav button:first-child { left: calc(var(--sa-l) + 10px) }
+#wbnav .qnav button:last-child { right: calc(var(--sa-r) + 10px) }
+#wbnav .qnav button.p { background: linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 65%, #000)); color: #fff; border-color: transparent }
+#wbnav .qnav button:disabled { opacity: .4 }
+
+/* the single floating pill toolbar */
+#wbbar { position: absolute; z-index: 3; left: 50%; bottom: calc(var(--sa-b) + 10px); transform: translateX(-50%); max-width: calc(100% - 210px); transition: opacity .15s, transform .15s }
+.wbrow { display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 999px; overflow-x: auto; scrollbar-width: none }
+.wbrow::-webkit-scrollbar { display: none }
+.wbrow button { flex: none; min-width: 38px; height: 38px; padding: 0 8px; border: 2px solid transparent; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; font-size: 1.05em; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 2px }
+.wbrow button small { font-size: .6em; opacity: .7 }
+.wbrow button.on { background: color-mix(in srgb, var(--ac) 28%, transparent); border-color: var(--ac) }
+.wbrow button[data-dot] { min-width: 26px; width: 26px; height: 26px; padding: 0; margin: 0 3px; border: 3px solid color-mix(in srgb, var(--bg) 80%, transparent); box-shadow: 0 0 0 1px rgba(127, 127, 127, .45) }
+.wbrow button[data-dot].on { border-color: var(--ac); background-clip: padding-box }
+.wbsep { flex: none; width: 1px; height: 22px; margin: 0 4px; background: rgba(127, 127, 127, .4) }
+
+/* popovers: shapes, brush, more */
+.wbpo { position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(92vw, 380px); max-height: 52vh; overflow: auto; padding: 10px; border-radius: 16px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center }
+.wbpo button { border: 2px solid transparent; border-radius: 12px; background: rgba(127, 127, 127, .16); color: inherit; padding: 8px 12px; cursor: pointer; white-space: nowrap }
+.wbpo button.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 22%, transparent) }
+.wbpo .wbsz { width: 100%; justify-content: space-between; font-size: .95em }
+.wbpo .wbsz input { width: 170px }
+.wbzoom { display: flex; gap: 6px; width: 100%; justify-content: center }
+.wbkeys { width: 100%; margin: 2px 0 0; font-size: .74em; line-height: 1.45; opacity: .7; text-align: center }
+
+/* while a pointer is down the toolbar steps aside; it returns on pointerup */
+#wbfull .wbhud > * { transition: opacity .15s }
+#wbfull.wbfade #wbbar { opacity: 0; transform: translateX(-50%) translateY(10px); pointer-events: none }
+#wbfull.wbfade #wbnav .qnav button, #wbfull.wbfade .wbhud > * { opacity: 0; pointer-events: none }
+#wbfull.wbfade #wbq { opacity: .2; pointer-events: none }
+
+@media (max-width: 760px) {
+  #wbq { top: calc(var(--sa-t) + 54px); left: 8px; right: 8px; width: auto; transform: none; max-height: 32vh }
+  #wbbar { max-width: calc(100% - 16px); bottom: calc(var(--sa-b) + 58px) }
+}
+@media (prefers-reduced-motion: reduce) { #wbbar, #wbq, #wbnav .qnav button, #wbfull .wbhud > *, .wbgrip i { transition: none } }
+
+/* ---------- colour wheel dialog ---------- */
+#wbpop { position: fixed; inset: 0; z-index: 12; background: rgba(0, 0, 0, .4); display: flex; align-items: center; justify-content: center; padding: 12px }
+.wbcard { background: var(--bg); color: var(--fg); border-radius: 18px; padding: 14px; width: 260px; max-height: 100%; overflow: auto; text-align: center }
+.wbcard canvas { width: 220px; height: 220px; touch-action: none; cursor: crosshair }
+.wbcard input { margin: 4px 0; padding: 0; background: transparent }
+.wbsw { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 }
+.wbsw button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(127, 127, 127, .5); cursor: pointer }
+.wbnow { width: 40px; height: 40px; border-radius: 50%; flex: none; border: 2px solid rgba(127, 127, 127, .5) }

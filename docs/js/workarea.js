@@ -1,0 +1,897 @@
+/* ==========================================================================
+   Work area: inline scratchpad + page-first full-screen paper
+
+   Loaded BEFORE app.js (it only needs app globals at call time):
+     me, $, toast, ask, render, giveFile, nbPut, nbAll, esc, go …
+
+   Sections
+     1. State & preferences
+     2. Per-question persistence (localStorage) and undo / redo
+     3. Ink engine: smooth strokes, shapes, hold-to-snap recognition
+     4. Drawing surface (pointer input, lasso, pan / zoom)
+     5. Toolbars (inline bar, floating pill, popovers, colour wheel)
+     6. Full-screen layout
+     7. Hotkeys
+     8. Inline work area (HTML, resize grip, notebook save)
+   ========================================================================== */
+
+/* ---------- 1. State & preferences ------------------------------------- */
+
+const PADW = 900, PADH = 560;                 // paper size in "world" units
+const WB_COLORS = ['#111111', '#1d4ed8', '#dc2626', '#16a34a'];   // keys 1–4
+
+let padSt = {},          // strokes by question key
+    padU = {}, padR = {}, // undo / redo stacks by question key
+    padM = null,         // question the work area is currently showing
+    padQ = {},           // "open / closed" choice per question
+    padDown = null,      // pointer currently drawing (render() waits for it)
+    padLater = false;
+
+const WB = Object.assign({
+  tool: 'pen', erMode: 'er', col: '#111111', mark: '#facc15',
+  w: { pen: 3.5, hl: 22, er: 28, shape: 3.5, text: 5 },
+  smooth: .5, paper: 'grid', pencil: null, recent: []
+}, (() => { try { return JSON.parse(localStorage.getItem('rq_pad') || '{}') } catch (e) { return {} } })());
+WB.w = Object.assign({ pen: 3.5, hl: 22, er: 28, shape: 3.5, text: 5 }, WB.w);
+
+let wbFull = null,        // { o: overlay element, surf: surface }
+    wbInline = null,      // inline surface
+    wbViews = {},         // zoom / pan per question
+    wbHts = {},           // inline height per question (user-resized)
+    wbQShow = true,       // question card visible in full screen
+    wbPoN = '',           // open popover: '' | shapes | brush | more
+    wbPop = '',           // colour wheel open
+    wbTmp = null,         // temporary tool while E is held
+    wbSpace = false,      // Space held (pan)
+    wbHover = false,      // pointer is over the inline canvas
+    wbClrAt = 0,          // "Clear" armed (needs a second tap)
+    wbClrT = 0,
+    wbClock = 0,
+    wbHsv = [0, 0, 0];
+
+const wbT = () => wbTmp || WB.tool;                       // tool in effect right now
+const wbCol = () => wbT() === 'hl' ? WB.mark : WB.col;
+const wbPref = () => { try { localStorage.setItem('rq_pad', JSON.stringify(WB)) } catch (e) { } };
+const wbIsEraser = t => t === 'er' || t === 'obj';
+const wbIsShape = t => t === 'line' || t === 'arrow' || t === 'rect' || t === 'ell' || t === 'poly';
+const wbKind = t => t === 'pen' ? 'pen' : t === 'hl' ? 'hl' : wbIsEraser(t) ? 'er' : t === 'text' ? 'text' : 'shape';
+const wbSizeKind = () => wbKind(WB.tool === 'lasso' || WB.tool === 'hand' ? 'pen' : WB.tool);
+const wbFont = s => 12 + s.w * 3;
+
+function wbSetCol(c) {
+  if (WB.tool === 'lasso') {
+    const s = wbActive();
+    if (s && s.recolor(c)) return;                    // recolour the selection
+  }
+  if (['er', 'obj', 'hand', 'lasso'].includes(WB.tool)) WB.tool = 'pen';
+  WB[WB.tool === 'hl' ? 'mark' : 'col'] = c;
+}
+
+/* ---------- 2. Persistence & history ----------------------------------- */
+/* One localStorage entry per question:  rq_ink2:<user>:<question key>
+   = { v:2, s:[strokes], h:<inline height> }                              */
+
+const WB_INK = 'rq_ink2:', WB_LEGACY = 'rq_ink_';
+let wbUser = null, wbTimer = 0, wbWarned = false;
+const wbDirty = new Set();
+
+function wbLoad() {
+  if (wbUser === me) return;
+  wbFlush();
+  wbUser = me; padSt = {}; padU = {}; padR = {}; wbHts = {}; wbViews = {};
+  try {                                            // one-off: split the old single blob
+    const old = localStorage.getItem(WB_LEGACY + me);
+    if (old) {
+      const o = JSON.parse(old);
+      Object.keys(o).forEach(k => { if (o[k] && o[k].length) localStorage.setItem(WB_INK + me + ':' + k, JSON.stringify({ v: 2, s: o[k] })) });
+      localStorage.removeItem(WB_LEGACY + me);
+    }
+  } catch (e) { }
+}
+function wbEnsure(k) {
+  if (padSt[k]) return padSt[k];
+  let r = null;
+  try { r = JSON.parse(localStorage.getItem(WB_INK + wbUser + ':' + k) || 'null') } catch (e) { }
+  padSt[k] = r && Array.isArray(r.s) ? r.s : [];
+  if (r && r.h) wbHts[k] = r.h;
+  return padSt[k];
+}
+function wbMark(k) { wbDirty.add(k); clearTimeout(wbTimer); wbTimer = setTimeout(wbFlush, 500) }
+function wbFlush() {
+  clearTimeout(wbTimer); wbTimer = 0;
+  if (wbUser === null) return;
+  wbDirty.forEach(k => {
+    const s = padSt[k] || [], key = WB_INK + wbUser + ':' + k;
+    try {
+      if (!s.length && !wbHts[k]) localStorage.removeItem(key);
+      else localStorage.setItem(key, JSON.stringify({ v: 2, s, h: wbHts[k] || undefined }));
+    } catch (e) { if (!wbWarned) { wbWarned = true; toast('Storage is full: new ink may not survive a reload') } }
+  });
+  wbDirty.clear();
+}
+addEventListener('pagehide', wbFlush);
+document.addEventListener('visibilitychange', () => { if (document.hidden) wbFlush() });
+
+function wbForget(prefix) {                        // a quiz / exam was reset or deleted
+  wbLoad();
+  for (const k of Object.keys(padSt)) if (k.startsWith(prefix)) { delete padSt[k]; delete padU[k]; delete padR[k]; delete wbViews[k]; delete wbHts[k]; wbDirty.delete(k) }
+  const pre = WB_INK + me + ':' + prefix;
+  for (let i = localStorage.length - 1; i >= 0; i--) { const key = localStorage.key(i); if (key && key.startsWith(pre)) localStorage.removeItem(key) }
+}
+
+function wbCommit(k, next, before) {
+  const a = before || padSt[k] || [];
+  (padU[k] = padU[k] || []).push(a);
+  if (padU[k].length > 150) padU[k].shift();
+  padR[k] = []; padSt[k] = next; wbMark(k);
+}
+function wbStep(from, to) {
+  const k = padM && padM.k; if (!k || padDown) return;
+  const a = from[k] && from[k].pop();
+  if (!a) {                                        // reloaded page: no stack yet, drop the last stroke
+    if (from === padU && padSt[k] && padSt[k].length && !(padR[k] && padR[k].length)) {
+      (padR[k] = padR[k] || []).push(padSt[k]); padSt[k] = padSt[k].slice(0, -1); wbMark(k); wbRefresh();
+    }
+    return;
+  }
+  (to[k] = to[k] || []).push(padSt[k] || []); padSt[k] = a; wbMark(k); wbRefresh();
+}
+const padUndo = () => wbStep(padU, padR), padRedo = () => wbStep(padR, padU);
+
+/* Clear needs two taps: the first arms it for 3 s, the second wipes (Undo still brings it back) */
+function padClr() {
+  const k = padM && padM.k;
+  if (!k || !(padSt[k] && padSt[k].length)) return;
+  if (!wbClrAt) { wbClrAt = 1; wbBar(); clearTimeout(wbClrT); wbClrT = setTimeout(() => { wbClrAt = 0; wbBar() }, 3000); return }
+  wbClrAt = 0; clearTimeout(wbClrT);
+  wbCommit(k, []); wbRefresh(); wbBar(); toast('Cleared. Undo brings it back');
+}
+
+/* ---------- 3. Ink engine ---------------------------------------------- */
+
+const wbBottom = k => (padSt[k] || []).reduce((m, s) => s.t === 'er' ? m : s.p.reduce((n, p) => Math.max(n, p[1] + (s.t === 'text' ? s.w * 8 : s.w)), m), 0);
+const wbHeight = (k, min, extra) => Math.max(min, Math.ceil((wbBottom(k) + extra) / PADH) * PADH);
+const wbRound = v => Math.round(v * 10) / 10;
+
+/* Polylines of a shape stroke (rect / ellipse are stored as two corner points) */
+function wbShape(s) {
+  const p = s.p, a = p[0], b = p[p.length - 1];
+  if (s.t === 'line') return [[a, b]];
+  if (s.t === 'poly') return [p.concat([p[0]])];
+  if (s.t === 'arrow') {
+    const t = Math.atan2(b[1] - a[1], b[0] - a[0]), n = 10 + s.w * 3, h = d => [b[0] - n * Math.cos(t + d), b[1] - n * Math.sin(t + d)];
+    return [[a, b], [h(.45), b, h(-.45)]];
+  }
+  if (s.t === 'rect') return [[a, [b[0], a[1]], b, [a[0], b[1]], a]];
+  const cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2, rx = Math.abs(b[0] - a[0]) / 2, ry = Math.abs(b[1] - a[1]) / 2;
+  return [Array.from({ length: 49 }, (_, i) => [cx + rx * Math.cos(i / 48 * Math.PI * 2), cy + ry * Math.sin(i / 48 * Math.PI * 2)])];
+}
+
+/* --- smooth pen: low-pass "streamline", speed/pressure width, tapered ends, quadratic spline --- */
+const wbCache = new WeakMap();
+
+function wbCenter(p, sm, w, live) {
+  const n = p.length, t = 1 - .8 * sm, hasPr = p[0][2] !== undefined, q = [];
+  let prev = [p[0][0], p[0][1]], pr = .65;
+  for (let i = 0; i < n; i++) {
+    const a = p[i], cur = i ? [prev[0] + (a[0] - prev[0]) * t, prev[1] + (a[1] - prev[1]) * t] : [a[0], a[1]];
+    let f;
+    if (hasPr && a[2] !== undefined) f = .45 + 1.1 * a[2];                       // real pressure (Pencil)
+    else {                                                                       // simulated: fast = thinner
+      const d = i ? Math.hypot(a[0] - p[i - 1][0], a[1] - p[i - 1][1]) : 0, sp = Math.min(1, d / (w * 2.2 + 6));
+      pr += ((1 - sp) - pr) * .22; f = .55 + .6 * pr;
+    }
+    q.push([cur[0], cur[1], f]); prev = cur;
+  }
+  if (n > 1) { const a = p[n - 1], l = q[n - 1]; if (Math.hypot(a[0] - l[0], a[1] - l[1]) > .05) q.push([a[0], a[1], l[2]]) }
+  const m = q.length, len = [0];
+  for (let i = 1; i < m; i++) len.push(len[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]));
+  const L = len[m - 1];
+  if (L > w * 6) for (let i = 0; i < m; i++) {                                   // tapered start / end
+    q[i][2] *= .4 + .6 * Math.min(1, len[i] / (w * 3));
+    if (!live) q[i][2] *= .3 + .7 * Math.min(1, (L - len[i]) / (w * 5));
+  }
+  if (m < 3) return q;
+  const out = [q[0]]; let a = q[0];
+  for (let i = 1; i < m - 1; i++) {
+    const b = q[i], c = [(b[0] + q[i + 1][0]) / 2, (b[1] + q[i + 1][1]) / 2, (b[2] + q[i + 1][2]) / 2];
+    for (let k = 1; k <= 4; k++) {
+      const u = k / 4, v = 1 - u;
+      out.push([v * v * a[0] + 2 * v * u * b[0] + u * u * c[0], v * v * a[1] + 2 * v * u * b[1] + u * u * c[1], v * v * a[2] + 2 * v * u * b[2] + u * u * c[2]]);
+    }
+    a = c;
+  }
+  out.push(q[m - 1]);
+  return out;
+}
+function wbOutline(c, w) {
+  const n = c.length, Lf = [], Rt = [];
+  for (let i = 0; i < n; i++) {
+    const a = c[Math.max(0, i - 1)], b = c[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
+    const nx = -dy / d, ny = dx / d, r = Math.max(.35, w * c[i][2] / 2);
+    Lf.push([c[i][0] + nx * r, c[i][1] + ny * r]); Rt.push([c[i][0] - nx * r, c[i][1] - ny * r]);
+  }
+  const cap = (i, from) => {                                                     // round cap
+    const a = c[Math.max(0, i - 1)], b = c[Math.min(n - 1, i + 1)], th = Math.atan2(b[1] - a[1], b[0] - a[0]), r = Math.max(.35, w * c[i][2] / 2), o = [];
+    for (let k = 1; k < 6; k++) { const g = from(th) - Math.PI * k / 6; o.push([c[i][0] + r * Math.cos(g), c[i][1] + r * Math.sin(g)]) }
+    return o;
+  };
+  return Lf.concat(cap(n - 1, th => th + Math.PI / 2), Rt.reverse(), cap(0, th => th - Math.PI / 2));
+}
+function wbPenPoly(s, live) {
+  const key = (s.sm === undefined ? .35 : s.sm) + '|' + s.p.length;
+  if (!live) { const c = wbCache.get(s); if (c && c.key === key) return c.poly }
+  const poly = wbOutline(wbCenter(s.p, s.sm === undefined ? .35 : s.sm, s.w, live), s.w);
+  if (!live) wbCache.set(s, { key, poly });
+  return poly;
+}
+function wbQuadPath(x, q) {                                                      // smooth open path (highlighter)
+  x.beginPath(); x.moveTo(q[0][0], q[0][1]);
+  if (q.length === 2) x.lineTo(q[1][0], q[1][1]);
+  else { for (let i = 1; i < q.length - 1; i++) x.quadraticCurveTo(q[i][0], q[i][1], (q[i][0] + q[i + 1][0]) / 2, (q[i][1] + q[i + 1][1]) / 2); x.lineTo(q[q.length - 1][0], q[q.length - 1][1]) }
+  x.stroke();
+}
+function wbStream(p, sm) {
+  const t = 1 - .8 * sm, q = [[p[0][0], p[0][1]]];
+  for (let i = 1; i < p.length; i++) { const a = q[i - 1]; q.push([a[0] + (p[i][0] - a[0]) * t, a[1] + (p[i][1] - a[1]) * t]) }
+  q[q.length - 1] = [p[p.length - 1][0], p[p.length - 1][1]];
+  return q;
+}
+
+function wbDraw(x, s, from, live) {
+  x.save(); x.strokeStyle = x.fillStyle = s.c; x.lineWidth = s.w; x.lineCap = x.lineJoin = 'round';
+  if (s.t === 'er') x.globalCompositeOperation = 'destination-out';
+  if (s.t === 'hl') x.globalAlpha = .35;
+  const p = s.p, line = q => { x.beginPath(); x.moveTo(q[0][0], q[0][1]); for (let i = 1; i < q.length; i++) x.lineTo(q[i][0], q[i][1]); x.stroke() };
+  if (s.t === 'text') {
+    x.font = wbFont(s) + 'px system-ui,sans-serif'; x.textBaseline = 'top';
+    String(s.s).split('\n').forEach((l, i) => x.fillText(l, p[0][0], p[0][1] + i * wbFont(s) * 1.25));
+  } else if (wbIsShape(s.t)) wbShape(s).forEach(line);
+  else if (p.length === 1 || (p.length === 2 && p[0][0] === p[1][0] && p[0][1] === p[1][1])) {
+    x.beginPath(); x.arc(p[0][0], p[0][1], s.w / 2 * (p[0][2] !== undefined ? .5 + p[0][2] : 1), 0, 7); x.fill();
+  } else if (s.t === 'pen') {
+    if (p.length === 2) line(p);                                                 // straight (Shift-locked) line
+    else { const o = wbPenPoly(s, live); x.beginPath(); x.moveTo(o[0][0], o[0][1]); for (let i = 1; i < o.length; i++) x.lineTo(o[i][0], o[i][1]); x.closePath(); x.fill() }
+  } else if (s.t === 'hl') wbQuadPath(x, wbStream(p, s.sm === undefined ? .35 : s.sm));
+  else line(from ? p.slice(from - 1) : p);                                       // eraser
+  x.restore();
+}
+
+function wbPaper(x, h) {
+  x.fillStyle = '#fff'; x.fillRect(0, 0, PADW, h); x.strokeStyle = x.fillStyle = '#d5dbe6'; x.lineWidth = 1; const P = WB.paper;
+  if (P === 'grid') { x.beginPath(); for (let a = 30; a < PADW; a += 30) { x.moveTo(a, 0); x.lineTo(a, h) } for (let b = 30; b < h; b += 30) { x.moveTo(0, b); x.lineTo(PADW, b) } x.stroke() }
+  else if (P === 'lines') { x.beginPath(); for (let b = 36; b < h; b += 36) { x.moveTo(0, b); x.lineTo(PADW, b) } x.stroke() }
+  else if (P === 'dots') { x.fillStyle = '#a9b2c3'; for (let b = 30; b < h; b += 30) for (let a = 30; a < PADW; a += 30) x.fillRect(a - 1, b - 1, 2.4, 2.4) }
+}
+function padImg(k) {
+  const h = wbHeight(k, PADH, 20), ink = document.createElement('canvas'), c = document.createElement('canvas');
+  ink.width = c.width = PADW; ink.height = c.height = h;
+  const i = ink.getContext('2d'); (padSt[k] || []).forEach(s => wbDraw(i, s));
+  const x = c.getContext('2d'); wbPaper(x, h); x.drawImage(ink, 0, 0);
+  return c.toDataURL('image/jpeg', .85);
+}
+
+/* --- geometry helpers --- */
+function wbSegDist(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2)) : 0;
+  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+function wbHit(s, pt, r) {
+  if (s.t === 'er') return false;
+  if (s.t === 'text') { const f = wbFont(s), l = String(s.s).split('\n'), w = Math.max(...l.map(a => a.length)) * f * .6; return pt[0] >= s.p[0][0] - r && pt[0] <= s.p[0][0] + w + r && pt[1] >= s.p[0][1] - r && pt[1] <= s.p[0][1] + l.length * f * 1.25 + r }
+  const near = (a, b) => wbSegDist(pt, a, b) <= r + s.w / 2;
+  return (wbIsShape(s.t) ? wbShape(s) : [s.p]).some(q => q.length === 1 ? near(q[0], q[0]) : q.some((a, i) => i && near(q[i - 1], a)));
+}
+function wbBounds(s) {
+  if (s.t === 'text') { const f = wbFont(s), l = String(s.s).split('\n'); return [s.p[0][0], s.p[0][1], s.p[0][0] + Math.max(...l.map(a => a.length)) * f * .6, s.p[0][1] + l.length * f * 1.25] }
+  const pts = wbIsShape(s.t) ? wbShape(s).flat() : s.p, h = s.w / 2;
+  return pts.reduce((b, q) => [Math.min(b[0], q[0] - h), Math.min(b[1], q[1] - h), Math.max(b[2], q[0] + h), Math.max(b[3], q[1] + h)], [1e9, 1e9, -1e9, -1e9]);
+}
+function wbInPoly(p, poly) {
+  let in_ = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i], b = poly[j];
+    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) in_ = !in_;
+  }
+  return in_;
+}
+const wbXf = (s, fn, k) => {                                      // transformed COPY (history keeps the original)
+  const o = { ...s, p: s.p.map(q => { const [a, b] = fn(q[0], q[1]); return q.length > 2 ? [wbRound(a), wbRound(b), q[2]] : [wbRound(a), wbRound(b)] }) };
+  if (s.t === 'text' && k && k !== 1) o.w = Math.max(1, ((12 + s.w * 3) * k - 12) / 3);
+  return o;
+};
+
+/* --- hold-to-snap shape recognition (circle / ellipse, line, arrow, triangle, rectangle) --- */
+function wbRdp(P, eps) {
+  const keep = new Uint8Array(P.length); keep[0] = keep[P.length - 1] = 1;
+  const st = [[0, P.length - 1]];
+  while (st.length) {
+    const [a, b] = st.pop(); let m = 0, mi = -1;
+    for (let i = a + 1; i < b; i++) { const d = wbSegDist(P[i], P[a], P[b]); if (d > m) { m = d; mi = i } }
+    if (m > eps && mi > 0) { keep[mi] = 1; st.push([a, mi], [mi, b]) }
+  }
+  return P.filter((_, i) => keep[i]).map(q => [q[0], q[1]]);
+}
+const wbDst = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const wbAng = (o, a, b) => {
+  const ax = a[0] - o[0], ay = a[1] - o[1], bx = b[0] - o[0], by = b[1] - o[1];
+  return Math.acos(Math.max(-1, Math.min(1, (ax * bx + ay * by) / ((Math.hypot(ax, ay) * Math.hypot(bx, by)) || 1)))) * 180 / Math.PI;
+};
+function wbLockAxis(a, b) {                                      // nudge to horizontal / vertical when almost there
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  if (Math.abs(dy) < Math.abs(dx) * .07) return [b[0], a[1]];
+  if (Math.abs(dx) < Math.abs(dy) * .07) return [a[0], b[1]];
+  return b;
+}
+function wbLockAngle(a, b) {                                     // Shift+drag: lock to 15° steps when within 4°
+  const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy); if (!d) return b;
+  const ang = Math.atan2(dy, dx), step = Math.PI / 12, near = Math.round(ang / step) * step;
+  if (Math.abs(ang - near) > .07) return b;
+  return [wbRound(a[0] + d * Math.cos(near)), wbRound(a[1] + d * Math.sin(near))];
+}
+function wbRecognize(P) {
+  const n = P.length; if (n < 6) return null;
+  let L = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (let i = 0; i < n; i++) { x0 = Math.min(x0, P[i][0]); y0 = Math.min(y0, P[i][1]); x1 = Math.max(x1, P[i][0]); y1 = Math.max(y1, P[i][1]); if (i) L += wbDst(P[i], P[i - 1]) }
+  const bw = x1 - x0, bh = y1 - y0, D = Math.hypot(bw, bh);
+  if (L < 40 || D < 30) return null;
+  const A = P[0], B = P[n - 1], gap = wbDst(A, B), pt = q => [wbRound(q[0]), wbRound(q[1])];
+
+  if (gap > .28 * D) {                                           // ---- open stroke: line or arrow
+    let dev = 0; for (let i = 0; i < n; i++) dev = Math.max(dev, wbSegDist(P[i], A, B));
+    if (dev <= Math.max(5, .06 * gap)) return { t: 'line', p: [pt(A), pt(wbLockAxis(A, B))] };
+    const V = wbRdp(P, Math.max(4, .07 * D));
+    if (V.length === 3) {
+      const [a, b, c] = V, sh = wbDst(a, b), hd = wbDst(b, c), g = wbAng(b, a, c);
+      if (sh > 2.2 * hd && hd > .1 * sh && g > 10 && g < 65) return { t: 'arrow', p: [pt(a), pt(b)] };
+    }
+    if (V.length === 5) {
+      const [a, b, c, b2, e] = V, sh = wbDst(a, b);
+      if (wbDst(b, b2) < .25 * sh && sh > 2 * Math.max(wbDst(b, c), wbDst(b2, e))) return { t: 'arrow', p: [pt(a), pt([(b[0] + b2[0]) / 2, (b[1] + b2[1]) / 2])] };
+    }
+    return null;
+  }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = bw / 2, ry = bh / 2;   // ---- closed stroke
+  if (rx > 8 && ry > 8) {
+    let s = 0, s2 = 0;
+    for (let i = 0; i < n; i++) { const r = Math.hypot((P[i][0] - cx) / rx, (P[i][1] - cy) / ry); s += r; s2 += r * r }
+    const m = s / n, sd = Math.sqrt(Math.max(0, s2 / n - m * m));
+    if (m > .82 && m < 1.12 && sd / m < .1) {
+      const ratio = bw / bh;
+      if (ratio > .82 && ratio < 1.22) { const r = (bw + bh) / 4; return { t: 'ell', p: [pt([cx - r, cy - r]), pt([cx + r, cy + r])] } }
+      return { t: 'ell', p: [pt([x0, y0]), pt([x1, y1])] };
+    }
+  }
+  let V = wbRdp(P, .06 * D); V.pop();                                       // closing duplicate
+  for (let guard = 0; guard < 12 && V.length > 3; guard++) {                // drop near-collinear / duplicate corners
+    const m = V.length, i = V.findIndex((v, j) => { const pv = V[(j + m - 1) % m], nx = V[(j + 1) % m]; return 180 - wbAng(v, pv, nx) < 25 || wbDst(v, nx) < .1 * D });
+    if (i < 0) break; V.splice(i, 1);
+  }
+  if (V.length === 3) { const area = Math.abs((V[1][0] - V[0][0]) * (V[2][1] - V[0][1]) - (V[2][0] - V[0][0]) * (V[1][1] - V[0][1])) / 2; if (area > .04 * D * D) return { t: 'poly', p: V.map(pt) } }
+  if (V.length === 4 && V.every((v, j) => { const g = wbAng(v, V[(j + 3) % 4], V[(j + 1) % 4]); return g > 68 && g < 112 })) {
+    const flat = V.every((v, j) => { const o = V[(j + 1) % 4], a = Math.abs(Math.atan2(o[1] - v[1], o[0] - v[0]) * 180 / Math.PI) % 90; return a < 12 || a > 78 });
+    if (flat) return { t: 'rect', p: [pt([x0, y0]), pt([x1, y1])] };
+    return { t: 'poly', p: V.map(pt) };
+  }
+  return null;
+}
+
+/* ---------- 4. Drawing surface ----------------------------------------- */
+/* One surface = one canvas. zoom=true is the full-screen paper (pan / zoom). */
+
+function wbSurface(c, k, zoom) {
+  const x = c.getContext('2d'), ink = document.createElement('canvas'), ix = ink.getContext('2d'), touches = new Map();
+  let V = null, H = PADH, live = null, pan = null, pinch = null, before = null, textAt = null, raf = 0;
+  let sel = [], lasso = null, drag = null, selUI = null;
+  const hold = { t: 0, x: 0, y: 0 };
+
+  const dpr = () => zoom ? Math.min(2, window.devicePixelRatio || 1) : 1;
+  const tool = () => { const t = wbT(); return !zoom && t === 'hand' ? 'pen' : t };
+  const wpp = () => zoom ? 1 / V.s : PADW / c.getBoundingClientRect().width;      // world units per CSS pixel
+  const calcH = () => {
+    if (zoom) return wbHeight(k, PADH * 3, PADH);
+    return wbHts[k] ? Math.max(wbHts[k], Math.ceil(wbBottom(k) + 10)) : wbHeight(k, PADH, 10);
+  };
+
+  function size() {
+    H = calcH();
+    if (zoom) {
+      const r = c.getBoundingClientRect(), w = Math.max(1, Math.round(r.width * dpr())), h = Math.max(1, Math.round(r.height * dpr()));
+      if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
+      V = V || wbViews[k] || { s: Math.min(r.width / PADW, 2), x: Math.max(0, (r.width - PADW * Math.min(r.width / PADW, 2)) / 2), y: 0 };
+      wbViews[k] = V;
+    } else {
+      const W = PADW * 2;
+      if (c.width !== W || c.height !== H * 2) { c.width = W; c.height = H * 2 }
+      c.style.aspectRatio = PADW + '/' + H; V = { s: 2, x: 0, y: 0 };
+    }
+    ink.width = c.width; ink.height = c.height;
+  }
+  const world = (g = ix) => g.setTransform(V.s * dpr(), 0, 0, V.s * dpr(), V.x * dpr(), V.y * dpr());
+  const toCss = (wx, wy) => { const r = c.getBoundingClientRect(); return zoom ? [wx * V.s + V.x, wy * V.s + V.y] : [wx * r.width / PADW, wy * r.height / H] };
+
+  /* selection box (raw union and padded for display) */
+  const selRaw = () => sel.map(wbBounds).reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])], [1e9, 1e9, -1e9, -1e9]);
+  const selBox = () => { const b = selRaw(), p = 6 * wpp(); return [b[0] - p, b[1] - p, b[2] + p, b[3] + p] };
+  const corners = b => [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]];
+  const showSel = () => sel.length > 0 && tool() === 'lasso' && !lasso;
+
+  function paint() {
+    raf = 0;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#8b93a1'; x.fillRect(0, 0, c.width, c.height);
+    world(x); wbPaper(x, H); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(ink, 0, 0);
+    world(x);
+    if (live && live.t !== 'er') wbDraw(x, live, 0, true);
+    const u = wpp();
+    if (showSel()) {                                                // selection frame + corner handles
+      const b = selBox(); x.save(); x.lineWidth = 1.5 * u; x.strokeStyle = '#2563eb'; x.setLineDash([6 * u, 4 * u]); x.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); x.setLineDash([]); x.fillStyle = '#fff';
+      corners(b).forEach(q => { x.fillRect(q[0] - 5 * u, q[1] - 5 * u, 10 * u, 10 * u); x.strokeRect(q[0] - 5 * u, q[1] - 5 * u, 10 * u, 10 * u) }); x.restore();
+    }
+    if (lasso && lasso.pts.length > 1) {
+      x.save(); x.lineWidth = 1.5 * u; x.strokeStyle = '#2563eb'; x.setLineDash([5 * u, 4 * u]); x.fillStyle = 'rgba(37,99,235,.08)';
+      x.beginPath(); lasso.pts.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fill(); x.stroke(); x.restore();
+    }
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    const z = document.getElementById('wbz'); if (zoom && z) z.textContent = Math.round(V.s * 100) + '%';
+    placeSelUI();
+  }
+  const later = () => { if (!raf) raf = requestAnimationFrame(paint) };
+
+  function full() {
+    if (sel.length) { const set = new Set(padSt[k]); sel = sel.filter(s => set.has(s)) }
+    ix.setTransform(1, 0, 0, 1, 0, 0); ix.clearRect(0, 0, ink.width, ink.height); world();
+    (padSt[k] || []).forEach(s => { if (s !== live) wbDraw(ix, s) });
+    if (live && live.t === 'er') wbDraw(ix, live);
+    paint();
+  }
+  function refresh() { size(); full() }
+  function clamp() { const r = c.getBoundingClientRect(), m = 80; V.x = Math.min(r.width - m, Math.max(m - PADW * V.s, V.x)); V.y = Math.min(r.height - m, Math.max(m - H * V.s, V.y)) }
+  function zoomAt(f, cx, cy) { const s = Math.min(8, Math.max(.2, V.s * f)), g = s / V.s; V.x = cx - (cx - V.x) * g; V.y = cy - (cy - V.y) * g; V.s = s; clamp(); full() }
+  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r] };
+  const pt = e => { const [a, b, r] = at(e), p = zoom ? [(a - V.x) / V.s, (b - V.y) / V.s] : [a * PADW / r.width, b * H / r.height]; return p.map(wbRound) };
+
+  /* --- selection mini-bar (Duplicate / Delete): the touch-friendly twin of Alt+drag and Delete --- */
+  function makeSelUI() {
+    selUI = document.createElement('div'); selUI.className = 'wbselbar'; selUI.hidden = true;
+    selUI.innerHTML = '<button type="button" data-a="dup" title="Duplicate">⧉ Duplicate</button><button type="button" data-a="del" title="Delete (Del)">🗑 Delete</button>';
+    selUI.onpointerdown = e => e.stopPropagation();
+    selUI.onclick = e => { const a = e.target.closest('button'); if (a) a.dataset.a === 'dup' ? duplicate() : delSel() };
+    c.parentNode.appendChild(selUI);
+  }
+  function placeSelUI() {
+    if (!selUI) return;
+    if (!showSel() || drag) { selUI.hidden = true; return }
+    selUI.hidden = false;
+    const b = selBox(), r = c.getBoundingClientRect(), top = toCss(0, b[1])[1], bot = toCss(0, b[3])[1], mid = toCss((b[0] + b[2]) / 2, 0)[0];
+    const y = top - 44 > 4 ? top - 44 : Math.min(r.height - 40, bot + 10);
+    selUI.style.left = c.offsetLeft + Math.max(70, Math.min(r.width - 70, mid)) + 'px'; selUI.style.top = c.offsetTop + y + 'px';
+  }
+  function commitSel(next, newSel) { const b = padSt[k] || []; wbCommit(k, next, b); sel = newSel || []; if (calcH() !== H) refresh(); else full() }
+  function duplicate() {
+    if (!sel.length) return;
+    const cp = sel.map(s => wbXf(s, (a, b) => [a + 24, b + 24]));
+    commitSel((padSt[k] || []).concat(cp), cp);
+  }
+  function delSel() {
+    if (!sel.length) return false;
+    const set = new Set(sel); commitSel((padSt[k] || []).filter(s => !set.has(s)), []); return true;
+  }
+  function recolor(col) {
+    if (!sel.length) return false;
+    const m = new Map(sel.map(s => [s, { ...s, c: col }]));
+    commitSel((padSt[k] || []).map(s => m.get(s) || s), [...m.values()]); return true;
+  }
+
+  /* --- lasso --- */
+  function selHit(p) {
+    const b = selBox(), r = 16 * wpp(), cs = corners(b);
+    for (let i = 0; i < 4; i++) if (wbDst(p, cs[i]) <= r) return { corner: i };
+    const m = 8 * wpp(); return p[0] >= b[0] - m && p[0] <= b[2] + m && p[1] >= b[1] - m && p[1] <= b[3] + m ? 'move' : null;
+  }
+  function lassoBegin(e, p) {
+    const hit = sel.length ? selHit(p) : null;
+    if (hit) {
+      before = (padSt[k] || []).slice();
+      drag = { mode: hit === 'move' ? 'move' : 'size', corner: hit.corner, start: p, orig: sel.slice(), raw: selRaw(), dup: hit === 'move' && e.altKey, moved: false };
+      return true;
+    }
+    sel = []; lasso = { pts: [p], x: e.clientX, y: e.clientY, far: false }; later(); return true;
+  }
+  function dragTo(p, shift) {
+    const d = drag, dx = p[0] - d.start[0], dy = p[1] - d.start[1]; let fn, sc = 1;
+    if (d.mode === 'move') fn = (a, b) => [a + dx, b + dy];
+    else {
+      const cs = corners(d.raw), c0 = cs[d.corner], an = cs[(d.corner + 2) % 4], vx = c0[0] - an[0], vy = c0[1] - an[1], L2 = vx * vx + vy * vy || 1;
+      let sx, sy;
+      if (shift) { sx = Math.abs(vx) > 2 ? 1 + dx * Math.sign(vx) / Math.abs(vx) : 1; sy = Math.abs(vy) > 2 ? 1 + dy * Math.sign(vy) / Math.abs(vy) : 1 }
+      else sx = sy = 1 + (dx * vx + dy * vy) / L2;
+      sx = Math.max(.1, sx); sy = Math.max(.1, sy); sc = (sx + sy) / 2;
+      fn = (a, b) => [an[0] + (a - an[0]) * sx, an[1] + (b - an[1]) * sy];
+    }
+    if (!d.moved && Math.abs(dx) + Math.abs(dy) < 2 * wpp()) return;
+    d.moved = true;
+    const mapped = d.orig.map(s => wbXf(s, fn, sc));
+    if (d.dup) padSt[k] = before.concat(mapped);
+    else { const m = new Map(d.orig.map((s, i) => [s, mapped[i]])); padSt[k] = before.map(s => m.get(s) || s) }
+    sel = mapped; full();
+  }
+  function lassoEnd() {
+    const pts = lasso.pts, bb = pts.reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])], [1e9, 1e9, -1e9, -1e9]), list = padSt[k] || [];
+    if (!lasso.far) {                                          // a tap selects the stroke under the finger
+      for (let i = list.length - 1; i >= 0; i--) if (wbHit(list[i], pts[0], 8 * wpp())) { sel = [list[i]]; return }
+      sel = []; return;
+    }
+    sel = list.filter(s => {
+      if (s.t === 'er') return false;
+      const q = s.t === 'text' ? [s.p[0]] : wbIsShape(s.t) ? wbShape(s).flat() : s.p;
+      return q.filter(a => wbInPoly(a, pts)).length / q.length >= .5;
+    });
+  }
+
+  /* --- drawing --- */
+  function erase(p) { const a = padSt[k] || [], n = a.filter(s => !wbHit(s, p, WB.w.er / 2)); if (n.length !== a.length) { padSt[k] = n; full() } }
+  function clearHold() { clearTimeout(hold.t); hold.t = 0 }
+  function snapNow() {
+    hold.t = 0;
+    if (!live || live.snap || live.t !== 'pen' || pinch || pan) return;
+    const r = wbRecognize(live.p); if (!r) return;
+    live.t = r.t; live.p = r.p; live.snap = true; delete live.sm;
+    if (navigator.vibrate) { try { navigator.vibrate(10) } catch (e) { } }
+    later();
+  }
+  function holdCheck(e) {
+    if (!live || live.t !== 'pen' || live.snap) return;
+    if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 3) { hold.x = e.clientX; hold.y = e.clientY; clearTimeout(hold.t); hold.t = setTimeout(snapNow, 400) }
+  }
+  function begin(e) {
+    const t = tool(), p = pt(e);
+    if (t === 'text') { textAt = p; return true }
+    if (t === 'lasso') return lassoBegin(e, p);
+    before = (padSt[k] || []).slice();
+    if (t === 'obj') { erase(p); return true }
+    const kind = wbKind(t), s = { t, c: t === 'er' ? '#000000' : wbCol(), w: WB.w[kind], p: [p] };
+    if (t === 'pen' || t === 'hl') s.sm = Math.round(WB.smooth * 100) / 100;
+    if (t === 'pen' && e.pointerType === 'pen' && e.pressure > 0) p.push(Math.round(e.pressure * 100) / 100);
+    live = s; (padSt[k] = padSt[k] || []).push(s);
+    if (t === 'er') { world(); wbDraw(ix, s) }
+    if (t === 'pen') { hold.x = e.clientX; hold.y = e.clientY; clearHold(); hold.t = setTimeout(snapNow, 400) }
+    later(); return true;
+  }
+  function extend(e, shift) {
+    const t = tool();
+    if (t === 'obj' && before) { erase(pt(e)); return }
+    if (t === 'lasso') {
+      const p = pt(e);
+      if (drag) { dragTo(p, shift); return }
+      if (lasso) { if (!lasso.far && Math.hypot(e.clientX - lasso.x, e.clientY - lasso.y) > 5) lasso.far = true; lasso.pts.push(p); later() }
+      return;
+    }
+    if (!live) return;
+    const p = pt(e);
+    if (live.snap) {                                                  // snapped line / arrow can still be re-aimed
+      if (live.t === 'line' || live.t === 'arrow') { live.p = [live.p[0], wbLockAxis(live.p[0], p)]; later() }
+      return;
+    }
+    if (wbIsShape(live.t)) {
+      const a = live.p[0];
+      if (shift && (live.t === 'rect' || live.t === 'ell')) { const d = Math.max(Math.abs(p[0] - a[0]), Math.abs(p[1] - a[1])); p[0] = a[0] + d * Math.sign(p[0] - a[0]); p[1] = a[1] + d * Math.sign(p[1] - a[1]) }
+      else if (live.t === 'line' || live.t === 'arrow') { const q = wbLockAxis(a, p); p[0] = q[0]; p[1] = q[1] }
+      live.p = [a, p]; later(); return;
+    }
+    if (shift && (live.t === 'pen' || live.t === 'hl')) { live.p = [live.p[0].slice(0, 2), wbLockAngle(live.p[0], p)]; clearHold(); later(); return }   // Shift+drag straight line
+    if (live.p[0][2] !== undefined) p.push(Math.round((e.pressure || .5) * 100) / 100);
+    live.p.push(p);
+    if (live.t === 'er') { world(); wbDraw(ix, live, live.p.length - 1) }
+    holdCheck(e); later();
+  }
+  function cancel() {
+    clearHold(); textAt = null; if (before) padSt[k] = before;
+    live = null; before = null; pan = null; lasso = null; drag = null; full();
+  }
+  function finish() {
+    clearHold();
+    if (textAt) {
+      const p = textAt, key = k, col = WB.col, w = WB.w.text; textAt = null;
+      ask('Text to place on the paper:', '').then(v => { if (v && v.trim()) { wbCommit(key, (padSt[key] || []).concat({ t: 'text', c: col, w, p: [p], s: v.slice(0, 200) })); wbRefresh() } });
+      return;
+    }
+    if (lasso) { lassoEnd(); lasso = null; before = null; full(); return }
+    if (drag) {
+      if (drag.moved) { const now = padSt[k].slice(); wbCommit(k, now, before) } else padSt[k] = before;
+      drag = null; before = null; if (calcH() !== H) refresh(); else full(); return;
+    }
+    if (before) {
+      const now = padSt[k] || [];
+      if (live) delete live.snap;
+      if (live || now.length !== before.length) wbCommit(k, now.slice(), before); else padSt[k] = before;
+    }
+    live = null; before = null; pan = null;
+    if (calcH() !== H) refresh(); else full();
+  }
+
+  /* --- pointer plumbing --- */
+  const two = () => { const [a, b] = [...touches.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 } };
+  const done = () => { if (padLater) { padLater = false; setTimeout(draw, 0) } };
+  const released = () => { if (zoom && !padDown && !touches.size) wbFade(false) };
+  c.oncontextmenu = e => e.preventDefault();
+  /* iPad / iPhone: blocks long-press selection, Scribble and double-tap zoom on the canvas */
+  ['touchstart', 'touchmove', 'touchend', 'dblclick'].forEach(t => c.addEventListener(t, e => e.preventDefault(), { passive: false }));
+  if (!zoom) { c.addEventListener('pointerenter', () => wbHover = true); c.addEventListener('pointerleave', () => wbHover = false) }
+
+  c.onpointerdown = e => {
+    e.preventDefault(); if (e.button > 1) return;
+    try { c.setPointerCapture(e.pointerId) } catch (_) { }
+    const touch = e.pointerType === 'touch', q = at(e);
+    if (e.pointerType === 'pen') {
+      if (WB.pencil === null) { WB.pencil = true; wbPref(); wbBar(); if (zoom) toast('Pencil detected: fingers now move the paper') }
+      if (padDown && padDown.type === 'touch') { cancel(); padDown = null } touches.clear(); pinch = null;
+    }
+    if (touch) {
+      if (padDown && padDown.type === 'pen') return;
+      touches.set(e.pointerId, q);
+      if (zoom && touches.size >= 2) {
+        if (!pinch) { if (padDown) cancel(); padDown = { id: 'pinch', type: 'touch' }; pinch = { ...two(), t: Date.now(), moved: 0, n: 2 }; wbFade(true) }
+        pinch.n = Math.max(pinch.n, touches.size); return;
+      }
+    }
+    if (padDown) return;
+    padDown = { id: e.pointerId, type: e.pointerType };
+    if (zoom) { wbFade(true); if (wbPoN) { wbPoN = ''; wbBar() } }
+    if (zoom && (tool() === 'hand' || e.button === 1 || wbSpace || (touch && WB.pencil))) { pan = { x: q[0], y: q[1] }; return }
+    if (tool() === 'hand' || !begin(e)) { padDown = null; released() }
+  };
+  c.onpointermove = e => {
+    if (e.pointerType === 'touch' && touches.has(e.pointerId)) touches.set(e.pointerId, at(e));
+    if (pinch) {
+      if (touches.size < 2) return;
+      const n = two(), dx = n.x - pinch.x, dy = n.y - pinch.y, f = n.d / pinch.d;
+      pinch.moved += Math.abs(dx) + Math.abs(dy) + Math.abs(n.d - pinch.d); V.x += dx; V.y += dy; Object.assign(pinch, n); zoomAt(f, n.x, n.y); return;
+    }
+    if (!padDown || e.pointerId !== padDown.id) return; e.preventDefault();
+    if (pan) { const q = at(e); V.x += q[0] - pan.x; V.y += q[1] - pan.y; pan = { x: q[0], y: q[1] }; clamp(); full(); return }
+    const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (all.length ? all : [e]).forEach(ev => extend(ev, e.shiftKey));
+  };
+  c.onpointerup = c.onpointercancel = c.onlostpointercapture = e => {
+    const was = touches.delete(e.pointerId);
+    if (pinch) { if (was && !touches.size) { const g = pinch; pinch = null; padDown = null; if (Date.now() - g.t < 300 && g.moved < 24) (g.n > 2 ? padRedo : padUndo)(); done(); released() } return }
+    if (!padDown || e.pointerId !== padDown.id) return;
+    finish(); padDown = null; done(); released();
+  };
+  if (zoom) c.onwheel = e => { e.preventDefault(); const q = at(e); if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY / 200), q[0], q[1]); else { V.x -= e.deltaX; V.y -= e.deltaY; clamp(); full() } };
+
+  makeSelUI();
+  refresh();
+  return {
+    c, k, refresh, recolor, delSel, duplicate,
+    hasSel: () => sel.length > 0,
+    clearSel: () => { if (sel.length) { sel = []; later() } },
+    redraw: later,
+    destroy: () => { clearHold(); if (selUI) selUI.remove(); if (raf) cancelAnimationFrame(raf) },
+    zoomBy: f => { const r = c.getBoundingClientRect(); zoomAt(f, r.width / 2, r.height / 2) },
+    fit: () => { const r = c.getBoundingClientRect(); V.s = Math.min(r.width / PADW, 2); V.x = Math.max(0, (r.width - PADW * V.s) / 2); V.y = 0; full() },
+    state: () => ({ ...V, H })
+  };
+}
+const wbActive = () => (wbFull && wbFull.surf) || (wbInline && wbInline.c.isConnected ? wbInline : null);
+function wbRefresh() { if (wbInline && wbInline.c.isConnected) wbInline.refresh(); if (wbFull && wbFull.surf) wbFull.surf.refresh() }
+function wbRedraw() { if (wbInline && wbInline.c.isConnected) wbInline.redraw(); if (wbFull && wbFull.surf) wbFull.surf.redraw() }
+const wbFade = on => { if (wbFull) wbFull.o.classList.toggle('wbfade', on) };
+
+/* ---------- 5. Toolbars ------------------------------------------------- */
+
+const WBT = [['pen', '✏️', 'Pen'], ['hl', '🖍', 'Highlighter'], ['er', '🧽', 'Eraser (hold E)'], ['lasso', '✂️', 'Lasso: drag to move, corner to resize, Alt+drag to copy']];
+const WBS = [['line', '╱', 'Line'], ['arrow', '➜', 'Arrow'], ['rect', '▭', 'Rectangle'], ['ell', '◯', 'Circle / ellipse'], ['text', '🔤', 'Text'], ['hand', '✋', 'Move paper (or hold Space)']];
+const wbB = (on, label, title, fn, extra = '') => {                 // `extra` may carry class="…" / style="…" / data-…
+  let cls = on ? 'on' : '';
+  extra = extra.replace(/class="([^"]*)"/, (_, c) => { cls = (cls + ' ' + c).trim(); return '' });
+  return `<button class="${cls}" title="${title}" aria-label="${title}" onclick="${fn}" ${extra}>${label}</button>`;
+};
+const wbToolOn = id => id === 'er' ? wbIsEraser(wbT()) : wbT() === id;
+const wbDots = () => WB_COLORS.map((c, i) => wbB(wbCol() === c, '', `Color ${i + 1} (key ${i + 1})`, `wbColor('${c}')`, `style="background:${c}" data-dot="1"`)).join('') +
+  wbB(wbPop === 'col', `<i style="background:${wbCol()}"></i> 🎨`, 'Color wheel', "wbPopup('col')");
+const wbSliders = () => `<label class="wbsz">Size<input type="range" min="1" max="60" step="0.5" value="${WB.w[wbSizeKind()]}" oninput="wbSize(this.value)"></label>` +
+  `<label class="wbsz" title="How much new strokes are smoothed. Existing ink is not changed">Smoothing<input type="range" min="0" max="100" value="${Math.round(WB.smooth * 100)}" oninput="wbSmooth(this.value)"></label>`;
+const wbClrBtn = () => `<button class="${wbClrAt ? 'warn' : ''}" title="Clear all (asks twice)" aria-label="Clear all" onclick="padClr()">${wbClrAt ? 'Tap again to clear' : '🗑 Clear'}</button>`;
+const wbErMode = () => wbB(false, '⌫ Erase: ' + (WB.erMode === 'obj' ? 'whole stroke' : 'pixels'), 'Switch between erasing pixels and whole strokes', 'wbErToggle()');
+
+/* inline bar: one wrapping row under the small paper */
+function wbInlineBar() {
+  return WBT.map(([id, ic, n]) => wbB(wbToolOn(id), ic, n, `wbTool('${id}')`)).join('') + wbDots() +
+    (['hand', 'lasso'].includes(wbT()) ? '' : wbSliders()) +
+    (wbIsEraser(wbT()) ? wbErMode() : '') +
+    wbB(false, '↶', 'Undo (Ctrl+Z)', 'padUndo()') + wbB(false, '↷', 'Redo (Ctrl+Y)', 'padRedo()') + wbClrBtn() +
+    wbB(false, '⛶ Full screen', 'Open full-screen paper', 'wbOpen()', 'class="sv"') + wbB(false, '📓 Save to notebook', 'Save to notebook', 'padSave()');
+}
+
+/* full-screen floating pill: tools, shapes ▾, colours, brush ▾, undo / redo, more ⋯ */
+function wbPill() {
+  const sh = WBS.find(s => s[0] === WB.tool), po = wbPoN;
+  const row = WBT.map(([id, ic, n]) => wbB(wbToolOn(id), ic, n, `wbTool('${id}')`)).join('') +
+    wbB(!!sh || po === 'shapes', (sh ? sh[1] : '╱') + '<small>▾</small>', 'Shapes, text and move-paper', "wbPo('shapes')") + '<span class="wbsep"></span>' +
+    wbDots() + '<span class="wbsep"></span>' +
+    wbB(po === 'brush', '◉<small>▾</small>', 'Size and smoothing', "wbPo('brush')") +
+    wbB(false, '↶', 'Undo (Ctrl+Z)', 'padUndo()') + wbB(false, '↷', 'Redo (Ctrl+Y)', 'padRedo()') +
+    wbB(po === 'more', '⋯', 'More', "wbPo('more')");
+  let pop = '';
+  if (po === 'shapes') pop = WBS.map(([id, ic, n]) => wbB(WB.tool === id, `${ic} ${n.replace(/ \(.*/, '')}`, n, `wbTool('${id}')`)).join('');
+  if (po === 'brush') pop = wbSliders() + (wbIsEraser(wbT()) ? wbErMode() : '');
+  if (po === 'more') pop =
+    wbB(false, '📄 ' + ({ plain: 'Plain', grid: 'Grid', lines: 'Lined', dots: 'Dots' })[WB.paper], 'Paper style', 'wbPaperNext()') +
+    wbB(!!WB.pencil, '✍️ Pencil only', 'When on, fingers move the paper and only the Pencil draws', 'wbPencil()') + wbErMode() +
+    `<div class="wbzoom">${wbB(false, '➖', 'Zoom out', 'wbFull.surf.zoomBy(.8)')}<button id="wbz" title="Fit to width" onclick="wbFull.surf.fit()">100%</button>${wbB(false, '➕', 'Zoom in', 'wbFull.surf.zoomBy(1.25)')}</div>` +
+    wbClrBtn() + wbB(false, '🖼 Image', 'Save the paper as a picture', 'wbExport()') + wbB(false, '📓 Notebook', 'Save to notebook', 'padSave()') +
+    '<p class="wbkeys">E eraser · 1–4 colours · Space+drag pan · Shift+drag straight line · hold still to snap shapes · Alt+←/→ question</p>';
+  return `<div class="wbrow">${row}</div>${pop ? `<div class="wbpo">${pop}</div>` : ''}`;
+}
+
+function wbBar() {
+  const a = document.getElementById('wbin'); if (a) a.innerHTML = wbInlineBar();
+  const f = document.getElementById('wbbar');
+  if (f) { const r = f.querySelector('.wbrow'), l = r ? r.scrollLeft : 0; f.innerHTML = wbPill(); const n = f.querySelector('.wbrow'); if (n) n.scrollLeft = l }
+  if (wbFull && wbFull.surf) wbFull.surf.redraw();                // selection frame depends on the tool
+  wbCursor();
+}
+function wbCursor() {
+  const c = wbFull && wbFull.surf && wbFull.surf.c; if (!c) return;
+  c.style.cursor = wbSpace || wbT() === 'hand' ? 'grab' : wbT() === 'lasso' ? 'cell' : 'crosshair';
+}
+function wbTool(t) {
+  if (t === 'er') t = WB.erMode === 'obj' ? 'obj' : 'er';
+  WB.tool = t; wbPoN = ''; wbPref(); wbBar();
+}
+function wbErToggle() { WB.erMode = WB.erMode === 'obj' ? 'er' : 'obj'; if (wbIsEraser(WB.tool)) WB.tool = WB.erMode; wbPref(); wbBar() }
+function wbColor(c) { wbSetCol(c); wbPref(); wbBar() }
+function wbSize(v) { WB.w[wbSizeKind()] = +v; wbPref() }
+function wbSmooth(v) { WB.smooth = +v / 100; wbPref() }
+function wbPo(n) { wbPoN = wbPoN === n ? '' : n; wbBar() }
+function wbPaperNext() { const a = ['grid', 'lines', 'dots', 'plain']; WB.paper = a[(a.indexOf(WB.paper) + 1) % a.length]; wbPref(); wbBar(); wbRefresh() }
+function wbPencil() { WB.pencil = !WB.pencil; wbPref(); wbBar(); toast(WB.pencil ? 'Fingers now move the paper' : 'Fingers can draw. Use two fingers to zoom') }
+async function wbExport() { const k = padM && padM.k; if (!k) return; const b = await (await fetch(padImg(k))).blob(); await giveFile(b, 'solution.jpg', 'image/jpeg', 'My solution') }
+
+/* colour wheel */
+function hsv2hex(h, s, v) { const f = n => { const k = (n + h / 60) % 6; return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1)))).toString(16).padStart(2, '0') }; return '#' + f(5) + f(3) + f(1) }
+function hex2hsv(c) { const n = parseInt(c.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, v = Math.max(r, g, b), d = v - Math.min(r, g, b); let h = !d ? 0 : v === r ? ((g - b) / d) % 6 : v === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, v ? d / v : 0, v] }
+function wbWheel(c) {
+  const x = c.getContext('2d'), N = c.width, R = N / 2, im = x.createImageData(N, N), v = wbHsv[2];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const dx = i - R, dy = j - R, d = Math.hypot(dx, dy); if (d > R) continue; const n = parseInt(hsv2hex((Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360, d / R, v).slice(1), 16), o = (j * N + i) * 4; im.data.set([n >> 16, n >> 8 & 255, n & 255, 255], o) }
+  x.putImageData(im, 0, 0); const a = wbHsv[0] * Math.PI / 180, r = wbHsv[1] * (R - 3);
+  x.beginPath(); x.arc(R + r * Math.cos(a), R + r * Math.sin(a), 7, 0, 7); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke(); x.lineWidth = 1; x.strokeStyle = '#000'; x.stroke();
+}
+function wbPopClose() { const p = document.getElementById('wbpop'); if (!p) return; p.remove(); wbPop = ''; if (!WB.recent.includes(wbCol())) WB.recent = [wbCol(), ...WB.recent].slice(0, 8); wbPref(); wbBar() }
+function wbPopup() {
+  if (document.getElementById('wbpop')) { wbPopClose(); return }
+  wbPop = 'col'; wbPoN = ''; wbHsv = hex2hsv(wbCol()); if (wbHsv[2] < .15) wbHsv[2] = 1;
+  const p = document.createElement('div'); p.id = 'wbpop';
+  p.innerHTML = `<div class="wbcard"><canvas width="220" height="220"></canvas><label>Brightness<input type="range" min="0" max="100" value="${Math.round(wbHsv[2] * 100)}"></label><div class="wbsw">${[...new Set([...WB.recent, '#7c3aed', '#ea580c', '#db2777', '#0891b2', '#854d0e', '#6b7280', '#facc15', '#22d3ee'])].slice(0, 14).map(c => `<button data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div><div class="row" style="align-items:center"><span class="wbnow" style="background:${wbCol()}"></span><button class="b p">Done</button></div></div>`;
+  document.body.appendChild(p);
+  const c = p.querySelector('canvas'), now = p.querySelector('.wbnow'); wbWheel(c);
+  const set = hex => { wbSetCol(hex); now.style.background = hex };
+  const pick = e => { const r = c.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2; wbHsv[0] = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360; wbHsv[1] = Math.min(1, Math.hypot(dx, dy) / (r.width / 2)); set(hsv2hex(...wbHsv)); wbWheel(c) };
+  c.onpointerdown = e => { e.preventDefault(); try { c.setPointerCapture(e.pointerId) } catch (_) { } pick(e); c.onpointermove = pick };
+  c.onpointerup = c.onpointercancel = () => { c.onpointermove = null };
+  p.querySelector('input').oninput = e => { wbHsv[2] = e.target.value / 100; set(hsv2hex(...wbHsv)); wbWheel(c) };
+  p.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { set(b.dataset.c); wbPopClose() });
+  p.querySelector('.b.p').onclick = wbPopClose; p.onpointerdown = e => { if (e.target === p) wbPopClose() }; wbBar();
+}
+
+/* ---------- 6. Full-screen layout --------------------------------------- */
+/* The canvas fills the whole screen. Everything else floats on top:
+     top-left ✕   top-centre question card   top-right timer + Show/Hide
+     bottom-centre pill toolbar   bottom corners Prev / Next
+   While a pointer is down the toolbar, corner pills and card fade out of the way. */
+
+function wbOpen() {
+  if (wbFull || !padM) return;
+  const o = document.createElement('div'); o.id = 'wbfull';
+  o.innerHTML = '<div class="wbstage"><canvas id="wbc"></canvas></div>' +
+    '<div class="wbhud wbtl"><button class="wbchip" onclick="wbClose()" aria-label="Close full screen">✕ Close</button></div>' +
+    '<div class="wbhud wbtr"><span id="wbtime"></span><button id="wbqb" class="wbchip" onclick="wbQToggle()"></button></div>' +
+    '<div id="wbq"></div><div id="wbnav"></div><div id="wbbar"></div>';
+  document.body.appendChild(o); document.documentElement.style.overflow = 'hidden'; wbFull = { o, surf: null }; render();
+  wbClock = setInterval(() => { const t = document.getElementById('tm') || document.getElementById('bxt'), d = document.getElementById('wbtime'); if (d) d.textContent = t ? t.textContent : '' }, 500);
+}
+function wbClose() {
+  if (!wbFull) return;
+  wbPopClose(); clearInterval(wbClock); if (wbFull.surf) wbFull.surf.destroy(); wbFull.o.remove(); wbFull = null; wbPoN = ''; padDown = null;
+  document.documentElement.style.overflow = ''; render();
+}
+function wbQToggle() { wbQShow = !wbQShow; wbHead() }
+/* question, choices, explanation and Prev / Next are copied from the page underneath, so they behave the same */
+function wbHead() {
+  const q = document.getElementById('wbq'), part = s => { const e = $.querySelector(s); return e ? e.outerHTML : '' };
+  document.getElementById('wbqb').textContent = wbQShow ? '▲ Hide question' : '▼ Show question';
+  const y = q.scrollTop;
+  q.innerHTML = wbQShow ? part('.ql h3') + part('.ql .hint') + part('.ql .cg') + part('.qr') : '';
+  document.getElementById('wbnav').innerHTML = part('.qnav');
+  q.scrollTop = q.dataset.k === padM.k ? y : 0; q.dataset.k = padM.k;
+}
+function wbSync() {
+  if (!wbFull) return;
+  if (!document.getElementById('pc')) { wbClose(); return }
+  const k = padM.k; wbHead(); wbBar();
+  if (!wbFull.surf || wbFull.surf.k !== k) {
+    const old = document.getElementById('wbc'), c = old.cloneNode(false);
+    if (wbFull.surf) wbFull.surf.destroy();
+    old.replaceWith(c); padDown = null; wbFull.surf = wbSurface(c, k, true); wbBar();
+  } else wbFull.surf.refresh();
+}
+addEventListener('resize', () => { if (wbFull && wbFull.surf) wbFull.surf.refresh() });
+
+/* ---------- 7. Hotkeys -------------------------------------------------- */
+/*  Ctrl+Z undo · Ctrl+Y / Ctrl+Shift+Z redo · hold E eraser · 1–4 colours
+    Space+drag pan · Alt+←/→ previous / next question · Del removes the lasso selection · Esc closes */
+
+function wbQNav(next) { const b = $.querySelectorAll('.qnav button'), t = b[next ? 1 : 0]; if (t && !t.disabled) t.click() }
+const wbTyping = e => !!document.getElementById('askbox') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
+
+addEventListener('keydown', e => {
+  if (wbTyping(e)) return;
+  const key = e.key, z = key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (e.altKey && !mod && (key === 'ArrowLeft' || key === 'ArrowRight') && document.querySelector('.qnav')) { e.preventDefault(); wbQNav(key === 'ArrowRight'); return }
+  if (!document.getElementById('pc')) return;
+  if (mod && (z === 'z' || z === 'y')) { e.preventDefault(); (z === 'y' || e.shiftKey ? padRedo : padUndo)(); return }
+  if (mod || e.altKey) return;
+  if (key === 'Escape') {
+    if (document.getElementById('wbpop')) wbPopClose();
+    else if (wbPoN) { wbPoN = ''; wbBar() }
+    else if (wbActive() && wbActive().hasSel()) { wbActive().clearSel() }
+    else wbClose();
+    return;
+  }
+  if (z === 'e' && !e.repeat && !wbTmp) { wbTmp = WB.erMode === 'obj' ? 'obj' : 'er'; wbBar(); return }
+  if (key === ' ') { if (wbFull || wbHover) { e.preventDefault(); if (!wbSpace) { wbSpace = true; wbCursor() } } return }
+  if (key.length === 1 && key >= '1' && key <= '4') { wbColor(WB_COLORS[+key - 1]); return }
+  if (key === 'Delete' || key === 'Backspace') { const s = wbActive(); if (s && s.delSel()) e.preventDefault() }
+});
+addEventListener('keyup', e => {
+  if (e.key.toLowerCase() === 'e' && wbTmp) { wbTmp = null; wbBar() }
+  if (e.key === ' ' && wbSpace) { wbSpace = false; wbCursor() }
+});
+addEventListener('blur', () => { if (wbTmp || wbSpace) { wbTmp = null; wbSpace = false; wbBar() } });
+
+/* ---------- 8. Inline work area ------------------------------------------ */
+
+const isCalc = t => /\d/.test(t || '') && /\b(calculate|compute|determine|find|solve|evaluate|estimate|how (much|many|long|far|fast|high|large)|what is the (value|total|amount|volume|pressure|temperature|power|area|force|resistance|current|voltage|speed|length))\b/i.test(t || '');
+const padIsOpen = (k, m) => padQ[k] !== undefined ? padQ[k] : !!((padSt[k] && padSt[k].length) || (ui.padAuto !== false && isCalc(m && m.q)));
+
+function padHtml(k, m) {
+  if (ui.pad === false) return '';
+  wbLoad(); wbEnsure(k); m.k = k; padM = m;
+  const op = !!wbFull || padIsOpen(k, m);
+  return `<div class="pad"><div class="row" style="align-items:center"><b style="flex:1">✏️ Work area${!op && padSt[k] && padSt[k].length ? ' · has notes' : ''}</b><button class="b" style="flex:none;width:auto;margin:0;padding:6px 12px" onclick="padTog()">${op ? 'Hide' : 'Show'}</button></div>` +
+    (op ? `<canvas id="pc" data-k="${esc(k)}"></canvas><div class="wbgrip" id="wbgrip" tabindex="0" role="separator" aria-orientation="horizontal" aria-label="Drag to resize the work area" title="Drag to resize · double-tap to reset"><i></i></div><div class="pt" id="wbin">${wbInlineBar()}</div>` : '') + `</div>`;
+}
+function padInit() {
+  const c = document.getElementById('pc'); padDown = null; wbHover = false;
+  if (wbInline) wbInline.destroy(); wbInline = null;
+  document.body.classList.toggle('padon', !!c);
+  if (c) {
+    const s = window.getSelection && window.getSelection(); if (s) s.removeAllRanges();
+    wbInline = wbSurface(c, c.dataset.k, false); wbGrip(document.getElementById('wbgrip'), wbInline, c.dataset.k);
+  }
+  wbSync();
+}
+/* bottom drag-handle: resizes the inline paper (stored per question) */
+function wbGrip(g, surf, k) {
+  if (!g) return;
+  const c = surf.c; let st = null, raf = 0;
+  const set = h => { wbHts[k] = Math.round(Math.max(220, Math.min(2400, h))); if (!raf) raf = requestAnimationFrame(() => { raf = 0; surf.refresh() }) };
+  g.onpointerdown = e => { e.preventDefault(); try { g.setPointerCapture(e.pointerId) } catch (_) { } padDown = { id: 'grip', type: 'grip' }; st = { y: e.clientY, h: surf.state().H, k: PADW / c.clientWidth }; g.classList.add('on') };
+  g.onpointermove = e => { if (st) set(st.h + (e.clientY - st.y) * st.k) };
+  g.onpointerup = g.onpointercancel = () => { if (!st) return; st = null; padDown = null; g.classList.remove('on'); wbMark(k); if (padLater) { padLater = false; setTimeout(draw, 0) } };
+  g.ondblclick = () => { delete wbHts[k]; wbMark(k); surf.refresh() };
+  g.onkeydown = e => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault();
+    set(surf.state().H + (e.key === 'ArrowDown' ? 1 : -1) * (e.shiftKey ? 160 : 40)); wbMark(k);
+  };
+}
+document.addEventListener('selectstart', e => { const t = e.target, n = t && (t.nodeType === 1 ? t : t.parentElement); if (document.body.classList.contains('padon') && !(n && n.closest('input,textarea'))) e.preventDefault() });
+function padTog() { const k = padM && padM.k; if (!k) return; padQ[k] = !padIsOpen(k, padM); render() }
+async function padSave() {
+  const m = padM; if (!m) return;
+  const st = padSt[m.k] || [];
+  if (!st.length && !confirm('The work area is blank. Save just the question?')) return;
+  const e = { id: m.id, ts: Date.now(), setTitle: m.t, qn: m.n, q: m.q, ch: m.ch, ca: m.ca, a: m.a, img: st.length ? padImg(m.k) : '' };
+  try { await nbPut(e); nbN = (await nbAll()).length; toast('📓 Saved to notebook') } catch (err) { alert('Couldn’t save to the notebook on this device.') }
+}
