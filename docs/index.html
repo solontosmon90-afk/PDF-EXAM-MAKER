@@ -49,8 +49,10 @@ body.hasnav{padding-bottom:88px}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:320px;overflow:auto;padding:2px;margin-bottom:8px}.fgrid .b{margin:0}
 .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.sr{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:10px;background:var(--card)}.sr.cur{outline:2px solid var(--ac)}
 .sn{background:none;border:0;color:inherit;font-weight:700;min-width:30px;cursor:pointer}.bub{width:28px;height:28px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;font-size:12px;cursor:pointer;opacity:.85;padding:0}.bub.on{background:var(--fg);color:var(--bg);opacity:1}.bub:disabled{opacity:.28;cursor:default}
+html{touch-action:manipulation}button{touch-action:manipulation}
+body.padon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.padon input,body.padon textarea{-webkit-user-select:text;user-select:text}
 .pad{background:var(--card);border-radius:14px;padding:8px;margin:10px 0}
-.pad canvas{width:100%;aspect-ratio:900/560;background:#fff;border-radius:10px;touch-action:none;display:block;cursor:crosshair}
+body .pad canvas{-webkit-tap-highlight-color:transparent;width:100%;aspect-ratio:900/560;background:#fff;border-radius:10px;touch-action:none;display:block;cursor:crosshair}
 .pt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
 .pt button{padding:8px 10px;border-radius:10px;border:2px solid transparent;background:var(--bg);color:var(--fg)}
 .pt button.on{border-color:var(--ac)}
@@ -98,10 +100,10 @@ const BD={first:['First steps','Answer 1 question',p=>p.ta>=1],c50:['Sharp','50 
 const lvl=x=>Math.floor(Math.sqrt(x/50))+1;
 function toast(t){const e=document.createElement('div');e.textContent=t;e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ac);color:#fff;padding:10px 16px;border-radius:20px;z-index:9';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function gain(n){if(prof.bo>0){n*=2;prof.bo--}prof.xp+=n;prof.cn+=n}
-function day(){const d=new Date().toISOString().slice(0,10);if(prof.ld!==d){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);prof.ds=prof.ld===y?prof.ds+1:1;prof.ld=d}}
+function day(){const ymd=t=>{const x=new Date(t);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},d=ymd(Date.now());if(prof.ld!==d){const y=ymd(Date.now()-864e5);prof.ds=prof.ld===y?prof.ds+1:1;prof.ld=d}}
 function badges(){for(const k in BD)if(!prof.bd.includes(k)&&BD[k][2](prof)){prof.bd.push(k);toast('🏅 Badge: '+BD[k][0])}}
 function award(ok){prof.ta++;if(ok){prof.tc++;prof.st++;prof.bs=Math.max(prof.bs,prof.st);gain(10)}else{prof.st=0;gain(3)}day();dgInc();badges()}
-let AU,AUTH,user=null,un=[],fs,DB,me,myName,isEd=true,sets=[],results={},names={},mine={},view='home',cur=null,i=0,grid=false,opt={c:false,q:false,r:false,w:false},cache={};
+let resOk=false,AU,AUTH,user=null,un=[],fs,DB,me,myName,isEd=true,sets=[],results={},names={},mine={},view='home',cur=null,i=0,grid=false,opt={c:false,q:false,r:false,w:false},cache={};
 
 const IS_CAP=(()=>{const c=window.Capacitor;return !!(c&&((c.isNativePlatform&&c.isNativePlatform())||c.platform==='android'||c.platform==='ios'))})();
 const USE_FB=!IS_CAP&&typeof FIREBASE_CONFIG!=='undefined'&&!String(FIREBASE_CONFIG.apiKey||'').startsWith('PASTE');
@@ -111,14 +113,15 @@ async function init(){
 if(!USE_FB){await LDB.open();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 user={uid:'local',email:'',isAnonymous:true};me='local';myName=localStorage.getItem('rq_name_local')||'Me';asked=true;view='home';listen();render();return}
 try{const A=await import(U+'firebase-app.js');fs=await import(U+'firebase-firestore.js');const app=A.initializeApp(FIREBASE_CONFIG);AU=await import(U+'firebase-auth.js');AUTH=AU.getAuth(app);try{DB=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentSingleTabManager()})})}catch(e){DB=fs.getFirestore(app)}}catch(e){$.textContent='Couldn’t load Firebase. Check your internet.';return}
-AU.onAuthStateChanged(AUTH,u=>{user=u;un.forEach(f=>f());un=[];if(!u){sets=[];results={};mine={};view='login';render();return}
+AU.onAuthStateChanged(AUTH,u=>{user=u;un.forEach(f=>f());un=[];resOk=false;if(btUn){btUn();btUn=null}bat=null;btMine=null;cur=null;profs={};nbN=null;nbLd=0;prof=JSON.parse(JSON.stringify(defP));if(!u){sets=[];results={};mine={};view='login';render();return}
 me=u.uid;myName=localStorage.getItem('rq_name_'+me)||'';asked=false;
-if(view==='login')view='home';listen();render()})}
+if(['login','setup','quiz','res','fc','ed','bt','btr','cp','nb'].includes(view))view='home';listen();render()})}
 const perm=e=>{if(USE_FB&&e&&e.code==='permission-denied'){$.innerHTML='<h2>Not allowed</h2><p>This account isn’t on the allowed list.</p><button class="b" onclick="logout()">Sign out</button>';return}err(e)};
-function listen(){un.push(fs.onSnapshot(fs.collection(DB,'sets'),s=>{sets=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));if(cur)cur=sets.find(x=>x.id===cur.id)||cur;draw()},perm));
-un.push(fs.onSnapshot(fs.collection(DB,'results'),s=>{results={};names={};s.docs.forEach(d=>{const x=d.data();results[d.id]=x.p||{};names[d.id]={name:x.name};profs[d.id]=x.pf||{}});mine=results[me]||{};prof=Object.assign(JSON.parse(JSON.stringify(defP)),profs[me]||{});nameSync(s);applyUI();draw()},perm));
+function listen(){un.push(fs.onSnapshot(fs.collection(DB,'sets'),s=>{sets=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));if(cur){const f=sets.find(x=>x.id===cur.id);if(f)cur=f;else if(['setup','quiz','res','fc','ed'].includes(view)){cur=null;view='home';render();return}}draw()},perm));
+un.push(fs.onSnapshot(fs.collection(DB,'results'),s=>{results={};names={};s.docs.forEach(d=>{const x=d.data();results[d.id]=x.p||{};names[d.id]={name:x.name};profs[d.id]=x.pf||{}});mine=results[me]||{};prof=Object.assign(JSON.parse(JSON.stringify(defP)),profs[me]||{});resOk=true;nameSync(s);applyUI();draw()},perm));
 un.push(fs.onSnapshot(fs.collection(DB,'battles'),s=>{bats=s.docs.map(d=>({id:d.id,...d.data()})).filter(b=>b.ts>Date.now()-864e5).sort((a,b)=>b.ts-a.ts);draw()},perm));
-un.push(fs.onSnapshot(fs.collection(DB,'formulas'),s=>{cfm=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));fmErr=false;draw()},()=>{fmErr=true;cfm=[];draw()}))}
+un.push(fs.onSnapshot(fs.collection(DB,'formulas'),s=>{cfm=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));fmErr=false;fmDraw()},()=>{fmErr=true;cfm=[];fmDraw()}))}
+function fmDraw(){if(view==='fm')render();else draw()}
 function nameSync(s){const d=s.docs.find(x=>x.id===me),mn=d&&d.data().name,k='rq_name_'+me;
 if(mn){if(mn!==myName){myName=mn;try{localStorage.setItem(k,mn)}catch(e){}}}
 else if(!myName&&!asked&&!s.metadata.fromCache){asked=true;myName=(USE_FB?(prompt('Your name?')||user.email.split('@')[0]):'Me').slice(0,30);try{localStorage.setItem(k,myName)}catch(e){}saveP()}}
@@ -126,13 +129,13 @@ function rename(){const n=prompt('Your name?',myName);if(n&&n.trim()){myName=n.t
 function login(){return `<h2>Reviewer Quiz</h2><p><small>Sign in with the email and password you were given.</small></p><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="b p" onclick="doLogin()">Sign in</button><p id="le" style="color:var(--badt)"></p>`}
 async function doLogin(){const e=document.getElementById('em').value.trim(),p=document.getElementById('pw').value;try{await AU.signInWithEmailAndPassword(AUTH,e,p)}catch(x){document.getElementById('le').textContent='Sign-in failed. Check your email and password.'}}
 function logout(){view='login';AU.signOut(AUTH)}
-async function putSet(title,qs,ts){const data=JSON.stringify(qs);if(data.length>900000){alert('Too big for one set. Split it.');return false}
-try{await fs.setDoc(fs.doc(DB,'sets',String(ts||Date.now())),{title,ts:ts||Date.now(),n:qs.length,data});return true}catch(e){err(e);return false}}
+async function putSet(title,qs,ts){const data=JSON.stringify(qs);if(new Blob([data]).size>900000){alert('Too big for one set. Split it.');return false}
+const t=ts||Date.now();try{await net(fs.setDoc(fs.doc(DB,'sets',String(t)),{title,ts:t,n:qs.length,data}));return true}catch(e){err(e);return false}}
 async function loadStarter(){let t=Date.now();for(const f of ['terms_all.json','set8_terms.json']){try{const j=await (await fetch(f)).json();await putSet(j.title,j.questions,t++)}catch(e){err(e)}}}
 addEventListener('online',()=>draw());addEventListener('offline',()=>draw());
-function draw(){if(!['imp','login','sr','fm','ed','pv','fa','bx'].includes(view))render()}
+function draw(){if(padDown){padLater=true;return}if(!['imp','login','sr','fm','ed','pv','fa','bx'].includes(view))render()}
 let lastSk='',homeY=0;
-function render(){const y0=window.scrollY;if(view!=='quiz'&&tmr){clearInterval(tmr);tmr=0}if(view!=='bxq'&&bxTmr){clearInterval(bxTmr);bxTmr=0}$.innerHTML=({home,imp,setup,quiz,res,login,cfg,fc,sr,fm,ed,store,bt:btv,btr,cp:cpv,pv,fa,st:stv,bx:bxs,bxq,bxr,nb:nbv})[view]();padInit();{const sk=view+'|'+(['quiz','setup','res'].includes(view)?(cur?cur.id:'')+'|'+i+'|'+grid:'');if(sk!==lastSk){if(lastSk.startsWith('home|'))homeY=y0;lastSk=sk;window.scrollTo(0,view==='home'?homeY:0)}}
+function render(){const y0=window.scrollY;if((view==='quiz'||view==='res')&&!(cur&&mine[cur.id]))view=cur?'setup':'home';if(view!=='quiz'&&tmr){clearInterval(tmr);tmr=0}if(view!=='bxq'&&bxTmr){clearInterval(bxTmr);bxTmr=0}$.innerHTML=({home,imp,setup,quiz,res,login,cfg,fc,sr,fm,ed,store,bt:btv,btr,cp:cpv,pv,fa,st:stv,bx:bxs,bxq,bxr,nb:nbv})[view]();padInit();{const sk=view+'|'+(['quiz','setup','res'].includes(view)?(cur?cur.id:'')+'|'+i+'|'+grid:'');if(sk!==lastSk){if(lastSk.startsWith('home|'))homeY=y0;lastSk=sk;window.scrollTo(0,view==='home'?homeY:0)}}
 try{const nv=document.getElementById('nav'),nh=navHtml();nv.innerHTML=nh;nv.style.display=nh?'flex':'none';document.body.classList.toggle('hasnav',!!nh);
 if(lastV!==view){lastV=view;$.classList.remove('vin');void $.offsetWidth;$.classList.add('vin')}}catch(e){}}
 let lastV='';
@@ -143,7 +146,7 @@ const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.i
 function shuf(a,r){for(let k=a.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
 function sess(s,p){const qs=Q(s),r=rng(p.s);let o=p.sub?p.sub.slice():[...qs.keys()];if(p.o.includes('q'))shuf(o,r);if(p.ord)o=p.ord.slice();
 const perm=qs.map(q=>{let ix=[0,1,2,3].filter(j=>q.c[j]);if(p.o.includes('c'))shuf(ix,r);return ix});return{qs,o,perm}}
-async function saveP(){try{await fs.setDoc(fs.doc(DB,'results',me),{name:myName,p:mine,pf:prof})}catch(e){err(e)}}
+async function saveP(){if(!resOk)return;try{await fs.setDoc(fs.doc(DB,'results',me),{name:myName,p:mine,pf:prof})}catch(e){err(e)}}
 function parse(t){const qs=[];let q=null,mode='q',last=0;
 for(const raw of t.replace(/\r/g,'').split('\n')){const l=raw.trim();if(!l||/^Page \d+$/i.test(l))continue;
 let m=l.match(/^(\d+)\.\s+(.*)/);if(m){q={q:m[2],c:['','','',''],a:null,e:''};qs.push(q);mode='q';continue}
@@ -171,21 +174,33 @@ let padSt={},padCol='#111111',padEr=false,padM=null,padQ={},nbList=[],nbSel=new 
 const PADW=900,PADH=560;
 const isCalc=t=>/\d/.test(t||'')&&/\b(calculate|compute|determine|find|solve|evaluate|estimate|how (much|many|long|far|fast|high|large)|what is the (value|total|amount|volume|pressure|temperature|power|area|force|resistance|current|voltage|speed|length))\b/i.test(t||'');
 const padIsOpen=(k,m)=>padQ[k]!==undefined?padQ[k]:!!((padSt[k]&&padSt[k].length)||(ui.padAuto!==false&&isCalc(m&&m.q)));
-function padHtml(k,m){if(ui.pad===false)return'';m.k=k;padM=m;const op=padIsOpen(k,m),dot=c=>`<button class="dot ${!padEr&&padCol===c?'on':''}" style="background:${c}" onclick="padSet('${c}')"></button>`;
-return `<div class="pad"><div class="row" style="align-items:center"><b style="flex:1">✏️ Work area${!op&&padSt[k]&&padSt[k].length?' · has notes':''}</b><button class="b" style="flex:none;width:auto;margin:0;padding:6px 12px" onclick="padTog()">${op?'Hide':'Show'}</button></div>`+(op?`<canvas id="pc" data-k="${esc(k)}" width="${PADW}" height="${PADH}"></canvas><div class="pt">${dot('#111111')}${dot('#1d4ed8')}${dot('#dc2626')}<button class="${padEr?'on':''}" onclick="padErs()">🧽 Eraser</button><button onclick="padUndo()">↶ Undo</button><button onclick="padClr()">Clear</button><button class="sv" onclick="padSave()">📓 Save to notebook</button></div>`:'')+`</div>`}
+function padHtml(k,m){if(ui.pad===false)return'';m.k=k;padM=m;const op=padIsOpen(k,m),dot=c=>`<button class="dot ${!padEr&&padCol===c?'on':''}" data-c="${c}" style="background:${c}" onclick="padSet('${c}')"></button>`;
+return `<div class="pad"><div class="row" style="align-items:center"><b style="flex:1">✏️ Work area${!op&&padSt[k]&&padSt[k].length?' · has notes':''}</b><button class="b" style="flex:none;width:auto;margin:0;padding:6px 12px" onclick="padTog()">${op?'Hide':'Show'}</button></div>`+(op?`<canvas id="pc" data-k="${esc(k)}" width="${PADW}" height="${PADH}"></canvas><div class="pt">${dot('#111111')}${dot('#1d4ed8')}${dot('#dc2626')}<button id="per" class="${padEr?'on':''}" onclick="padErs()">🧽 Eraser</button><button onclick="padUndo()">↶ Undo</button><button onclick="padClr()">Clear</button><button class="sv" onclick="padSave()">📓 Save to notebook</button></div>`:'')+`</div>`}
 function padStroke(x,s){x.strokeStyle=s.c;x.fillStyle=s.c;x.lineWidth=s.w;x.lineCap='round';x.lineJoin='round';const p=s.p;if(p.length===1){x.beginPath();x.arc(p[0][0],p[0][1],s.w/2,0,7);x.fill();return}x.beginPath();x.moveTo(p[0][0],p[0][1]);for(let k=1;k<p.length;k++)x.lineTo(p[k][0],p[k][1]);x.stroke()}
 function padPaint(x,k){x.fillStyle='#fff';x.fillRect(0,0,PADW,PADH);(padSt[k]||[]).forEach(s=>padStroke(x,s))}
 function padImg(k){const c=document.createElement('canvas');c.width=PADW;c.height=PADH;padPaint(c.getContext('2d'),k);return c.toDataURL('image/jpeg',.85)}
-function padInit(){const c=document.getElementById('pc');if(!c)return;const k=c.dataset.k,x=c.getContext('2d');padPaint(x,k);let cs=null;
+let padDown=null,padLater=false;
+function padInit(){const c=document.getElementById('pc');padDown=null;document.body.classList.toggle('padon',!!c);if(!c)return;
+const s0=window.getSelection&&window.getSelection();if(s0)s0.removeAllRanges();
+const k=c.dataset.k,x=c.getContext('2d');padPaint(x,k);let cs=null;
 const pt=e=>{const r=c.getBoundingClientRect();return[Math.round((e.clientX-r.left)*PADW/r.width*10)/10,Math.round((e.clientY-r.top)*PADH/r.height*10)/10]};
-c.oncontextmenu=e=>e.preventDefault();
-c.onpointerdown=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}cs={c:padEr?'#ffffff':padCol,w:padEr?28:3.5,p:[pt(e)]};(padSt[k]=padSt[k]||[]).push(cs);padStroke(x,cs)};
-c.onpointermove=e=>{if(!cs)return;e.preventDefault();const p=pt(e),q=cs.p[cs.p.length-1];cs.p.push(p);x.strokeStyle=cs.c;x.lineWidth=cs.w;x.lineCap='round';x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(p[0],p[1]);x.stroke()};
-c.onpointerup=c.onpointercancel=()=>{cs=null}}
-function padSet(c){padCol=c;padEr=false;render()}
-function padErs(){padEr=!padEr;render()}
-function padUndo(){const k=padM&&padM.k;if(padSt[k]&&padSt[k].length){padSt[k].pop();render()}}
-function padClr(){const k=padM&&padM.k;if(padSt[k]&&padSt[k].length&&confirm('Clear the work area?')){padSt[k]=[];render()}}
+const stop=e=>e.preventDefault();
+c.oncontextmenu=stop;
+/* iPad / iPhone: blocks long-press selection, Scribble and double-tap zoom on the canvas */
+['touchstart','touchmove','touchend','dblclick'].forEach(t=>c.addEventListener(t,stop,{passive:false}));
+c.onpointerdown=e=>{e.preventDefault();if(e.button>0)return;
+if(padDown){if(!(e.pointerType==='pen'&&padDown.type==='touch'))return;const a=padSt[k]||[],j=a.indexOf(cs);if(j>=0)a.splice(j,1);padPaint(x,k)}
+padDown={id:e.pointerId,type:e.pointerType};try{c.setPointerCapture(e.pointerId)}catch(_){}
+cs={c:padEr?'#ffffff':padCol,w:padEr?28:3.5,p:[pt(e)]};(padSt[k]=padSt[k]||[]).push(cs);padStroke(x,cs)};
+c.onpointermove=e=>{if(!cs||!padDown||e.pointerId!==padDown.id)return;e.preventDefault();const p=pt(e),q=cs.p[cs.p.length-1];cs.p.push(p);x.strokeStyle=cs.c;x.lineWidth=cs.w;x.lineCap='round';x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(p[0],p[1]);x.stroke()};
+c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{if(!padDown||e.pointerId!==padDown.id)return;cs=null;padDown=null;if(padLater){padLater=false;setTimeout(draw,0)}}}
+document.addEventListener('selectstart',e=>{const t=e.target,n=t&&(t.nodeType===1?t:t.parentElement);if(document.body.classList.contains('padon')&&!(n&&n.closest('input,textarea')))e.preventDefault()});
+function padRepaint(){const c=document.getElementById('pc');if(c)padPaint(c.getContext('2d'),c.dataset.k)}
+function padTools(){document.querySelectorAll('.pt .dot').forEach(b=>b.classList.toggle('on',!padEr&&b.dataset.c===padCol));const e=document.getElementById('per');if(e)e.classList.toggle('on',padEr)}
+function padSet(c){padCol=c;padEr=false;padTools()}
+function padErs(){padEr=!padEr;padTools()}
+function padUndo(){const k=padM&&padM.k;if(padSt[k]&&padSt[k].length){padSt[k].pop();padRepaint()}}
+function padClr(){const k=padM&&padM.k;if(padSt[k]&&padSt[k].length&&confirm('Clear the work area?')){padSt[k]=[];padRepaint()}}
 function padTog(){const k=padM&&padM.k;if(!k)return;padQ[k]=!padIsOpen(k,padM);render()}
 async function padSave(){const m=padM;if(!m)return;const st=padSt[m.k]||[];if(!st.length&&!confirm('The work area is blank. Save just the question?'))return;
 const e={id:m.id,ts:Date.now(),setTitle:m.t,qn:m.n,q:m.q,ch:m.ch,ca:m.ca,a:m.a,img:st.length?padImg(m.k):''};
@@ -288,21 +303,32 @@ const hero=`<div class="hero"><div class="row0"><div><small>Welcome back</small>
 const sc=s=>{const mp=results[me]&&results[me][s.id],tot=mp&&mp.sub?mp.sub.length:s.n,done=mp?Object.keys(mp.a||{}).length:0,pc2=Math.min(100,Math.round(100*done/Math.max(1,tot)));
 const chips=Object.keys(results).filter(u=>results[u][s.id]).map(u=>{const p=results[u][s.id];return `<span class="chip">${u===me?'You':esc(names[u]&&names[u].name||'Someone')} · ${p.ok}/${p.g} ✓ · Attempt ${p.r||1}</span>`}).join('');
 return `<button class="card set" onclick="openSet('${s.id}')"><div class="sh"><b>${esc(s.title)}</b><small>${s.n} questions</small></div><div class="pbar"><i style="width:${pc2}%"></i></div><div class="chips">${chips||'<span class="chip">Not started</span>'}<span class="chip">${pc2}% done</span></div></button>`};
-return hero+(USE_FB&&!navigator.onLine?'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>':'')+cdCard()+goalCard()+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+`<div class="sec">Your quizzes</div>`+(sets.length?sets.map(sc).join(''):`<p><small>No quizzes yet.</small></p>${USE_FB?'<button class="b" onclick="loadStarter()">Load the 2 starter sets</button>':''}`)+`<p class="ver">Reviewer Quiz v25</p>`}
+return hero+(USE_FB&&!navigator.onLine?'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>':'')+cdCard()+goalCard()+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+`<div class="sec">Your quizzes</div>`+(sets.length?sets.map(sc).join(''):`<p><small>No quizzes yet.</small></p>${USE_FB?'<button class="b" onclick="loadStarter()">Load the 2 starter sets</button>':''}`)+`<p class="ver">Reviewer Quiz v27</p>`}
 function imp(){return `<h2>Add questions</h2><label class="b">📄 Upload a PDF (text PDFs only)<input type="file" accept="application/pdf" onchange="pdfIn(this.files[0])" style="margin-top:6px"></label><input id="n" placeholder="Set name (optional)" value="${esc(impN)}"><textarea id="t" placeholder="Or paste question text or JSON">${esc(impT)}</textarea><button class="b p" onclick="doPreview()">Preview before saving</button><button class="b" onclick="view='home';render()">Cancel</button>`}
 const nk=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function doPreview(){const t=document.getElementById('t').value.trim();let title=document.getElementById('n').value.trim(),qs;impT=t;impN=title;
 try{const j=JSON.parse(t);qs=Array.isArray(j)?j:j.questions;title=title||j.title}catch(e){qs=parse(t)}
 if(!qs||!qs.length){alert('No questions found.');return}
 const old=new Set(),seen=new Set();sets.forEach(s=>Q(s).forEach(q=>old.add(nk(q.q))));
-pvT=title;pvQs=qs.map(x=>{const q={q:x.q,c:Array.from(x.c||[]).map(s=>s||''),a:x.a??null,e:x.e??'',x:x.x||null,s:x.s||null},k=nk(q.q),dup=old.has(k)||seen.has(k);seen.add(k);return{...q,dup,keep:!dup}});view='pv';render()}
+qs=qs.filter(x=>x&&x.q);if(!qs.length){alert('No questions found.');return}
+pvT=title;pvQs=qs.map(x=>{const an=String(x.a??'').trim().toUpperCase(),q={q:x.q,c:Array.from(x.c||[]).map(s=>String(s??'')),a:/^[A-D]$/.test(an)?an:null,e:x.e??'',x:x.x||null,s:x.s||null},k=nk(q.q),dup=old.has(k)||seen.has(k);seen.add(k);return{...q,dup,keep:!dup}});view='pv';render()}
 function pv(){const keep=pvQs.filter(q=>q.keep),nok=keep.filter(q=>!q.a).length,dups=pvQs.filter(q=>q.dup).length;
 return `<h2>Preview</h2><p>${pvQs.length} questions found · ${keep.length} will be saved${nok?` · <span class="hd-bad">${nok} without an answer key</span>`:''}${dups?` · ⚠ ${dups} look like duplicates (left unchecked)`:''}</p><input value="${esc(pvT)}" onchange="pvT=this.value" placeholder="Set name">${dups?`<div class="row"><button class="b p" onclick="pvAll(true)">✓ Include everything</button><button class="b" onclick="pvAll(false)">Skip duplicates</button></div>`:''}`+pvQs.map((q,i)=>`<div class="ex" style="${q.keep?'':'opacity:.45'}"><b>${i+1}.</b> ${esc(q.q)}${q.dup?' <b class="hd-bad">⚠ duplicate</b>':''}<br>${q.c.map((c,j)=>c?`<small>${L[j]}. ${esc(c)}</small>`:'').filter(Boolean).join('<br>')}<br><label><small>Answer: </small><select onchange="pvAns(${i},this.value)" style="background:var(--card);color:inherit;border-radius:8px;padding:4px">${['','A','B','C','D'].map(l=>`<option value="${l}" ${l===(q.a||'')?'selected':''}>${l||'none'}</option>`).join('')}</select></label> <button class="b" style="display:inline-block;width:auto;padding:6px 12px;margin:6px 0 0" onclick="pvTog(${i})">${q.keep?'Remove':'Restore'}</button></div>`).join('')+`<button class="b p" onclick="pvSave()">Save ${keep.length} questions</button><button class="b" onclick="view='imp';render()">Back</button>`}
 function pvAll(inc){pvQs.forEach(q=>q.keep=inc?true:!q.dup);render()}
 function pvTog(i){pvQs[i].keep=!pvQs[i].keep;render()}
 function pvAns(i,v){pvQs[i].a=v||null;render()}
 async function pvSave(){const out=pvQs.filter(q=>q.keep).map(({keep,dup,...x})=>x);if(!out.length){alert('Nothing to save.');return}if(await putSet(pvT||'Set',out)){impT='';impN='';view='home';render()}}
-function openSet(id){cur=sets.find(s=>s.id===id);view='setup';render()}
+function openSet(id){if(!resOk){toast('Still loading your progress, tap again in a moment');return}cur=sets.find(s=>s.id===id);if(!cur)return;view='setup';render()}
+/* Offline, Firestore saves locally right away but its promise waits for the server, so don't block on it */
+const net=p=>{if(USE_FB&&!navigator.onLine){p.catch(err);return Promise.resolve()}return p};
+async function renameSet(){const s=cur;if(!s)return;const t=prompt('New name for this set:',s.title);if(!t||!t.trim())return;const {id,...rest}=s,title=t.trim().slice(0,120);
+try{await net(fs.setDoc(fs.doc(DB,'sets',id),{...rest,title}));cur={...s,title};render()}catch(e){err(e)}}
+async function del(){const s=cur;if(!s||!confirm('Delete "'+s.title+'" ('+s.n+' questions)'+(USE_FB?' for everyone':'')+'? This can’t be undone.'))return;
+try{await net(fs.deleteDoc(fs.doc(DB,'sets',s.id)))}catch(e){alert('Couldn’t delete: '+(e&&e.message||e)+(USE_FB?'\nCheck that your Firestore rules allow delete on "sets".':''));return}
+delete mine[s.id];delete prof.h[s.id];delete prof.fl[s.id];saveP();
+if(bx&&!bx.fin&&bx.items.some(x=>x.sid===s.id)){bx=null;try{localStorage.removeItem('rq_bx')}catch(e){}}
+bats.filter(b=>b.sid===s.id).forEach(b=>fs.deleteDoc(fs.doc(DB,'battles',b.id)).catch(()=>{}));
+sets=sets.filter(x=>x.id!==s.id);cur=null;view='home';render();toast('Set deleted')}
 const tog=(k,t)=>`<button class="b ${opt[k]?'sel':''}" onclick="opt.${k}=!opt.${k};render()">${opt[k]?'☑':'☐'} ${t}</button>`;
 function setup(){const p=mine[cur.id],fl=(prof.fl[cur.id]||[]).length,hardN=Q(cur).filter((q,K)=>isHard(cur.id,K)).length,n=p?Object.keys(p.a).length:0,tot=p&&p.sub?p.sub.length:cur.n;
 const sw=(k,t,d)=>`<div class="opt" onclick="opt.${k}=!opt.${k};render()"><div><b>${t}</b><small>${d}</small></div><span class="sw ${opt[k]?'on':''}"></span></div>`;
@@ -318,7 +344,7 @@ if(f==='flag')ks=ks.filter(K=>fl.includes(K));else if(f==='hard')ks=ks.filter(K=
 else if(f==='miss'){if(old){const S0=sess(cur,old);ks=ks.filter(K=>{const a=old.a[K],q=S0.qs[K];return a&&q.a&&a!==L[S0.perm[K].indexOf(L.indexOf(q.a))]})}else ks=[]}
 else if(f==='mock')ks=shuf(ks,Math.random).slice(0,n);
 if(!ks.length){alert('Nothing to show for that filter yet.');return}sub=ks}
-if(old&&old.n&&!confirm('Start new? This replaces your current attempt for this set.'))return;
+if(old&&Object.keys(old.a||{}).length&&!confirm('Start new? This replaces your current attempt for this set.'))return;
 const p=mine[cur.id]={s:Math.floor(Math.random()*2147483647),o:(opt.c?'c':'')+(opt.q?'q':'')+(opt.r?'r':'')+(opt.w&&f!=='mock'?'w':'')+(f==='mock'?'x':''),a:{},n:0,ok:0,g:0,r:(old?(old.r||1):0)+1,sub};
 if(f==='mock')p.mk={t:m*60,st:Date.now()};if(p.o.includes('w'))p.ord=sess(cur,p).o;saveP();i=0;grid=false;view='quiz';render()}
 function mockAsk(){const n=parseInt(prompt('How many questions?','50'),10),m=parseInt(prompt('How many minutes?','60'),10);if(n>0&&m>0)start('mock',n,m)}
@@ -360,7 +386,8 @@ function flag(K){const a=prof.fl[cur.id]=prof.fl[cur.id]||[],j=a.indexOf(K);j<0?
 function editQ(K){edK=K;view='ed';render()}
 function ed(){const q=Q(cur)[edK],v=s=>esc(s||'');return `<h2>Edit question</h2><textarea id="edq" style="height:90px">${v(q.q)}</textarea>`+[0,1,2,3].map(j=>`<input id="edc${j}" value="${v(q.c[j])}" placeholder="Choice ${L[j]}">`).join('')+`<b>Correct answer</b><select id="eda" style="width:100%;padding:10px;border-radius:12px;background:var(--card);color:inherit;margin:6px 0 10px">${['','A','B','C','D'].map(l=>`<option value="${l}" ${l===(q.a||'')?'selected':''}>${l||'(no key)'}</option>`).join('')}</select><textarea id="ede" style="height:90px" placeholder="Note shown after answering">${v(q.e)}</textarea><button class="b p" onclick="saveEd()">Save for everyone</button><button class="b" onclick="view='quiz';render()">Cancel</button>`}
 async function saveEd(){const qs=Q(cur).map(x=>({...x})),q=qs[edK],g=id=>document.getElementById(id).value;q.q=g('edq').trim();q.c=[0,1,2,3].map(j=>g('edc'+j).trim());q.a=g('eda')||null;q.e=g('ede').trim();
-try{await fs.setDoc(fs.doc(DB,'sets',cur.id),{title:cur.title,ts:cur.ts,n:qs.length,v:(cur.v||0)+1,data:JSON.stringify(qs)});view='quiz';render()}catch(e){err(e)}}
+const {id,...rest}=cur,data=JSON.stringify(qs);if(new Blob([data]).size>900000){alert('Too big for one set. Shorten the text.');return}
+try{await net(fs.setDoc(fs.doc(DB,'sets',id),{...rest,n:qs.length,v:(cur.v||0)+1,data}));view='quiz';render()}catch(e){err(e)}}
 function res(){const p=mine[cur.id],S=sess(cur,p),wrong=[];S.o.forEach((K,n)=>{const q=S.qs[K],a=p.a[K];if(a&&q.a&&a!==L[S.perm[K].indexOf(L.indexOf(q.a))])wrong.push(n)});
 return `<h2>Results</h2><p><b>${p.ok} / ${p.g}</b> correct${p.g?' ('+Math.round(100*p.ok/p.g)+'%)':''}<br><small>${S.o.length-Object.keys(p.a).length} unanswered</small></p>`+(wrong.length?`<p>Missed:</p><div class="g">${wrong.map(n=>`<button onclick="go(${n});view='quiz';render()">${n+1}</button>`).join('')}</div>`:'')+
 `<button class="b" onclick="view='quiz';render()">Back to quiz</button><button class="b" onclick="view='setup';render()">New attempt / options</button><button class="b" onclick="view='home';render()">Home</button>`}
@@ -373,7 +400,7 @@ const rows=Object.entries(subj).map(([n,o])=>({n,...o,p:Math.round(100*o.c/o.a)}
 sets.forEach(s=>Q(s).forEach((q,K)=>{if(isHard(s.id,K)){const[a,c]=hist(s.id,K);hard.push({q:q.q,t:s.title,p:Math.round(100*c/a),a})}}));hard.sort((x,y)=>x.p-y.p);
 return `<h2>Stats</h2><div class="sec">Accuracy by subject (you)</div>`+(rows.length?rows.map((r,i)=>`<div class="card" style="cursor:default"><div class="sh"><b>${esc(r.n)}</b><small>${r.c}/${r.a} correct · ${r.q} questions</small></div><div class="pbar"><i style="width:${r.p}%;${r.p<50?'background:var(--bad)':''}"></i></div><small>${r.p}%${i===0&&rows.length>1?' · weakest, study this next':''}</small></div>`).join(''):'<p><small>Answer some questions and your subject breakdown shows up here.</small></p>')+
 `<div class="sec">🔥 Hard questions</div><small>Answered at least twice with under 50% right, counting both of you.</small>`+(hard.length?hard.slice(0,25).map(x=>`<div class="card" style="cursor:default"><b>${esc(x.q)}</b><br><small>${esc(x.t)} · ${x.p}% right over ${x.a} tries</small></div>`).join(''):'<p><small>None yet.</small></p>')}
-async function setSubject(){const t=prompt('Subject for this set (used in Stats and the exam simulator):',cur.subject||'');if(t==null)return;const {id,...rest}=cur;try{await fs.setDoc(fs.doc(DB,'sets',id),{...rest,subject:t.trim().slice(0,60)})}catch(e){err(e)}}
+async function setSubject(){const t=prompt('Subject for this set (used in Stats and the exam simulator):',cur.subject||'');if(t==null)return;const {id,...rest}=cur;try{await net(fs.setDoc(fs.doc(DB,'sets',id),{...rest,subject:t.trim().slice(0,60)}))}catch(e){err(e)}}
 let bx=null,bxTmr=0;try{bx=JSON.parse(localStorage.getItem('rq_bx')||'null')}catch(e){}
 const bxSave=()=>{try{localStorage.setItem('rq_bx',JSON.stringify(bx))}catch(e){}};
 const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+c:m+':'+c};
@@ -482,21 +509,21 @@ const NEWF=[['poppins','Poppins','Poppins','sans-serif',0],['nunito','Nunito','N
 const FREEF=new Set();NEWF.forEach(([k,n,f,fb,c])=>{FF[k]='"'+f+'",'+fb;FN[k]=n;if(c===0)FREEF.add(k);else STORE.push(['f:'+k,n+' font',c])});
 const on=k=>ui.fxAll!==false&&prof.ow.includes('e:'+k)&&!(ui.off||[]).includes(k);
 const isEq=id=>id[0]==='t'?ui.th===id.slice(2):ui.font===id.slice(2);
-function fx(ok){try{if(ok&&on('confetti'))confetti();else if(!ok&&on('shake')){$.classList.remove('shk');void $.offsetWidth;$.classList.add('shk')}
+function fx(ok){try{if(ok&&on('confetti'))confetti();else if(!ok&&on('shake')){$.classList.remove('shk','vin');void $.offsetWidth;$.classList.add('shk')}
 if(on('flash'))flash(ok);if(ok&&on('sparkle'))burst(lastTap.x,lastTap.y,['✨','⭐','💫'],10,70);if(ok&&on('coins'))rain('🪙',18);
 if(ok&&on('fireworks')&&prof.st>0&&prof.st%5===0)fireworks()}catch(e){}}
 let lastTap={x:innerWidth/2,y:innerHeight/2};
-addEventListener('pointerdown',e=>{lastTap={x:e.clientX,y:e.clientY};try{if(on('ripple')){const r=document.createElement('span');r.className='rp';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);requestAnimationFrame(()=>{r.style.transform='translate(-50%,-50%) scale(6)';r.style.opacity='0'});setTimeout(()=>r.remove(),650)}}catch(x){}},true);
-function burst(x,y,ch,n,dist){for(let k=0;k<n;k++){const e=document.createElement('span');e.textContent=ch[k%ch.length];const a=Math.PI*2*k/n+Math.random()*.5,d=dist*(.6+Math.random()*.6);e.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;font-size:'+(14+Math.random()*10)+'px;z-index:9;pointer-events:none;transform:translate(-50%,-50%);transition:transform .8s cubic-bezier(.1,.8,.3,1),opacity .8s';document.body.appendChild(e);requestAnimationFrame(()=>{e.style.transform='translate(calc(-50% + '+Math.cos(a)*d+'px),calc(-50% + '+Math.sin(a)*d+'px)) scale(.5) rotate('+Math.random()*360+'deg)';e.style.opacity='0'});setTimeout(()=>e.remove(),900)}}
-function rain(ch,n){for(let k=0;k<n;k++){const e=document.createElement('span');e.textContent=ch;e.style.cssText='position:fixed;left:'+Math.random()*100+'vw;top:-5vh;font-size:'+(16+Math.random()*14)+'px;z-index:9;pointer-events:none;transition:transform '+(1+Math.random()*.6)+'s ease-in,opacity 1.4s';document.body.appendChild(e);requestAnimationFrame(()=>{e.style.transform='translateY('+(105+Math.random()*10)+'vh) rotate('+Math.random()*360+'deg)';e.style.opacity='.2'});setTimeout(()=>e.remove(),1700)}}
-function flash(ok){const e=document.createElement('div');e.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:8;box-shadow:inset 0 0 90px 10px '+(ok?'rgba(34,197,94,.55)':'rgba(239,68,68,.55)')+';transition:opacity .5s;opacity:1';document.body.appendChild(e);requestAnimationFrame(()=>{e.style.opacity='0'});setTimeout(()=>e.remove(),600)}
+addEventListener('pointerdown',e=>{lastTap={x:e.clientX,y:e.clientY};try{if(on('ripple')&&e.target.id!=='pc'){const r=document.createElement('span');r.className='rp';r.style.left=e.clientX+'px';r.style.top=e.clientY+'px';document.body.appendChild(r);void r.offsetWidth;requestAnimationFrame(()=>{r.style.transform='translate(-50%,-50%) scale(6)';r.style.opacity='0'});setTimeout(()=>r.remove(),650)}}catch(x){}},true);
+function burst(x,y,ch,n,dist){for(let k=0;k<n;k++){const e=document.createElement('span');e.textContent=ch[k%ch.length];const a=Math.PI*2*k/n+Math.random()*.5,d=dist*(.6+Math.random()*.6);e.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;font-size:'+(14+Math.random()*10)+'px;z-index:9;pointer-events:none;transform:translate(-50%,-50%);transition:transform .8s cubic-bezier(.1,.8,.3,1),opacity .8s';document.body.appendChild(e);void e.offsetWidth;requestAnimationFrame(()=>{e.style.transform='translate(calc(-50% + '+Math.cos(a)*d+'px),calc(-50% + '+Math.sin(a)*d+'px)) scale(.5) rotate('+Math.random()*360+'deg)';e.style.opacity='0'});setTimeout(()=>e.remove(),900)}}
+function rain(ch,n){for(let k=0;k<n;k++){const e=document.createElement('span');e.textContent=ch;e.style.cssText='position:fixed;left:'+Math.random()*100+'vw;top:-5vh;font-size:'+(16+Math.random()*14)+'px;z-index:9;pointer-events:none;transition:transform '+(1+Math.random()*.6)+'s ease-in,opacity 1.4s';document.body.appendChild(e);void e.offsetWidth;requestAnimationFrame(()=>{e.style.transform='translateY('+(105+Math.random()*10)+'vh) rotate('+Math.random()*360+'deg)';e.style.opacity='.2'});setTimeout(()=>e.remove(),1700)}}
+function flash(ok){const e=document.createElement('div');e.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:8;box-shadow:inset 0 0 90px 10px '+(ok?'rgba(34,197,94,.55)':'rgba(239,68,68,.55)')+';transition:opacity .5s;opacity:1';document.body.appendChild(e);void e.offsetWidth;requestAnimationFrame(()=>{e.style.opacity='0'});setTimeout(()=>e.remove(),600)}
 function fireworks(){for(let k=0;k<4;k++)setTimeout(()=>burst(innerWidth*(.2+Math.random()*.6),innerHeight*(.15+Math.random()*.35),['✨','🎆','🎇','⭐','💫'],14,110),k*260)}
 const AMB={snow:['❄',16,'ambfall linear','#dbeafe',10,22],stars:['✦',28,'twinkle ease-in-out','#fde68a',6,14],bubbles:['○',14,'ambrise linear','#7dd3fc',14,40],petals:['🌸',14,'ambfall linear','',12,22],embers:['•',22,'ambrise linear','#fb923c',8,18]};
-function ambient(){let a=document.getElementById('amb');if(a)a.remove();const ks=Object.keys(AMB).filter(k=>on(k));if(!ks.length||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;
-a=document.createElement('div');a.id='amb';a.className='amb';
-a.innerHTML=ks.map(k=>{const[ch,n,an,col,s0,s1]=AMB[k];return Array.from({length:n},()=>{const d=8+Math.random()*10,tw=an.startsWith('twinkle');return '<span style="left:'+(Math.random()*100)+'%;'+(tw?'top:'+(Math.random()*100)+'%;':'')+'font-size:'+(s0+Math.random()*(s1-s0))+'px;'+(col?'color:'+col+';':'')+(k==='embers'?'text-shadow:0 0 6px #f97316;':'')+'animation:'+an+' '+(tw?(2+Math.random()*3):d)+'s '+(tw?'':'linear ')+(-Math.random()*d)+'s infinite;--dx:'+(Math.random()*80-40)+'px">'+ch+'</span>'}).join('')}).join('');
+function ambient(){let a=document.getElementById('amb');const ks=Object.keys(AMB).filter(k=>on(k));if(a&&a.dataset.k===ks.join())return;if(a)a.remove();if(!ks.length||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;
+a=document.createElement('div');a.id='amb';a.className='amb';a.dataset.k=ks.join();
+a.innerHTML=ks.map(k=>{const[ch,n,an,col,s0,s1]=AMB[k];return Array.from({length:n},()=>{const d=8+Math.random()*10,tw=an.startsWith('twinkle');return '<span style="left:'+(Math.random()*100)+'%;'+(tw?'top:'+(Math.random()*100)+'%;':'')+'font-size:'+(s0+Math.random()*(s1-s0))+'px;'+(col?'color:'+col+';':'')+(k==='embers'?'text-shadow:0 0 6px #f97316;':'')+'animation:'+an+' '+(tw?(2+Math.random()*3):d)+'s '+(-Math.random()*d)+'s infinite;--dx:'+(Math.random()*80-40)+'px">'+ch+'</span>'}).join('')}).join('');
 document.body.appendChild(a)}
-function confetti(){for(let n=0;n<28;n++){const e=document.createElement('span');e.textContent=['🎉','✨','⭐','💥'][n%4];e.style.cssText='position:fixed;left:'+Math.random()*100+'vw;top:-5vh;font-size:'+(16+Math.random()*16)+'px;z-index:9;pointer-events:none;transition:transform 1.4s ease-in,opacity 1.4s';document.body.appendChild(e);requestAnimationFrame(()=>{e.style.transform='translateY('+(105+Math.random()*10)+'vh) rotate('+Math.random()*540+'deg)';e.style.opacity='.2'});setTimeout(()=>e.remove(),1500)}}
+function confetti(){for(let n=0;n<28;n++){const e=document.createElement('span');e.textContent=['🎉','✨','⭐','💥'][n%4];e.style.cssText='position:fixed;left:'+Math.random()*100+'vw;top:-5vh;font-size:'+(16+Math.random()*16)+'px;z-index:9;pointer-events:none;transition:transform 1.4s ease-in,opacity 1.4s';document.body.appendChild(e);void e.offsetWidth;requestAnimationFrame(()=>{e.style.transform='translateY('+(105+Math.random()*10)+'vh) rotate('+Math.random()*540+'deg)';e.style.opacity='.2'});setTimeout(()=>e.remove(),1500)}}
 function store(){return `<h2>Store</h2><p>Level ${lvl(prof.xp)} · ${prof.xp} XP · 🪙 ${prof.cn}${prof.bo?' · ⚡ '+prof.bo+' boosted answers left':''}</p><small>Coins: 10 for a correct first try, 3 for a try, 50+ for a mock exam, and battle prizes.</small>`+STORE.map(([id,n,c])=>{const own=prof.ow.includes(id),u=id[0]==='u',e=id[0]==='e';const lab=own&&!u?(e?(on(id.slice(2))?'✔ On: ':'Off: '):(isEq(id)?'✔ Equipped: ':'Equip: ')):'Buy: ';return `<button class="b" onclick="buy('${id}',${c})">${lab}${n}${own&&!u?'':' · 🪙 '+c}</button>`}).join('')+`<h3>Badges</h3>`+Object.keys(BD).map(k=>`<p>${prof.bd.includes(k)?'🏅':'🔒'} <b>${BD[k][0]}</b> <small>${BD[k][1]}</small></p>`).join('')+`<button class="b p" onclick="view='home';render()">Back</button>`}
 function buy(id,c){const own=prof.ow.includes(id),u=id[0]==='u';
 if(id[0]==='e'&&own){const k=id.slice(2),o=ui.off||[];setUI('off',o.includes(k)?o.filter(x=>x!==k):[...o,k]);return}
@@ -556,7 +583,7 @@ const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t
 for(let n=1;n<=pdf.numPages;n++){const c=await(await pdf.getPage(n)).getTextContent(),rows={};c.items.forEach(it=>{const y=Math.round(it.transform[5]/3);(rows[y]=rows[y]||[]).push(it)});
 Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{txt+=rows[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(' ').replace(/\s+/g,' ')+'\n'})}
 b.value=txt;const nn=document.getElementById('n');if(!nn.value)nn.value=f.name.replace(/\.pdf$/i,'');
-const k=parse(txt).length;alert(k?'Found '+k+' questions. Tap “Make question list”.':'No questions found. Scanned PDFs can’t be read; check the text box.')}catch(e){b.value='';alert('Couldn’t read that PDF.')}}
+const k=parse(txt).length;alert(k?'Found '+k+' questions. Tap “Preview before saving”.':'No questions found. Scanned PDFs can’t be read; check the text box.')}catch(e){b.value='';alert('Couldn’t read that PDF.')}}
 
 applyUI();init();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
