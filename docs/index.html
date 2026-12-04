@@ -49,7 +49,7 @@ body.hasnav{padding-bottom:88px}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:320px;overflow:auto;padding:2px;margin-bottom:8px}.fgrid .b{margin:0}
 .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}.sr{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:10px;background:var(--card)}.sr.cur{outline:2px solid var(--ac)}
 .sn{background:none;border:0;color:inherit;font-weight:700;min-width:30px;cursor:pointer}.bub{width:28px;height:28px;border-radius:50%;border:2px solid currentColor;background:transparent;color:inherit;font-size:12px;cursor:pointer;opacity:.85;padding:0}.bub.on{background:var(--fg);color:var(--bg);opacity:1}.bub:disabled{opacity:.28;cursor:default}
-html{touch-action:manipulation}button{touch-action:manipulation}
+input,textarea,select{font-size:max(16px,1em)!important}html{touch-action:manipulation}button{touch-action:manipulation}
 body.padon{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.padon input,body.padon textarea{-webkit-user-select:text;user-select:text}
 .pad{background:var(--card);border-radius:14px;padding:8px;margin:10px 0}
 body .pad canvas{-webkit-tap-highlight-color:transparent;width:100%;aspect-ratio:900/560;background:#fff;border-radius:10px;touch-action:none;display:block;cursor:crosshair}
@@ -98,6 +98,12 @@ const defP={h:{},rt:0,dg:0,dd:'',dc:0,xp:0,cn:0,bd:[],ow:[],tc:0,ta:0,bs:0,st:0,
 let prof=JSON.parse(JSON.stringify(defP)),profs={},cfm=[],fmErr=false,pvQs=[],pvT='',impT='',impN='',bats=[],bat=null,players={},btUn=null,btMine=null,btI=0,coCur=null,asked=false,tmr=0,fcq=[],fcs=false,edK=0;
 const BD={first:['First steps','Answer 1 question',p=>p.ta>=1],c50:['Sharp','50 correct answers',p=>p.tc>=50],c200:['Scholar','200 correct answers',p=>p.tc>=200],c500:['Master','500 correct answers',p=>p.tc>=500],st10:['On fire','10 correct in a row',p=>p.bs>=10],st25:['Unstoppable','25 correct in a row',p=>p.bs>=25],mk1:['Test taker','Finish a mock exam',p=>p.mk>=1],mk5:['Exam veteran','Finish 5 mock exams',p=>p.mk>=5],ds3:['Habit','3-day streak',p=>p.ds>=3],ds7:['Committed','7-day streak',p=>p.ds>=7]};
 const lvl=x=>Math.floor(Math.sqrt(x/50))+1;
+function ask(label,def){return new Promise(done=>{const old=document.getElementById('askbox');if(old)old.cancel();
+const o=document.createElement('div');o.id='askbox';o.style.cssText='position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;padding:15vh 16px 0';
+o.innerHTML='<form style="width:100%;max-width:420px;background:var(--bg);color:var(--fg);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.4)"><label for="askin" style="display:block;margin-bottom:8px"></label><input id="askin" autocomplete="off"><div class="row"><button type="button" class="b">Cancel</button><button type="submit" class="b p">OK</button></div></form>';
+o.querySelector('label').textContent=label;const i=o.querySelector('input');i.value=def==null?'':def;
+const end=v=>{o.remove();done(v)};o.cancel=()=>end(null);o.querySelector('[type=button]').onclick=o.cancel;o.querySelector('form').onsubmit=e=>{e.preventDefault();end(i.value)};o.onkeydown=e=>{if(e.key==='Escape')end(null)};
+document.body.appendChild(o);i.focus();i.select()})}
 function toast(t){const e=document.createElement('div');e.textContent=t;e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ac);color:#fff;padding:10px 16px;border-radius:20px;z-index:9';document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function gain(n){if(prof.bo>0){n*=2;prof.bo--}prof.xp+=n;prof.cn+=n}
 function day(){const ymd=t=>{const x=new Date(t);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')},d=ymd(Date.now());if(prof.ld!==d){const y=ymd(Date.now()-864e5);prof.ds=prof.ld===y?prof.ds+1:1;prof.ld=d}}
@@ -124,8 +130,9 @@ un.push(fs.onSnapshot(fs.collection(DB,'formulas'),s=>{cfm=s.docs.map(d=>({id:d.
 function fmDraw(){if(view==='fm')render();else draw()}
 function nameSync(s){const d=s.docs.find(x=>x.id===me),mn=d&&d.data().name,k='rq_name_'+me;
 if(mn){if(mn!==myName){myName=mn;try{localStorage.setItem(k,mn)}catch(e){}}}
-else if(!myName&&!asked&&!s.metadata.fromCache){asked=true;myName=(USE_FB?(prompt('Your name?')||user.email.split('@')[0]):'Me').slice(0,30);try{localStorage.setItem(k,myName)}catch(e){}saveP()}}
-function rename(){const n=prompt('Your name?',myName);if(n&&n.trim()){myName=n.trim().slice(0,30);try{localStorage.setItem('rq_name_'+me,myName)}catch(e){}saveP();render()}}
+else if(!myName&&!asked&&!s.metadata.fromCache){asked=true;const keep=n=>{myName=(String(n||'').trim()||(USE_FB?user.email.split('@')[0]:'Me')).slice(0,30);try{localStorage.setItem(k,myName)}catch(e){}saveP();draw()};
+keep('');if(USE_FB){const uid=me;ask('Your name?',myName).then(n=>{if(n&&n.trim()&&me===uid)keep(n)})}}}
+async function rename(){const n=await ask('Your name?',myName);if(n&&n.trim()){myName=n.trim().slice(0,30);try{localStorage.setItem('rq_name_'+me,myName)}catch(e){}saveP();render()}}
 function login(){return `<h2>Reviewer Quiz</h2><p><small>Sign in with the email and password you were given.</small></p><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="b p" onclick="doLogin()">Sign in</button><p id="le" style="color:var(--badt)"></p>`}
 async function doLogin(){const e=document.getElementById('em').value.trim(),p=document.getElementById('pw').value;try{await AU.signInWithEmailAndPassword(AUTH,e,p)}catch(x){document.getElementById('le').textContent='Sign-in failed. Check your email and password.'}}
 function logout(){view='login';AU.signOut(AUTH)}
@@ -165,7 +172,7 @@ function cdCard(){const c=examCd(),big=c.d===0?'Today!':c.d,sub=c.d===0?'Good lu
 /* ===== Daily goal ===== */
 const todayS=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function dgInc(){const t=todayS();if(prof.dd!==t){prof.dd=t;prof.dc=0}prof.dc=(prof.dc||0)+1;const g=prof.dg||50;if(prof.dc===g){toast('🎯 Daily goal reached! +25 coins');gain(25);if(on('fireworks'))fireworks();else confetti()}}
-function setGoal(){const v=parseInt(prompt('Daily goal: how many questions per day?',prof.dg||50),10);if(v>0&&v<=1000){prof.dg=v;saveP();render()}}
+async function setGoal(){const v=parseInt(await ask('Daily goal: how many questions per day?',prof.dg||50),10);if(v>0&&v<=1000){prof.dg=v;saveP();render()}}
 function goalCard(){const g=prof.dg||50,c=prof.dd===todayS()?(prof.dc||0):0,pc=Math.min(100,Math.round(100*c/g)),tot=sets.reduce((a,x)=>a+(x.n||0),0),dl=examCd().d,need=dl>0&&tot?Math.ceil(tot/dl):0;
 return `<div class="card" style="cursor:default"><div class="sh" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b>${c>=g?'✅ Daily goal done':'🎯 Daily goal'}</b><small>${c} / ${g} today</small></div><div class="pbar"><i style="width:${pc}%"></i></div><div class="row" style="align-items:center;margin-top:6px"><small style="flex:1">${need?need+' a day covers all '+tot+' questions before the exam':'Questions you answer count toward your goal'}</small><button class="b" style="flex:none;width:auto;margin:0;padding:6px 12px" onclick="setGoal()">Set goal</button></div></div>`}
 
@@ -275,7 +282,7 @@ async function giveFile(blob,name,type,title){
 const P=window.Capacitor&&window.Capacitor.Plugins;
 if(NATIVE&&P&&P.Filesystem&&P.Share){try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});const w=await P.Filesystem.writeFile({path:name,data:b64,directory:'CACHE'});await P.Share.share({title,url:w.uri});return}catch(x){if(x&&/cancel/i.test(String(x.message||x)))return}}
 const f=new File([blob],name,{type});
-if(navigator.canShare&&/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title});return}catch(x){if(x&&x.name==='AbortError')return}}
+if(navigator.canShare&&(/Android|iPhone|iPad/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent)))&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title});return}catch(x){if(x&&x.name==='AbortError')return}}
 const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
 
 /* ===== Backup / restore ===== */
@@ -303,7 +310,7 @@ const hero=`<div class="hero"><div class="row0"><div><small>Welcome back</small>
 const sc=s=>{const mp=results[me]&&results[me][s.id],tot=mp&&mp.sub?mp.sub.length:s.n,done=mp?Object.keys(mp.a||{}).length:0,pc2=Math.min(100,Math.round(100*done/Math.max(1,tot)));
 const chips=Object.keys(results).filter(u=>results[u][s.id]).map(u=>{const p=results[u][s.id];return `<span class="chip">${u===me?'You':esc(names[u]&&names[u].name||'Someone')} · ${p.ok}/${p.g} ✓ · Attempt ${p.r||1}</span>`}).join('');
 return `<button class="card set" onclick="openSet('${s.id}')"><div class="sh"><b>${esc(s.title)}</b><small>${s.n} questions</small></div><div class="pbar"><i style="width:${pc2}%"></i></div><div class="chips">${chips||'<span class="chip">Not started</span>'}<span class="chip">${pc2}% done</span></div></button>`};
-return hero+(USE_FB&&!navigator.onLine?'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>':'')+cdCard()+goalCard()+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+`<div class="sec">Your quizzes</div>`+(sets.length?sets.map(sc).join(''):`<p><small>No quizzes yet.</small></p>${USE_FB?'<button class="b" onclick="loadStarter()">Load the 2 starter sets</button>':''}`)+`<p class="ver">Reviewer Quiz v27</p>`}
+return hero+(USE_FB&&!navigator.onLine?'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>':'')+cdCard()+goalCard()+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+`<div class="sec">Your quizzes</div>`+(sets.length?sets.map(sc).join(''):`<p><small>No quizzes yet.</small></p>${USE_FB?'<button class="b" onclick="loadStarter()">Load the 2 starter sets</button>':''}`)+`<p class="ver">Reviewer Quiz v28</p>`}
 function imp(){return `<h2>Add questions</h2><label class="b">📄 Upload a PDF (text PDFs only)<input type="file" accept="application/pdf" onchange="pdfIn(this.files[0])" style="margin-top:6px"></label><input id="n" placeholder="Set name (optional)" value="${esc(impN)}"><textarea id="t" placeholder="Or paste question text or JSON">${esc(impT)}</textarea><button class="b p" onclick="doPreview()">Preview before saving</button><button class="b" onclick="view='home';render()">Cancel</button>`}
 const nk=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function doPreview(){const t=document.getElementById('t').value.trim();let title=document.getElementById('n').value.trim(),qs;impT=t;impN=title;
@@ -321,7 +328,7 @@ async function pvSave(){const out=pvQs.filter(q=>q.keep).map(({keep,dup,...x})=>
 function openSet(id){if(!resOk){toast('Still loading your progress, tap again in a moment');return}cur=sets.find(s=>s.id===id);if(!cur)return;view='setup';render()}
 /* Offline, Firestore saves locally right away but its promise waits for the server, so don't block on it */
 const net=p=>{if(USE_FB&&!navigator.onLine){p.catch(err);return Promise.resolve()}return p};
-async function renameSet(){const s=cur;if(!s)return;const t=prompt('New name for this set:',s.title);if(!t||!t.trim())return;const {id,...rest}=s,title=t.trim().slice(0,120);
+async function renameSet(){const s=cur;if(!s)return;const t=await ask('New name for this set:',s.title);if(!t||!t.trim())return;const {id,...rest}=s,title=t.trim().slice(0,120);
 try{await net(fs.setDoc(fs.doc(DB,'sets',id),{...rest,title}));cur={...s,title};render()}catch(e){err(e)}}
 async function del(){const s=cur;if(!s||!confirm('Delete "'+s.title+'" ('+s.n+' questions)'+(USE_FB?' for everyone':'')+'? This can’t be undone.'))return;
 try{await net(fs.deleteDoc(fs.doc(DB,'sets',s.id)))}catch(e){alert('Couldn’t delete: '+(e&&e.message||e)+(USE_FB?'\nCheck that your Firestore rules allow delete on "sets".':''));return}
@@ -347,7 +354,7 @@ if(!ks.length){alert('Nothing to show for that filter yet.');return}sub=ks}
 if(old&&Object.keys(old.a||{}).length&&!confirm('Start new? This replaces your current attempt for this set.'))return;
 const p=mine[cur.id]={s:Math.floor(Math.random()*2147483647),o:(opt.c?'c':'')+(opt.q?'q':'')+(opt.r?'r':'')+(opt.w&&f!=='mock'?'w':'')+(f==='mock'?'x':''),a:{},n:0,ok:0,g:0,r:(old?(old.r||1):0)+1,sub};
 if(f==='mock')p.mk={t:m*60,st:Date.now()};if(p.o.includes('w'))p.ord=sess(cur,p).o;saveP();i=0;grid=false;view='quiz';render()}
-function mockAsk(){const n=parseInt(prompt('How many questions?','50'),10),m=parseInt(prompt('How many minutes?','60'),10);if(n>0&&m>0)start('mock',n,m)}
+async function mockAsk(){const n=parseInt(await ask('How many questions?','50'),10);if(!(n>0))return;const m=parseInt(await ask('How many minutes?','60'),10);if(n>0&&m>0)start('mock',n,m)}
 function resume(){const p=mine[cur.id],S=sess(cur,p);const k=S.o.findIndex(K=>!p.a[K]);i=k<0?0:k;grid=false;view='quiz';render()}
 function pick(l){const p=mine[cur.id],S=sess(cur,p),K=S.o[i],q=S.qs[K],ca=q.a?L[S.perm[K].indexOf(L.indexOf(q.a))]:null;
 if(p.o.includes('x')){if(p.fin)return;p.a[K]=l;saveP();render();return}
@@ -386,6 +393,7 @@ function flag(K){const a=prof.fl[cur.id]=prof.fl[cur.id]||[],j=a.indexOf(K);j<0?
 function editQ(K){edK=K;view='ed';render()}
 function ed(){const q=Q(cur)[edK],v=s=>esc(s||'');return `<h2>Edit question</h2><textarea id="edq" style="height:90px">${v(q.q)}</textarea>`+[0,1,2,3].map(j=>`<input id="edc${j}" value="${v(q.c[j])}" placeholder="Choice ${L[j]}">`).join('')+`<b>Correct answer</b><select id="eda" style="width:100%;padding:10px;border-radius:12px;background:var(--card);color:inherit;margin:6px 0 10px">${['','A','B','C','D'].map(l=>`<option value="${l}" ${l===(q.a||'')?'selected':''}>${l||'(no key)'}</option>`).join('')}</select><textarea id="ede" style="height:90px" placeholder="Note shown after answering">${v(q.e)}</textarea><button class="b p" onclick="saveEd()">Save for everyone</button><button class="b" onclick="view='quiz';render()">Cancel</button>`}
 async function saveEd(){const qs=Q(cur).map(x=>({...x})),q=qs[edK],g=id=>document.getElementById(id).value;q.q=g('edq').trim();q.c=[0,1,2,3].map(j=>g('edc'+j).trim());q.a=g('eda')||null;q.e=g('ede').trim();
+if(!q.q){alert('The question is empty.');return}if(q.a&&!q.c[L.indexOf(q.a)]){alert('The correct answer points to an empty choice.');return}
 const {id,...rest}=cur,data=JSON.stringify(qs);if(new Blob([data]).size>900000){alert('Too big for one set. Shorten the text.');return}
 try{await net(fs.setDoc(fs.doc(DB,'sets',id),{...rest,n:qs.length,v:(cur.v||0)+1,data}));view='quiz';render()}catch(e){err(e)}}
 function res(){const p=mine[cur.id],S=sess(cur,p),wrong=[];S.o.forEach((K,n)=>{const q=S.qs[K],a=p.a[K];if(a&&q.a&&a!==L[S.perm[K].indexOf(L.indexOf(q.a))])wrong.push(n)});
@@ -400,7 +408,7 @@ const rows=Object.entries(subj).map(([n,o])=>({n,...o,p:Math.round(100*o.c/o.a)}
 sets.forEach(s=>Q(s).forEach((q,K)=>{if(isHard(s.id,K)){const[a,c]=hist(s.id,K);hard.push({q:q.q,t:s.title,p:Math.round(100*c/a),a})}}));hard.sort((x,y)=>x.p-y.p);
 return `<h2>Stats</h2><div class="sec">Accuracy by subject (you)</div>`+(rows.length?rows.map((r,i)=>`<div class="card" style="cursor:default"><div class="sh"><b>${esc(r.n)}</b><small>${r.c}/${r.a} correct · ${r.q} questions</small></div><div class="pbar"><i style="width:${r.p}%;${r.p<50?'background:var(--bad)':''}"></i></div><small>${r.p}%${i===0&&rows.length>1?' · weakest, study this next':''}</small></div>`).join(''):'<p><small>Answer some questions and your subject breakdown shows up here.</small></p>')+
 `<div class="sec">🔥 Hard questions</div><small>Answered at least twice with under 50% right, counting both of you.</small>`+(hard.length?hard.slice(0,25).map(x=>`<div class="card" style="cursor:default"><b>${esc(x.q)}</b><br><small>${esc(x.t)} · ${x.p}% right over ${x.a} tries</small></div>`).join(''):'<p><small>None yet.</small></p>')}
-async function setSubject(){const t=prompt('Subject for this set (used in Stats and the exam simulator):',cur.subject||'');if(t==null)return;const {id,...rest}=cur;try{await net(fs.setDoc(fs.doc(DB,'sets',id),{...rest,subject:t.trim().slice(0,60)}))}catch(e){err(e)}}
+async function setSubject(){const s=cur,t=await ask('Subject for this set (used in Stats and the exam simulator):',s.subject||'');if(t==null)return;const {id,...rest}=s;try{await net(fs.setDoc(fs.doc(DB,'sets',id),{...rest,subject:t.trim().slice(0,60)}))}catch(e){err(e)}}
 let bx=null,bxTmr=0;try{bx=JSON.parse(localStorage.getItem('rq_bx')||'null')}catch(e){}
 const bxSave=()=>{try{localStorage.setItem('rq_bx',JSON.stringify(bx))}catch(e){}};
 const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+c:m+':'+c};
@@ -530,7 +538,7 @@ if(id[0]==='e'&&own){const k=id.slice(2),o=ui.off||[];setUI('off',o.includes(k)?
 if(u||!own){if(prof.cn<c){alert('Not enough coins yet.');return}prof.cn-=c;if(u)prof.bo+=50;else prof.ow.push(id);saveP()}
 if(id[0]==='t')setUI('th',id.slice(2));else if(id[0]==='f')setUI('font',id.slice(2));else{applyUI();render()}}
 const bl=()=>bats.length?`<div class="sec">Battles</div>`+bats.slice(0,3).map(b=>`<div class="row"><button class="card bt" style="flex:1" onclick="${b.mode==='coop'?'joinC':'joinB'}('${b.id}')"><b>${b.mode==='coop'?'🤝 Boss fight: '+esc(b.boss):'⚔ '+esc(b.title)}</b><small>${b.n} questions · started by ${b.host===me?'you':esc(b.hostName)} · tap to ${b.host===me?'open':'join'}</small></button><button class="ic del" onclick="delB('${b.id}')">🗑</button></div>`).join(''):'';
-async function battleAsk(){const n=parseInt(prompt('How many questions in the battle?','20'),10);if(!(n>0))return;const qs=Q(cur),ks=[...qs.keys()].filter(K=>qs[K].a);if(ks.length<2){alert('This set needs answer keys.');return}
+async function battleAsk(){const n=parseInt(await ask('How many questions in the battle?','20'),10);if(!(n>0))return;const qs=Q(cur),ks=[...qs.keys()].filter(K=>qs[K].a);if(ks.length<2){alert('This set needs answer keys.');return}
 const sub=shuf(ks,Math.random).slice(0,n),id=String(Date.now());
 const bd={sid:cur.id,title:cur.title,sub,seed:Math.floor(Math.random()*2147483647),host:me,hostName:myName,ts:Date.now(),n:sub.length};
 try{await fs.setDoc(fs.doc(DB,'battles',id),bd);bats=[{id,...bd},...bats.filter(x=>x.id!==id)];joinB(id)}catch(e){err(e)}}
@@ -552,7 +560,7 @@ if(!btMine.aw){btMine.aw=1;gain(20+btMine.ok*3+(win?50:0));badges();saveB();save
 else if(btMine.done)h+='<small>Waiting for your opponent to finish. This page updates by itself.</small>';
 return h+`<button class="b" onclick="leaveB()">Home</button>`}
 const BOSS=['Entropy Dragon','Pressure Golem','Boiler Beast','Carnot Kraken','Torque Titan','Friction Phantom'];
-async function coopAsk(){const n=parseInt(prompt('How many questions in the boss fight?','20'),10);if(!(n>0))return;const qs=Q(cur),ks=[...qs.keys()].filter(K=>qs[K].a);if(ks.length<2){alert('This set needs answer keys.');return}
+async function coopAsk(){const n=parseInt(await ask('How many questions in the boss fight?','20'),10);if(!(n>0))return;const qs=Q(cur),ks=[...qs.keys()].filter(K=>qs[K].a);if(ks.length<2){alert('This set needs answer keys.');return}
 const sub=shuf(ks,Math.random).slice(0,n),id=String(Date.now()),bd={mode:'coop',boss:BOSS[Math.floor(Math.random()*BOSS.length)],bossHP:10*Math.ceil(sub.length*.7),sid:cur.id,title:cur.title,sub,seed:Math.floor(Math.random()*2147483647),host:me,hostName:myName,ts:Date.now(),n:sub.length};
 try{await fs.setDoc(fs.doc(DB,'battles',id),bd);bats=[{id,...bd},...bats.filter(x=>x.id!==id)];joinC(id)}catch(e){err(e)}}
 function joinC(id){const b=bats.find(x=>x.id===id);if(!b)return;const set=sets.find(s=>s.id===b.sid);if(!set){alert('That set is missing.');return}
@@ -579,7 +587,7 @@ try{try{await fs.deleteDoc(fs.doc(DB,'battles',id,'players',me))}catch(e){}await
 function leaveB(){coCur=null;if(btUn){btUn();btUn=null}bat=null;btMine=null;view='home';render()}
 async function pdfIn(f){if(!f)return;const b=document.getElementById('t');b.value='Reading PDF…';
 try{if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
-const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let txt='';
+const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let txt='';
 for(let n=1;n<=pdf.numPages;n++){const c=await(await pdf.getPage(n)).getTextContent(),rows={};c.items.forEach(it=>{const y=Math.round(it.transform[5]/3);(rows[y]=rows[y]||[]).push(it)});
 Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{txt+=rows[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(' ').replace(/\s+/g,' ')+'\n'})}
 b.value=txt;const nn=document.getElementById('n');if(!nn.value)nn.value=f.name.replace(/\.pdf$/i,'');
