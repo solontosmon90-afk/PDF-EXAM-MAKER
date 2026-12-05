@@ -433,10 +433,10 @@ function wbSurface(c, k, zoom) {
   const mk = () => document.createElement('canvas');
   /* layers: ink (own strokes, transparent) · rink (partners' strokes) · base (paper + rink + ink, cached) → c */
   const x = c.getContext('2d', { alpha: false }), ink = mk(), ix = ink.getContext('2d'), base = mk(), bx = base.getContext('2d', { alpha: false }), touches = new Map();
-  let rink = null, rx = null, remVer = -1;
+  let rink = null, rx = null, remKey = '';
   let V = null, H = PADH, live = null, tip = [], pan = null, pinch = null, before = null, textAt = null, raf = 0;
   let rect = null, allDirty = true, dirty = null, lastLB = null, liveSent = 0, lbW = null;     // cached layout rect · dirty-rect painting
-  let sel = [], lasso = null, drag = null, selUI = null, rest = null;
+  let sel = [], lasso = null, drag = null, selUI = null, rest = null, ring = null, gest = null, gestT = 0;
   const hold = { t: 0, x: 0, y: 0 };
 
   const R = () => rect || (rect = c.getBoundingClientRect());                      // one layout read per stroke, not per event
@@ -462,7 +462,7 @@ function wbSurface(c, k, zoom) {
     }
     ink.width = base.width = c.width; ink.height = base.height = c.height;
     if (rink) { rink.width = c.width; rink.height = c.height }
-    remVer = -1;
+    remKey = '';
   }
   const world = (g = ix) => g.setTransform(V.s * dpr(), 0, 0, V.s * dpr(), V.x * dpr(), V.y * dpr());
   const toCss = (wx, wy) => { const r = R(); return zoom ? [wx * V.s + V.x, wy * V.s + V.y] : [wx * r.width / PADW, wy * r.height / H] };
@@ -493,14 +493,33 @@ function wbSurface(c, k, zoom) {
     bx.restore();
   }
 
+  /* Pan / pinch / wheel: re-project the cached page instead of re-rendering every stroke each frame.
+     The sharp redraw happens once, 160 ms after the gesture stops. */
+  function gestMove() {
+    if (!gest) { gest = { img: mk(), V0: { ...V } }; gest.img.width = base.width; gest.img.height = base.height; gest.img.getContext('2d').drawImage(base, 0, 0) }
+    clearTimeout(gestT); gestT = setTimeout(gestEnd, 160); if (!raf) raf = requestAnimationFrame(paint);
+  }
+  function gestEnd() { clearTimeout(gestT); if (!gest) return; gest = null; full() }
+  function paintGest() {
+    const d = dpr(), f = V.s / gest.V0.s;
+    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#8b93a1'; x.fillRect(0, 0, c.width, c.height);
+    x.setTransform(f, 0, 0, f, (V.x - gest.V0.x * f) * d, (V.y - gest.V0.y * f) * d); x.drawImage(gest.img, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
+    if (selUI) selUI.hidden = true;
+    const z = document.getElementById('wbz'); if (z) z.textContent = Math.round(V.s * 100) + '%';
+  }
+
   function paint() {
     raf = 0;
+    if (gest) { paintGest(); return }
     const box = allDirty || !dirty ? null : dirty; allDirty = false; dirty = null;
     x.save();
     if (box) { x.beginPath(); x.rect(box[0], box[1], box[2] - box[0], box[3] - box[1]); x.clip() }
     x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(base, 0, 0);
     world(x);
-    wbRemLive(k).forEach(s => wbDraw(x, s, 0, true));                                    // partners' in-progress strokes
+    wbRemLive(k).forEach(s => {                                                            // partners' in-progress strokes + name tag
+      wbDraw(x, s, 0, true);
+      if (s.by && s.p && s.p.length) { const q = s.p[s.p.length - 1], u = wpp(); x.save(); x.font = '600 ' + 11 * u + 'px system-ui,sans-serif'; x.fillStyle = '#2563eb'; x.fillText(s.by, q[0] + 8 * u, q[1] - 8 * u); x.restore() }
+    });
     if (live && live.t !== 'er') wbDraw(x, tip.length ? { ...live, p: live.p.concat(tip) } : live, 0, true);
     const u = wpp();
     if (showSel()) {                                                // selection frame + corner handles
@@ -516,17 +535,21 @@ function wbSurface(c, k, zoom) {
     placeSelUI();
   }
 
-  function remote() {                                              // partner ink changed
+  /* partners' ink is cached in device pixels, so it must be re-rendered when THEIR ink changes
+     and also whenever OUR view (zoom / pan / size) changes, or it stays stuck to the screen */
+  const rKey = () => wbRemVer(k) + '|' + V.s + '|' + V.x + '|' + V.y + '|' + c.width + '|' + c.height;
+  function remote() {                                              // partner ink or our view changed
     const list = wbRemStrokes(k);
-    if (!list.length && !rink) { remVer = wbRemVer(k); return }
+    if (!list.length && !rink) { remKey = rKey(); return }
     if (!rink) { rink = mk(); rink.width = c.width; rink.height = c.height; rx = rink.getContext('2d') }
     rx.setTransform(1, 0, 0, 1, 0, 0); rx.clearRect(0, 0, rink.width, rink.height); world(rx);
-    list.forEach(s => wbDraw(rx, s)); remVer = wbRemVer(k);
+    list.forEach(s => wbDraw(rx, s)); remKey = rKey();
     const h = calcH(); if (h !== H) { refresh(); return }
     compose(); later();
   }
   function full() {
-    if (remVer !== wbRemVer(k)) { remote(); if (remVer === wbRemVer(k)) { /* remote() already composed */ } }
+    gest = null; clearTimeout(gestT);
+    if (remKey !== rKey()) remote();
     if (sel.length) { const set = new Set(padSt[k]); sel = sel.filter(s => set.has(s)) }
     ix.setTransform(1, 0, 0, 1, 0, 0); ix.clearRect(0, 0, ink.width, ink.height); world();
     (padSt[k] || []).forEach(s => { if (s !== live) wbDraw(ix, s) });
@@ -535,7 +558,7 @@ function wbSurface(c, k, zoom) {
   }
   function refresh() { size(); full() }
   function clamp() { const r = R(), m = 80; V.x = Math.min(r.width - m, Math.max(m - PADW * V.s, V.x)); V.y = Math.min(r.height - m, Math.max(m - H * V.s, V.y)) }
-  function zoomAt(f, cx, cy) { const s = Math.min(8, Math.max(.2, V.s * f)), g = s / V.s; V.x = cx - (cx - V.x) * g; V.y = cy - (cy - V.y) * g; V.s = s; clamp(); full() }
+  function zoomAt(f, cx, cy) { const s = Math.min(8, Math.max(.2, V.s * f)), g = s / V.s; V.x = cx - (cx - V.x) * g; V.y = cy - (cy - V.y) * g; V.s = s; clamp(); gestMove() }
   const at = e => { const r = R(); return [e.clientX - r.left, e.clientY - r.top, r] };
   const pt = e => { const [a, b, r] = at(e), p = zoom ? [(a - V.x) / V.s, (b - V.y) / V.s] : [a * PADW / r.width, b * H / r.height]; return p.map(wbRound) };
 
@@ -554,6 +577,15 @@ function wbSurface(c, k, zoom) {
   }
 
   /* --- selection mini-bar (Duplicate / Delete): the touch-friendly twin of Alt+drag and Delete --- */
+  function makeRing() { ring = document.createElement('div'); ring.className = 'wbring'; ring.hidden = true; c.parentNode.appendChild(ring) }
+  function moveRing(e) {                                                  // shows the eraser's real size under the cursor / hovering Pencil
+    if (!ring) return;
+    const t = tool();
+    if (!wbIsEraser(t) || e.pointerType === 'touch') { ring.hidden = true; return }
+    const r = R(), d = WB.w.er * (zoom ? V.s : r.width / PADW);
+    ring.hidden = false; ring.style.width = ring.style.height = Math.max(6, d) + 'px';
+    ring.style.left = c.offsetLeft + (e.clientX - r.left) + 'px'; ring.style.top = c.offsetTop + (e.clientY - r.top) + 'px';
+  }
   function makeSelUI() {
     selUI = document.createElement('div'); selUI.className = 'wbselbar'; selUI.hidden = true;
     selUI.innerHTML = '<button type="button" data-a="dup" title="Duplicate">⧉ Duplicate</button><button type="button" data-a="del" title="Delete (Del)">🗑 Delete</button>';
@@ -718,6 +750,7 @@ function wbSurface(c, k, zoom) {
       if (drag.moved) { const now = padSt[k].slice(); wbCommit(k, now, before) } else padSt[k] = before;
       drag = null; before = null; rest = null; if (calcH() !== H) refresh(); else full(); return;
     }
+    if (pan && pan.scroll) { pan = null; return }
     let appended = null;
     if (before) {
       const now = padSt[k] || [];
@@ -739,6 +772,7 @@ function wbSurface(c, k, zoom) {
   c.oncontextmenu = e => e.preventDefault();
   /* iPad / iPhone: blocks long-press selection, Scribble and double-tap zoom on the canvas */
   ['touchstart', 'touchmove', 'touchend', 'dblclick'].forEach(t => c.addEventListener(t, e => e.preventDefault(), { passive: false }));
+  c.addEventListener('pointerleave', () => { if (ring) ring.hidden = true });
   if (!zoom) { c.addEventListener('pointerenter', () => wbHover = true); c.addEventListener('pointerleave', () => wbHover = false) }
   const invalidate = () => { rect = null };
   addEventListener('scroll', invalidate, { passive: true, capture: true }); addEventListener('resize', invalidate);
@@ -746,6 +780,7 @@ function wbSurface(c, k, zoom) {
   c.onpointerdown = e => {
     e.preventDefault(); if (e.button > 1) return;
     rect = null;                                                       // fresh layout once per touch-down
+    if (gest) gestEnd();                                               // settle a pending pan / zoom before drawing
     try { c.setPointerCapture(e.pointerId) } catch (_) { }
     const touch = e.pointerType === 'touch', q = at(e);
     if (e.pointerType === 'pen') {
@@ -764,9 +799,11 @@ function wbSurface(c, k, zoom) {
     padDown = { id: e.pointerId, type: e.pointerType };
     if (zoom) { wbFade(true); if (wbPoN) { wbPoN = ''; wbBar() } }
     if (zoom && (tool() === 'hand' || e.button === 1 || wbSpace || (touch && WB.pencil))) { pan = { x: q[0], y: q[1] }; return }
+    if (!zoom && touch && WB.pencil) { pan = { scroll: true, y: e.clientY }; return }              // inline, Pencil-only: a finger scrolls the page
     if (tool() === 'hand' || !begin(e)) { padDown = null; released() }
   };
   c.onpointermove = e => {
+    moveRing(e);
     if (e.pointerType === 'touch' && touches.has(e.pointerId)) touches.set(e.pointerId, at(e));
     if (pinch) {
       if (touches.size < 2) return;
@@ -774,7 +811,8 @@ function wbSurface(c, k, zoom) {
       pinch.moved += Math.abs(dx) + Math.abs(dy) + Math.abs(n.d - pinch.d); V.x += dx; V.y += dy; Object.assign(pinch, n); zoomAt(f, n.x, n.y); return;
     }
     if (!padDown || e.pointerId !== padDown.id) return; e.preventDefault();
-    if (pan) { const q = at(e); V.x += q[0] - pan.x; V.y += q[1] - pan.y; pan = { x: q[0], y: q[1] }; clamp(); full(); return }
+    if (pan && pan.scroll) { window.scrollBy(0, pan.y - e.clientY); pan.y = e.clientY; return }
+    if (pan) { const q = at(e); V.x += q[0] - pan.x; V.y += q[1] - pan.y; pan = { x: q[0], y: q[1] }; clamp(); gestMove(); return }
     const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
     (all.length ? all : [e]).forEach(ev => extend(ev, e.shiftKey));
     /* predicted points: only drawn as a short tail so the nib feels attached to the Pencil; never stored */
@@ -789,16 +827,16 @@ function wbSurface(c, k, zoom) {
     if (!padDown || e.pointerId !== padDown.id) return;
     finish(); padDown = null; done(); released();
   };
-  if (zoom) c.onwheel = e => { e.preventDefault(); const q = at(e); if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY / 200), q[0], q[1]); else { V.x -= e.deltaX; V.y -= e.deltaY; clamp(); full() } };
+  if (zoom) c.onwheel = e => { e.preventDefault(); const q = at(e); if (e.ctrlKey || e.metaKey) zoomAt(Math.exp(-e.deltaY / 200), q[0], q[1]); else { V.x -= e.deltaX; V.y -= e.deltaY; clamp(); gestMove() } };
 
-  makeSelUI();
+  makeSelUI(); makeRing();
   refresh();
   return {
     c, k, refresh, recolor, delSel, duplicate, remote,
     hasSel: () => sel.length > 0,
     clearSel: () => { if (sel.length) { sel = []; later() } },
     redraw: later,
-    destroy: () => { clearHold(); removeEventListener('scroll', invalidate, true); removeEventListener('resize', invalidate); if (selUI) selUI.remove(); if (raf) cancelAnimationFrame(raf) },
+    destroy: () => { clearHold(); clearTimeout(gestT); removeEventListener('scroll', invalidate, true); removeEventListener('resize', invalidate); if (selUI) selUI.remove(); if (ring) ring.remove(); if (raf) cancelAnimationFrame(raf) },
     zoomBy: f => { const r = R(); zoomAt(f, r.width / 2, r.height / 2) },
     fit: () => { const r = R(); V.s = Math.min(r.width / PADW, 2); V.x = Math.max(0, (r.width - PADW * V.s) / 2); V.y = 0; full() },
     state: () => ({ ...V, H })
@@ -822,8 +860,8 @@ const wbToolOn = id => id === 'er' ? wbIsEraser(wbT()) : id === 'pens' ? wbIsInk
 const wbPenIcon = () => (WB_PENS.find(q => q[0] === (WB.penT || 'pen')) || WB_PENS[0])[1];
 const wbDots = () => WB_COLORS.map((c, i) => wbB(wbCol() === c, '', `Color ${i + 1} (key ${i + 1})`, `wbColor('${c}')`, `style="background:${c}" data-dot="1"`)).join('') +
   wbB(wbPop === 'col', `<i style="background:${wbCol()}"></i> 🎨`, 'Color wheel', "wbPopup('col')");
-const wbSliders = () => `<label class="wbsz">Size<input type="range" min="1" max="60" step="0.5" value="${WB.w[wbSizeKind()]}" oninput="wbSize(this.value)"></label>` +
-  `<label class="wbsz" title="How much new strokes are smoothed. Existing ink is not changed">Smoothing<input type="range" min="0" max="100" value="${Math.round(WB.smooth * 100)}" oninput="wbSmooth(this.value)"></label>`;
+const wbSliders = () => `<label class="wbsz">Size<input type="range" min="1" max="60" step="0.5" value="${WB.w[wbSizeKind()]}" oninput="wbSize(this.value)" onchange="this.blur()"></label>` +
+  `<label class="wbsz" title="How much new strokes are smoothed. Existing ink is not changed">Smoothing<input type="range" min="0" max="100" value="${Math.round(WB.smooth * 100)}" oninput="wbSmooth(this.value)" onchange="this.blur()"></label>`;
 const wbClrBtn = () => `<button class="${wbClrAt ? 'warn' : ''}" title="Clear all (asks twice)" aria-label="Clear all" onclick="padClr()">${wbClrAt ? 'Tap again to clear' : '🗑 Clear'}</button>`;
 const wbErMode = () => wbB(false, '⌫ Erase: ' + (WB.erMode === 'obj' ? 'whole stroke' : 'pixels'), 'Switch between erasing pixels and whole strokes', 'wbErToggle()');
 
@@ -855,7 +893,7 @@ function wbPill() {
     wbB(!!WB.pencil, '✍️ Pencil only', 'When on, fingers move the paper and only the Pencil draws', 'wbPencil()') + wbErMode() +
     `<div class="wbzoom">${wbB(false, '➖', 'Zoom out', 'wbFull.surf.zoomBy(.8)')}<button id="wbz" title="Fit to width" onclick="wbFull.surf.fit()">100%</button>${wbB(false, '➕', 'Zoom in', 'wbFull.surf.zoomBy(1.25)')}</div>` +
     wbClrBtn() + wbB(false, '🖼 Image', 'Save the paper as a picture', 'wbExport()') + wbB(false, '📓 Notebook', 'Save to notebook', 'padSave()') +
-    '<p class="wbkeys">E eraser · P next pen · 1–4 colours · Space+drag pan · Shift+drag straight line · hold still to snap shapes · Alt+←/→ question</p>';
+    '<p class="wbkeys">E eraser · P next pen · [ ] size · F full screen · 1–4 colours · Space+drag pan · Shift+drag straight line · hold still to snap shapes · Alt+←/→ question</p>';
   return `<div class="wbrow">${row}</div>${pop ? `<div class="wbpo">${pop}</div>` : ''}`;
 }
 
@@ -960,7 +998,7 @@ addEventListener('resize', () => { if (wbFull && wbFull.surf) wbFull.surf.refres
     Space+drag pan · Alt+←/→ previous / next question · Del removes the lasso selection · Esc closes */
 
 function wbQNav(next) { const b = $.querySelectorAll('.qnav button'), t = b[next ? 1 : 0]; if (t && !t.disabled) t.click() }
-const wbTyping = e => !!document.getElementById('askbox') || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable;
+const wbTyping = e => { const t = e.target; return !!document.getElementById('askbox') || t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && !/^(range|checkbox|radio|button|file)$/.test(t.type)) };
 
 addEventListener('keydown', e => {
   if (wbTyping(e)) return;
@@ -977,12 +1015,15 @@ addEventListener('keydown', e => {
     return;
   }
   if (z === 'p' && !e.repeat) { const i = WB_PENS.findIndex(q => q[0] === (wbIsInk(WB.tool) ? WB.tool : WB.penT)); wbTool(WB_PENS[(i + 1) % WB_PENS.length][0]); return }
+  if (key === '[' || key === ']') { const kk = wbSizeKind(), v = WB.w[kk]; WB.w[kk] = Math.max(1, Math.min(60, +(v * (key === ']' ? 1.2 : 1 / 1.2) + (key === ']' ? .3 : -.3)).toFixed(1))); wbPref(); wbBar(); return }
+  if (z === 'f' && !e.repeat) { if (wbFull) wbClose(); else wbOpen(); return }
   if (z === 'e' && !e.repeat && !wbTmp) { wbTmp = WB.erMode === 'obj' ? 'obj' : 'er'; wbBar(); return }
   if (key === ' ') { if (wbFull || wbHover) { e.preventDefault(); if (!wbSpace) { wbSpace = true; wbCursor() } } return }
   if (key.length === 1 && key >= '1' && key <= '4') { wbColor(WB_COLORS[+key - 1]); return }
   if (key === 'Delete' || key === 'Backspace') { const s = wbActive(); if (s && s.delSel()) e.preventDefault() }
 });
 addEventListener('keyup', e => {
+  if (e.key === ' ' && (wbFull || wbHover) && !wbTyping(e)) e.preventDefault();        // a focused button would otherwise "click" on Space-up
   if (e.key.toLowerCase() === 'e' && wbTmp) { wbTmp = null; wbBar() }
   if (e.key === ' ' && wbSpace) { wbSpace = false; wbCursor() }
 });

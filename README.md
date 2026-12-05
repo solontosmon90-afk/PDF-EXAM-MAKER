@@ -56,13 +56,20 @@ Shared tab instead of a broken screen. Ink is stored as a JSON string per user p
 (`battles/{id}/ink/{K}~{uid}`, plus a small `…~live` doc for the stroke being drawn); writes are debounced
 (350 ms) and live updates throttled (~4/s) to stay inside the free quota.
 
+## Export for the Roblox game
+
+Settings → **Roblox game** → *Copy JSON* / *Download file* writes `game_questions_x7k2.json`:
+`{ "title": "Game questions", "questions": [ { "q", "c":[4 choices], "a":"A–D", "e", "s" } ] }`.
+It collects every question with an answer key and four choices from all your sets, skipping incomplete questions and
+duplicates, and tells you how many were skipped. The file re-imports through *Upload JSON*.
+
 ## Work area cheat-sheet
 
 | Action | How |
 | --- | --- |
 | Pens | 🖋 fountain · 🖊 ballpoint · ✏️ pencil · ┅ dashed (`P` cycles). Dashed pen snaps to dashed shapes |
 | Undo / Redo | `Ctrl+Z` / `Ctrl+Y` or `Ctrl+Shift+Z` |
-| Temporary eraser · colours | hold `E` · `1`–`4` |
+| Temporary eraser · colours · size · full screen | hold `E` · `1`–`4` · `[` `]` · `F` |
 | Pan | `Space` + drag (full screen) |
 | Previous / next question | `Alt+←` / `Alt+→` |
 | Straight line | `Shift` + drag |
@@ -81,6 +88,7 @@ Things that made Safari drop frames, and what replaced them:
 * **Canvas loop**: paper + all finished ink are cached in one layer; each frame only repaints the dirty rectangle
   around the stroke being drawn. Pen-up draws just the new stroke instead of redrawing the whole page, layout
   rects are cached per touch, and Pencil prediction (`getPredictedEvents`) shortens perceived lag.
+* **Pan / zoom**: the cached page is re-projected while you move (no per-frame stroke redraw), then re-rendered sharp once you stop.
 * **Fonts**: the Google Font stylesheets no longer block first paint.
 * **Big imports**: previews render 40 questions at a time ("Show more"); quiz shuffles are memoised.
 
