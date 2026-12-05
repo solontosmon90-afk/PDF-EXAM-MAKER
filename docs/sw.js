@@ -1,6 +1,6 @@
 /* Service worker: network-first, falls back to the cache when offline.
    Bump CACHE whenever the app shell changes. */
-const CACHE = 'rq-v32';
+const CACHE = 'rq-v33';
 const SHELL = [
   './', 'index.html', 'manifest.json',
   'css/app.css', 'css/workarea.css',

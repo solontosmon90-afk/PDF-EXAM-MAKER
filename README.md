@@ -1,7 +1,7 @@
 # PDF Exam Maker (Reviewer Quiz)
 
-Turn PDFs of exam questions into practice quizzes, mock exams, flashcards and a solutions notebook.
-Runs as a website (GitHub Pages), an installable PWA, and an Android app (Capacitor).
+Turn PDFs / JSON of exam questions into practice quizzes, mock exams, flashcards, a solutions notebook, and
+real-time multiplayer. Runs as a website (GitHub Pages), an installable PWA, and an offline Android app (Capacitor).
 
 ## Folder layout
 
@@ -9,45 +9,83 @@ Runs as a website (GitHub Pages), an installable PWA, and an Android app (Capaci
 docs/                    ← the whole app (GitHub Pages root AND Capacitor webDir)
 ├─ index.html            page shell only
 ├─ manifest.json         PWA manifest
-├─ sw.js                 service worker (bump CACHE when files change)
-├─ css/
-│  ├─ app.css            app-wide styles and themes
-│  └─ workarea.css       scratchpad / full-screen paper styles
-├─ js/
-│  ├─ config.js          Firebase settings (leave the placeholder to run fully offline)
-│  ├─ workarea.js        scratchpad: ink engine, tools, hotkeys, per-question storage
-│  └─ app.js             quizzes, import, results, notebook, settings
+├─ sw.js                 service worker (bump CACHE whenever files change)
+├─ css/   app.css · workarea.css
+├─ js/    config.js → workarea.js → app.js      (load order matters)
 ├─ data/                 starter question sets
-└─ icons/                app icons
+├─ icons/                app icons
+└─ game_questions_x7k2.json   (kept where it was, in case you link to it directly)
+.github/workflows/build-apk.yml   offline APK build (Actions → Run workflow, or push a v* tag)
 ```
 
-Script order matters: `config.js` → `workarea.js` → `app.js`.
-
-## Run locally
-
 ```
-npm run serve        # http://localhost:8080
+npm run serve     # http://localhost:8080
+npm run check     # syntax-check every script (also runs in the APK workflow)
 ```
 
-## Work area (scratchpad) cheat-sheet
+## Modes
+
+| Mode | Needs Firebase? | What it does |
+| --- | --- | --- |
+| Quiz / exam / flashcards / notebook | no | Works fully offline (`LDB` fallback, IndexedDB notebook) |
+| ⚔ Battle | yes | 1v1 score race |
+| 👹 Boss fight | yes | Co-op, partners split the questions |
+| 🤝 Solve together | yes | Both on the **same** question, see each other's picks and presence, draw on one shared paper |
+| 🔗 Shared notebook | yes | Publish notebook entries, view the group's, save a copy, export to PDF |
+
+Multiplayer is hidden (and guarded) when `USE_FB` is false: offline mode and the Android app.
+
+## Firestore rules you must add
+
+Solve together and the shared notebook use two paths your existing rules may not cover. Merge these into your
+rules, using the same "allowed user" test you already use for `battles` and `sets`:
+
+```
+match /battles/{id}/ink/{doc} {
+  allow read, write: if request.auth != null;          // ← swap in your allowed-list check
+}
+match /shared_notebook/{doc} {
+  allow read:   if request.auth != null;
+  allow create, update: if request.auth != null && request.resource.data.uid == request.auth.uid;
+  allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+}
+```
+
+If they are missing the app keeps working: you get a toast ("Shared drawing is blocked…") or a message on the
+Shared tab instead of a broken screen. Ink is stored as a JSON string per user per question
+(`battles/{id}/ink/{K}~{uid}`, plus a small `…~live` doc for the stroke being drawn); writes are debounced
+(350 ms) and live updates throttled (~4/s) to stay inside the free quota.
+
+## Work area cheat-sheet
 
 | Action | How |
 | --- | --- |
+| Pens | 🖋 fountain · 🖊 ballpoint · ✏️ pencil · ┅ dashed (`P` cycles). Dashed pen snaps to dashed shapes |
 | Undo / Redo | `Ctrl+Z` / `Ctrl+Y` or `Ctrl+Shift+Z` |
-| Temporary eraser | hold `E` |
-| Pen colours | `1` `2` `3` `4` |
+| Temporary eraser · colours | hold `E` · `1`–`4` |
 | Pan | `Space` + drag (full screen) |
 | Previous / next question | `Alt+←` / `Alt+→` |
 | Straight line | `Shift` + drag |
-| Snap to shape | draw a circle, line, arrow or triangle and hold still for 0.4 s |
-| Lasso | ✂, then drag to move · corner to resize (`Shift` = free stretch) · `Alt`+drag to copy · `Del` to delete |
+| Snap to shape | draw a circle, line, arrow, triangle or box and hold still 0.4 s |
+| Lasso | ✂, drag to move · corner to resize (`Shift` = free) · `Alt`+drag copy · `Del` delete |
 
-Ink is saved per question in `localStorage` under `rq_ink2:<user>:<question key>`.
+Ink is saved per question in `localStorage` (`rq_ink2:<user>:<question key>`).
 
-## Android
+## iPad / WebKit performance notes
 
-```
-npm install
-npx cap add android   # first time only
-npm run sync
-```
+Things that made Safari drop frames, and what replaced them:
+
+* **Backdrop blur over the live canvas** (`backdrop-filter` on the pill, question card, Prev/Next, bottom nav) is
+  re-rendered by Safari every frame: removed in the work area; a near-opaque tint looks the same.
+* **Ambient animation layer** (`.amb`) keeps compositing behind the page: hidden while the work area is open.
+* **Canvas loop**: paper + all finished ink are cached in one layer; each frame only repaints the dirty rectangle
+  around the stroke being drawn. Pen-up draws just the new stroke instead of redrawing the whole page, layout
+  rects are cached per touch, and Pencil prediction (`getPredictedEvents`) shortens perceived lag.
+* **Fonts**: the Google Font stylesheets no longer block first paint.
+* **Big imports**: previews render 40 questions at a time ("Show more"); quiz shuffles are memoised.
+
+## Android (offline APK)
+
+Run **Actions → Build Offline Android APK** (or push a `v*` tag), then download `reviewer-quiz-offline-apk`.
+The workflow installs deps, syntax-checks, bundles KaTeX locally, syncs Capacitor and runs `assembleDebug`.
+Locally: `npm install && npx cap add android && npm run sync`.

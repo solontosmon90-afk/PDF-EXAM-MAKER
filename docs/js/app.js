@@ -48,13 +48,13 @@ async function init(){
 if(!USE_FB){await LDB.open();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 user={uid:'local',email:'',isAnonymous:true};me='local';myName=localStorage.getItem('rq_name_local')||'Me';asked=true;view='home';listen();render();return}
 try{const A=await import(U+'firebase-app.js');fs=await import(U+'firebase-firestore.js');const app=A.initializeApp(FIREBASE_CONFIG);AU=await import(U+'firebase-auth.js');AUTH=AU.getAuth(app);try{DB=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentSingleTabManager()})})}catch(e){DB=fs.getFirestore(app)}}catch(e){$.textContent='Couldn’t load Firebase. Check your internet.';return}
-AU.onAuthStateChanged(AUTH,u=>{user=u;un.forEach(f=>f());un=[];resOk=false;if(btUn){btUn();btUn=null}bat=null;btMine=null;cur=null;profs={};nbN=null;nbLd=0;prof=JSON.parse(JSON.stringify(defP));if(!u){sets=[];results={};mine={};view='login';render();return}
+AU.onAuthStateChanged(AUTH,u=>{user=u;un.forEach(f=>f());un=[];resOk=false;ssStop();if(btUn){btUn();btUn=null}if(snUn){snUn();snUn=null}snList=[];bat=null;btMine=null;cur=null;profs={};nbN=null;nbLd=0;prof=JSON.parse(JSON.stringify(defP));if(!u){sets=[];results={};mine={};view='login';render();return}
 me=u.uid;myName=localStorage.getItem('rq_name_'+me)||'';asked=false;
 if(['login','setup','quiz','res','fc','ed','bt','btr','cp','nb'].includes(view))view='home';listen();render()})}
 const perm=e=>{if(USE_FB&&e&&e.code==='permission-denied'){$.innerHTML='<h2>Not allowed</h2><p>This account isn’t on the allowed list.</p><button class="b" onclick="logout()">Sign out</button>';return}err(e)};
 function listen(){un.push(fs.onSnapshot(fs.collection(DB,'sets'),s=>{sets=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));if(cur){const f=sets.find(x=>x.id===cur.id);if(f)cur=f;else if(['setup','quiz','res','fc','ed'].includes(view)){cur=null;view='home';render();return}}draw()},perm));
 un.push(fs.onSnapshot(fs.collection(DB,'results'),s=>{results={};names={};s.docs.forEach(d=>{const x=d.data();results[d.id]=x.p||{};names[d.id]={name:x.name};profs[d.id]=x.pf||{}});mine=results[me]||{};prof=Object.assign(JSON.parse(JSON.stringify(defP)),profs[me]||{});resOk=true;nameSync(s);applyUI();draw()},perm));
-un.push(fs.onSnapshot(fs.collection(DB,'battles'),s=>{bats=s.docs.map(d=>({id:d.id,...d.data()})).filter(b=>b.ts>Date.now()-864e5).sort((a,b)=>b.ts-a.ts);draw()},perm));
+un.push(fs.onSnapshot(fs.collection(DB,'battles'),s=>{bats=s.docs.map(d=>({id:d.id,...d.data()})).filter(b=>b.ts>Date.now()-864e5).sort((a,b)=>b.ts-a.ts);if(bat&&bat.b&&bat.b.mode==='solve'){const nb=bats.find(x=>x.id===bat.id);if(nb){bat.b=nb;ssSync()}}draw()},perm));
 un.push(fs.onSnapshot(fs.collection(DB,'formulas'),s=>{cfm=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));fmErr=false;fmDraw()},()=>{fmErr=true;cfm=[];fmDraw()}))}
 function fmDraw(){if(view==='fm')render();else draw()}
 function nameSync(s){const d=s.docs.find(x=>x.id===me),mn=d&&d.data().name,k='rq_name_'+me;
@@ -69,9 +69,9 @@ async function putSet(title,qs,ts){const data=JSON.stringify(qs);if(new Blob([da
 const t=ts||Date.now();try{await net(fs.setDoc(fs.doc(DB,'sets',String(t)),{title,ts:t,n:qs.length,data}));return true}catch(e){err(e);return false}}
 async function loadStarter(){let t=Date.now();for(const f of ['data/terms_all.json','data/set8_terms.json']){try{const j=await (await fetch(f)).json();await putSet(j.title,j.questions,t++)}catch(e){err(e)}}}
 addEventListener('online',()=>draw());addEventListener('offline',()=>draw());
-function draw(){if(padDown){padLater=true;return}const a=document.activeElement;if(view==='home'&&a&&a.id==='hq'){orgRedraw();return}if(!['imp','login','sr','fm','ed','pv','fa','bx'].includes(view))render()}
+function draw(){if(padDown){padLater=true;return}const a=document.activeElement;if(view==='home'&&a&&a.id==='hq'){orgRedraw();return}if(!['imp','login','sr','fm','ed','pv','fa','bx','ss'].includes(view))render()}
 let lastSk='',homeY=0;
-function render(){const y0=window.scrollY;if((view==='quiz'||view==='res')&&!(cur&&mine[cur.id]))view=cur?'setup':'home';if(view!=='quiz'&&tmr){clearInterval(tmr);tmr=0}if(view!=='bxq'&&bxTmr){clearInterval(bxTmr);bxTmr=0}$.innerHTML=({home,imp,setup,quiz,res,login,cfg,fc,sr,fm,ed,store,bt:btv,btr,cp:cpv,pv,fa,st:stv,bx:bxs,bxq,bxr,nb:nbv})[view]();padInit();{const sk=view+'|'+(['quiz','setup','res'].includes(view)?(cur?cur.id:'')+'|'+i+'|'+grid:'');if(sk!==lastSk){if(lastSk.startsWith('home|'))homeY=y0;lastSk=sk;window.scrollTo(0,view==='home'?homeY:0)}}
+function render(){const y0=window.scrollY;if((view==='quiz'||view==='res')&&!(cur&&mine[cur.id]))view=cur?'setup':'home';if(view!=='quiz'&&tmr){clearInterval(tmr);tmr=0}if(view!=='bxq'&&bxTmr){clearInterval(bxTmr);bxTmr=0}$.innerHTML=({home,imp,setup,quiz,res,login,cfg,fc,sr,fm,ed,store,bt:btv,btr,cp:cpv,ss:ssv,ssr:ssrv,pv,fa,st:stv,bx:bxs,bxq,bxr,nb:nbv})[view]();padInit();{const sk=view+'|'+(view==='ss'?(bat&&bat.b?bat.b.idx:''):['quiz','setup','res'].includes(view)?(cur?cur.id:'')+'|'+i+'|'+grid:'');if(sk!==lastSk){if(lastSk.startsWith('home|'))homeY=y0;lastSk=sk;window.scrollTo(0,view==='home'?homeY:0)}}
 try{const nv=document.getElementById('nav'),nh=navHtml();nv.innerHTML=nh;nv.style.display=nh?'flex':'none';document.body.classList.toggle('hasnav',!!nh);
 if(lastV!==view){lastV=view;$.classList.remove('vin');void $.offsetWidth;$.classList.add('vin')}}catch(e){}}
 let lastV='';
@@ -80,7 +80,11 @@ function navHtml(){return NAV.some(n=>n[0]===view)?NAV.map(([v,i,t])=>`<button c
 const Q=s=>{const k=s.id+'|'+(s.v||0)+'|'+s.ts;return cache[k]||(cache[k]=fixX(JSON.parse(s.data)))};
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 function shuf(a,r){for(let k=a.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
-function sess(s,p){const qs=Q(s),r=rng(p.s);let o=p.sub?p.sub.slice():[...qs.keys()];if(p.o.includes('q'))shuf(o,r);if(p.ord)o=p.ord.slice();
+/* the shuffle only depends on these inputs, so keep the last few results instead of redoing it on every render */
+const sessMemo=new Map();
+function sess(s,p){const key=[s.id,s.v||0,s.ts,p.s,p.o,p.sub?p.sub.join():'',p.ord?p.ord.join():''].join('|'),hit=sessMemo.get(key);if(hit)return hit;
+const r=sessBuild(s,p);sessMemo.set(key,r);if(sessMemo.size>8)sessMemo.delete(sessMemo.keys().next().value);return r}
+function sessBuild(s,p){const qs=Q(s),r=rng(p.s);let o=p.sub?p.sub.slice():[...qs.keys()];if(p.o.includes('q'))shuf(o,r);if(p.ord)o=p.ord.slice();
 const perm=qs.map(q=>{let ix=[0,1,2,3].filter(j=>q.c[j]);if(p.o.includes('c'))shuf(ix,r);return ix});return{qs,o,perm}}
 async function saveP(){if(!resOk)return;try{await fs.setDoc(fs.doc(DB,'results',me),{name:myName,p:mine,pf:prof})}catch(e){err(e)}}
 function parse(t){const qs=[];let q=null,mode='q',last=0;
@@ -90,8 +94,10 @@ if(!q)continue;if(/^Answer:/i.test(l)){const a=l.match(/Answer:\s*([A-D])/i);q.a
 if(mode!=='e'&&/^[A-D]\.\s/.test(l)){for(const p of l.split(/\s+(?=[A-D]\.\s)/)){const c=p.match(/^([A-D])\.\s*(.*)/);if(c){last=L.indexOf(c[1]);q.c[last]=c[2];mode='c'}else q.c[last]+=' '+p}continue}
 if(mode==='e')q.e+=(q.e?' ':'')+l;else if(mode==='c')q.c[last]+=' '+l;else q.q+=' '+l}
 return qs.filter(x=>x.c.filter(Boolean).length>=2)}
+/* quiz JSON can be [..], {questions:[..]} or {items:[..]} */
+const jsonQs=j=>Array.isArray(j)?j:(j&&(Array.isArray(j.questions)?j.questions:Array.isArray(j.items)?j.items:null));
 async function doImport(){const t=document.getElementById('t').value.trim();let title=document.getElementById('n').value.trim(),qs;
-try{const j=JSON.parse(t);qs=Array.isArray(j)?j:(j.questions||j.items);title=title||j.title}catch(e){qs=parse(t)}
+try{const j=JSON.parse(t);qs=jsonQs(j);title=title||(j&&j.title)}catch(e){qs=parse(t)}
 if(!qs||!qs.length){alert('No questions found.');return}
 qs=qs.map(x=>({q:x.q,c:Array.from(x.c||[]).map(s=>s||''),a:x.a??null,e:x.e??'',x:x.x||null}));if(await putSet(title||'Set',qs)){view='home';render()}}
 const EXAM_M=1,EXAM_D=15;
@@ -107,21 +113,43 @@ return `<div class="card" style="cursor:default"><div class="sh" style="display:
 
 
 /* ===== Notebook (stored on this device) ===== */
-let nbList=[],nbSel=new Set(),nbN=null,nbLd=0;
+let nbList=[],nbSel=new Set(),nbN=null,nbLd=0,nbTab='mine',snList=[],snUn=null,snSel=new Set(),snErr=false;
 const nbDB=()=>new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('no idb'));const r=indexedDB.open('rq_nb_'+(me||'x'),1);r.onupgradeneeded=()=>r.result.createObjectStore('e',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function nbAll(){const d=await nbDB();return new Promise((ok,no)=>{const q=d.transaction('e').objectStore('e').getAll();q.onsuccess=()=>ok(q.result.sort((a,b)=>b.ts-a.ts));q.onerror=()=>no(q.error)})}
 async function nbPut(e){const d=await nbDB();return new Promise((ok,no)=>{const t=d.transaction('e','readwrite');t.objectStore('e').put(e);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
 async function nbRm(id){const d=await nbDB();return new Promise((ok,no)=>{const t=d.transaction('e','readwrite');t.objectStore('e').delete(id);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
-async function nbOpen(){try{nbList=await nbAll()}catch(e){nbList=[]}nbN=nbList.length;nbSel=new Set(nbList.map(e=>e.id));view='nb';render()}
+async function nbOpen(){try{nbList=await nbAll()}catch(e){nbList=[]}nbN=nbList.length;nbSel=new Set(nbList.map(e=>e.id));nbTab='mine';snListen();view='nb';render()}
 function nbCard(){if(ui.pad===false&&!nbN)return'';if(nbN===null&&!nbLd){nbLd=1;nbAll().then(l=>{nbN=l.length;if(view==='home')render()}).catch(()=>{nbN=0})}
 return `<button class="card" onclick="nbOpen()"><b>📓 Notebook</b><small style="display:block;opacity:.75">Saved solutions, export as PDF${nbN?' · '+nbN+' saved':''}</small></button>`}
 function nbTog(k){const e=nbList[k];if(nbSel.has(e.id))nbSel.delete(e.id);else nbSel.add(e.id);render()}
 function nbAllSel(){nbSel=nbSel.size===nbList.length?new Set():new Set(nbList.map(e=>e.id));render()}
 async function nbDel(k){const e=nbList[k];if(!confirm('Delete this entry from the notebook?'))return;try{await nbRm(e.id);nbList.splice(k,1);nbSel.delete(e.id);nbN=nbList.length}catch(x){alert('Couldn’t delete.')}render()}
-function nbv(){const n=nbList.length;
-return `<div class="row" style="align-items:center"><button class="b" style="flex:none;width:56px" onclick="view='home';render()">←</button><h2 style="margin:0 0 0 8px">📓 Notebook</h2></div><small>${n} saved · stored on this device</small>`+
+/* shared notebook: shared_notebook/{uid}_{entry} = { uid, name, ts, setTitle, qn, q, ch, ca, a, img } */
+const snId=e=>me+'_'+String(e.id).replace(/[^A-Za-z0-9]/g,'_');
+function snListen(){if(!USE_FB||!fs||snUn)return;
+snUn=fs.onSnapshot(fs.collection(DB,'shared_notebook'),s=>{snErr=false;snList=s.docs.map(d=>({sid:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));if(view==='nb')render()},()=>{snErr=true;snUn=null;if(view==='nb')render()})}
+/* Firestore documents are capped at 1 MB, so long pages are scaled down before sharing */
+function shrinkImg(src,max){if(!src||src.length<=max)return Promise.resolve(src||'');
+return ldImg(src).then(im=>{if(!im)return '';let sc=.8,out=src;for(let n=0;n<5&&out.length>max;n++){const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',.7);sc*=.8}return out.length>max?'':out})}
+async function nbShare(k){const e=nbList[k];if(!e||!needFB())return;toast('Sharing…');
+try{const img=await shrinkImg(e.img,700000);await fs.setDoc(fs.doc(DB,'shared_notebook',snId(e)),{uid:me,name:myName||'Someone',ts:Date.now(),eid:e.id,setTitle:e.setTitle||'',qn:e.qn||0,q:e.q||'',ch:e.ch||[],ca:e.ca||null,a:e.a||null,img});toast('Shared with the group')}
+catch(x){alert('Couldn’t share. Check your connection. If it keeps failing, the Firestore rules need the shared_notebook rule (see the README).')}}
+async function nbUnshare(sid){if(!confirm('Remove this entry from the shared notebook?'))return;try{await fs.deleteDoc(fs.doc(DB,'shared_notebook',sid))}catch(x){alert('Couldn’t remove it.')}}
+async function snSave(k){const x=snList[k];if(!x)return;try{await nbPut({id:'sh_'+x.sid,ts:Date.now(),setTitle:x.setTitle,qn:x.qn,q:x.q,ch:x.ch,ca:x.ca,a:x.a,img:x.img,from:x.name});nbN=(await nbAll()).length;toast('📓 Saved a copy to your notebook')}catch(e){alert('Couldn’t save a copy on this device.')}}
+function snTog(sid){if(snSel.has(sid))snSel.delete(sid);else snSel.add(sid);render()}
+function snPdf(){nbPdfList(snList.filter(x=>snSel.has(x.sid)))}
+const nbEntry=(e,L2)=>`<p style="margin:8px 0">${esc(e.q)}</p>`+(e.ch||[]).map((t,j)=>`<div style="${L[j]===e.ca?'color:var(--ok);font-weight:700':(L[j]===e.a?'color:var(--bad)':'')}">${L[j]}. ${esc(t)}${L[j]===e.ca?' ✓':''}</div>`).join('')+(e.img?`<img src="${e.img}" alt="Solution" loading="lazy">`:'');
+function nbv(){const n=nbList.length,sbtn='flex:none;width:auto;margin:0;padding:6px 12px';
+const mineShared=new Set(snList.filter(x=>x.uid===me).map(x=>x.sid));
+const head=`<div class="row" style="align-items:center"><button class="b" style="flex:none;width:56px" onclick="view='home';render()">←</button><h2 style="margin:0 0 0 8px">📓 Notebook</h2></div>`+
+(USE_FB?`<div class="row" style="margin-top:8px"><button class="b ${nbTab==='mine'?'p':''}" onclick="nbTab='mine';render()">My notebook</button><button class="b ${nbTab==='shared'?'p':''}" onclick="nbTab='shared';snListen();render()">Shared${snList.length?' ('+snList.length+')':''}</button></div>`:'');
+if(nbTab==='shared'&&USE_FB){
+return head+(snErr?'<p class="note">Couldn’t load shared entries. The Firestore rules may not allow the <b>shared_notebook</b> collection yet (see the README).</p>':`<small>${snList.length} shared by the group</small>`)+
+(snList.length?`<div class="row" style="margin-top:8px"><button class="b p" onclick="snPdf()">📄 Export PDF (${snSel.size})</button><button class="b" onclick="snSel=snSel.size===snList.length?new Set():new Set(snList.map(x=>x.sid));render()">Select all / none</button></div>`:'<p><small>Nothing shared yet. In My notebook, tap “🔗 Share” on a solution.</small></p>')+
+snList.map((x,k)=>`<div class="card nbc" style="cursor:default"><div class="row" style="align-items:center"><input type="checkbox" style="width:22px;height:22px;margin:0 10px 0 0;padding:0;flex:none" ${snSel.has(x.sid)?'checked':''} onchange="snTog('${x.sid}')"><div style="flex:1"><b>${esc(x.setTitle)} · Q${x.qn}</b><br><small>by ${x.uid===me?'you':esc(x.name)} · ${new Date(x.ts).toLocaleString()}</small></div><button class="b" style="${sbtn}" onclick="snSave(${k})">💾 Save copy</button>${x.uid===me?`<button class="b" style="${sbtn}" onclick="nbUnshare('${x.sid}')">✕</button>`:''}</div>${nbEntry(x)}</div>`).join('')}
+return head+`<small>${n} saved · stored on this device</small>`+
 (n?`<div class="row" style="margin-top:8px"><button class="b p" onclick="nbPdf()">📄 Export PDF (${nbSel.size})</button><button class="b" onclick="nbAllSel()">Select all / none</button></div>`:'<p><small>Nothing saved yet. While solving a problem, tap “Save to notebook” under the work area.</small></p>')+
-nbList.map((e,k)=>`<div class="card nbc" style="cursor:default"><div class="row" style="align-items:center"><input type="checkbox" style="width:22px;height:22px;margin:0 10px 0 0;padding:0;flex:none" ${nbSel.has(e.id)?'checked':''} onchange="nbTog(${k})"><div style="flex:1"><b>${esc(e.setTitle)} · Q${e.qn}</b><br><small>${new Date(e.ts).toLocaleString()}</small></div><button class="b" style="flex:none;width:auto;margin:0;padding:6px 12px" onclick="nbDel(${k})">🗑</button></div><p style="margin:8px 0">${esc(e.q)}</p>`+(e.ch||[]).map((t,j)=>`<div style="${L[j]===e.ca?'color:var(--ok);font-weight:700':(L[j]===e.a?'color:var(--bad)':'')}">${L[j]}. ${esc(t)}${L[j]===e.ca?' ✓':''}</div>`).join('')+(e.img?`<img src="${e.img}" alt="Solution">`:'')+`</div>`).join('')}
+nbList.map((e,k)=>`<div class="card nbc" style="cursor:default"><div class="row" style="align-items:center"><input type="checkbox" style="width:22px;height:22px;margin:0 10px 0 0;padding:0;flex:none" ${nbSel.has(e.id)?'checked':''} onchange="nbTog(${k})"><div style="flex:1"><b>${esc(e.setTitle)} · Q${e.qn}</b><br><small>${new Date(e.ts).toLocaleString()}${e.from?' · from '+esc(e.from):''}</small></div>${USE_FB?`<button class="b" style="${sbtn}" onclick="nbShare(${k})">${mineShared.has(snId(e))?'🔗 Shared':'🔗 Share'}</button>`:''}<button class="b" style="${sbtn}" onclick="nbDel(${k})">🗑</button></div>${nbEntry(e)}</div>`).join('')}
 const ldImg=src=>new Promise(ok=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src});
 function wrapT(x,t,mw){const out=[];for(const para of String(t||'').split('\n')){let line='';for(const w of para.split(/\s+/)){const tr=line?line+' '+w:w;if(!line||x.measureText(tr).width<=mw)line=tr;else{out.push(line);line=w}}out.push(line)}return out}
 async function nbPage(e){const W=1240,H=1754,P=80,mw=W-2*P,F='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
@@ -143,7 +171,8 @@ obj(ct,()=>add('<</Length '+cs.length+'>>\nstream\n'+cs+'\nendstream'));
 obj(im,()=>{add('<</Type/XObject/Subtype/Image/Width '+p.w+'/Height '+p.h+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+p.jpg.length+'>>\nstream\n');add(p.jpg);add('\nendstream')})});
 const xr=len,tot=3+3*N;add('xref\n0 '+tot+'\n0000000000 65535 f \n');for(let n=1;n<tot;n++)add(String(off[n]).padStart(10,'0')+' 00000 n \n');
 add('trailer\n<</Size '+tot+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');return new Blob(parts,{type:'application/pdf'})}
-async function nbPdf(){const es=nbList.filter(e=>nbSel.has(e.id));if(!es.length){alert('Select at least one entry.');return}
+async function nbPdf(){await nbPdfList(nbList.filter(e=>nbSel.has(e.id)))}
+async function nbPdfList(es){if(!es.length){alert('Select at least one entry.');return}
 toast('Building PDF…');let blob;try{const pg=[];for(const e of es)pg.push(await nbPage(e));blob=mkPdf(pg)}catch(x){alert('Couldn’t build the PDF: '+(x&&x.message||x));return}
 await giveFile(blob,'solutions-notebook.pdf','application/pdf','Solutions notebook')}
 
@@ -249,17 +278,27 @@ orgBusy=true;let n=0;for(const s of a){if(!await removeSet(s))break;n++}orgBusy=
 
 function home(){const lv=lvl(prof.xp),a=50*(lv-1)*(lv-1),b=50*lv*lv,pc=Math.max(0,Math.min(100,Math.round(100*(prof.xp-a)/(b-a))));
 const hero=`<div class="hero"><div class="row0"><div><small>Welcome back</small><h1>${esc(myName||'Player')}</h1></div><button class="ic" onclick="togSnd()">${snd?'🔊':'🔇'}</button></div><div class="lv"><span class="badge">Lv ${lv}</span><div class="xpb"><i style="width:${pc}%"></i></div><small>${prof.xp} / ${b} XP</small></div><div class="chips"><span class="chip">🪙 ${prof.cn}</span><span class="chip">🔥 ${prof.ds||0}-day streak</span><span class="chip">🏅 ${prof.bd.length} badges</span><span class="chip">🔁 ${prof.rt||0} retries</span></div></div>`;
-return hero+(USE_FB&&!navigator.onLine?'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>':'')+cdCard()+goalCard()+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+library()+`<p class="ver">Reviewer Quiz v32</p>`}
-function imp(){return `<h2>Add questions</h2><div class="row"><label class="b" style="text-align:left">📄 Upload PDF<br><small>Text PDFs only</small><input type="file" accept="application/pdf" onchange="pdfIn(this.files[0])" style="margin-top:6px"></label><label class="b" style="text-align:left">📋 Upload JSON<br><small>.json quiz file</small><input type="file" accept=".json,application/json" onchange="jsonIn(this.files[0])" style="margin-top:6px"></label></div><input id="n" placeholder="Set name (optional)" value="${esc(impN)}"><textarea id="t" placeholder="Or paste question text or JSON">${esc(impT)}</textarea><button class="b p" onclick="doPreview()">Preview before saving</button><button class="b" onclick="view='home';render()">Cancel</button>`}
+return hero+(USE_FB&&!navigator.onLine?'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>':'')+cdCard()+goalCard()+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+library()+`<p class="ver">Reviewer Quiz v33</p>`}
+function imp(){return `<h2>Add questions</h2><div class="row"><label class="b fpick">📄 Upload PDF<br><small>Text PDFs only</small><input type="file" accept="application/pdf,.pdf" onchange="pickFile(this,pdfIn)"></label><label class="b fpick">📋 Upload JSON<br><small>.json quiz file</small><input type="file" accept=".json,application/json" onchange="pickFile(this,jsonIn)"></label></div><input id="n" placeholder="Set name (optional)" value="${esc(impN)}"><textarea id="t" placeholder="Or paste question text or JSON">${esc(impT)}</textarea><button class="b p" onclick="doPreview()">Preview before saving</button><button class="b" onclick="view='home';render()">Cancel</button>`}
+/* clears the input first so choosing the same file again still fires onchange */
+async function pickFile(el,fn){const f=el.files&&el.files[0];el.value='';if(f)await fn(f)}
 const nk=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 function doPreview(){const t=document.getElementById('t').value.trim();let title=document.getElementById('n').value.trim(),qs;impT=t;impN=title;
-try{const j=JSON.parse(t);qs=Array.isArray(j)?j:j.questions;title=title||j.title}catch(e){qs=parse(t)}
+try{const j=JSON.parse(t);qs=jsonQs(j);title=title||(j&&j.title)}catch(e){qs=parse(t)}
+previewQs(qs,title)}
+/* tolerant field names, and an answer written out in full is turned back into its letter */
+function normQ(x){const c=Array.from(x.c??x.choices??x.options??[]).map(v=>String(v??'')),raw=String(x.a??x.answer??'').trim();let a=raw.toUpperCase();
+if(!/^[A-D]$/.test(a)){const i=raw?c.findIndex(v=>v.trim().toLowerCase()===raw.toLowerCase()):-1;a=i>=0&&i<4?L[i]:null}
+return{q:x.q??x.question,c,a,e:x.e??x.explanation??'',x:x.x||null,s:x.s||null}}
+function previewQs(qs,title){
 if(!qs||!qs.length){alert('No questions found.');return}
 const old=new Set(),seen=new Set();sets.forEach(s=>Q(s).forEach(q=>old.add(nk(q.q))));
-qs=qs.filter(x=>x&&x.q);if(!qs.length){alert('No questions found.');return}
-pvT=title;pvQs=qs.map(x=>{const an=String(x.a??'').trim().toUpperCase(),q={q:x.q,c:Array.from(x.c||[]).map(s=>String(s??'')),a:/^[A-D]$/.test(an)?an:null,e:x.e??'',x:x.x||null,s:x.s||null},k=nk(q.q),dup=old.has(k)||seen.has(k);seen.add(k);return{...q,dup,keep:!dup}});view='pv';render()}
+qs=qs.filter(x=>x&&typeof x==='object').map(normQ).filter(x=>x.q);if(!qs.length){alert('No questions found.');return}
+pvT=title;pvShown=40;pvQs=qs.map(q=>{const k=nk(q.q),dup=old.has(k)||seen.has(k);seen.add(k);return{...q,dup,keep:!dup}});view='pv';render()}
+let pvShown=40;
+function pvMore(){pvShown+=60;render()}
 function pv(){const keep=pvQs.filter(q=>q.keep),nok=keep.filter(q=>!q.a).length,dups=pvQs.filter(q=>q.dup).length;
-return `<h2>Preview</h2><p>${pvQs.length} questions found · ${keep.length} will be saved${nok?` · <span class="hd-bad">${nok} without an answer key</span>`:''}${dups?` · ⚠ ${dups} look like duplicates (left unchecked)`:''}</p><input value="${esc(pvT)}" onchange="pvT=this.value" placeholder="Set name">${dups?`<div class="row"><button class="b p" onclick="pvAll(true)">✓ Include everything</button><button class="b" onclick="pvAll(false)">Skip duplicates</button></div>`:''}`+pvQs.map((q,i)=>`<div class="ex" style="${q.keep?'':'opacity:.45'}"><b>${i+1}.</b> ${esc(q.q)}${q.dup?' <b class="hd-bad">⚠ duplicate</b>':''}<br>${q.c.map((c,j)=>c?`<small>${L[j]}. ${esc(c)}</small>`:'').filter(Boolean).join('<br>')}<br><label><small>Answer: </small><select onchange="pvAns(${i},this.value)" style="background:var(--card);color:inherit;border-radius:8px;padding:4px">${['','A','B','C','D'].map(l=>`<option value="${l}" ${l===(q.a||'')?'selected':''}>${l||'none'}</option>`).join('')}</select></label> <button class="b" style="display:inline-block;width:auto;padding:6px 12px;margin:6px 0 0" onclick="pvTog(${i})">${q.keep?'Remove':'Restore'}</button></div>`).join('')+`<button class="b p" onclick="pvSave()">Save ${keep.length} questions</button><button class="b" onclick="view='imp';render()">Back</button>`}
+return `<h2>Preview</h2><p>${pvQs.length} questions found · ${keep.length} will be saved${nok?` · <span class="hd-bad">${nok} without an answer key</span>`:''}${dups?` · ⚠ ${dups} look like duplicates (left unchecked)`:''}</p><input value="${esc(pvT)}" onchange="pvT=this.value" placeholder="Set name">${dups?`<div class="row"><button class="b p" onclick="pvAll(true)">✓ Include everything</button><button class="b" onclick="pvAll(false)">Skip duplicates</button></div>`:''}`+pvQs.slice(0,pvShown).map((q,i)=>`<div class="ex" style="${q.keep?'':'opacity:.45'}"><b>${i+1}.</b> ${esc(q.q)}${q.dup?' <b class="hd-bad">⚠ duplicate</b>':''}<br>${q.c.map((c,j)=>c?`<small>${L[j]}. ${esc(c)}</small>`:'').filter(Boolean).join('<br>')}<br><label><small>Answer: </small><select onchange="pvAns(${i},this.value)" style="background:var(--card);color:inherit;border-radius:8px;padding:4px">${['','A','B','C','D'].map(l=>`<option value="${l}" ${l===(q.a||'')?'selected':''}>${l||'none'}</option>`).join('')}</select></label> <button class="b" style="display:inline-block;width:auto;padding:6px 12px;margin:6px 0 0" onclick="pvTog(${i})">${q.keep?'Remove':'Restore'}</button></div>`).join('')+(pvQs.length>pvShown?`<button class="b" onclick="pvMore()">Show ${Math.min(60,pvQs.length-pvShown)} more (${pvQs.length-pvShown} hidden to keep this fast)</button>`:'')+`<button class="b p" onclick="pvSave()">Save ${keep.length} questions</button><button class="b" onclick="view='imp';render()">Back</button>`}
 function pvAll(inc){pvQs.forEach(q=>q.keep=inc?true:!q.dup);render()}
 function pvTog(i){pvQs[i].keep=!pvQs[i].keep;render()}
 function pvAns(i,v){pvQs[i].a=v||null;render()}
@@ -284,7 +323,7 @@ return `<div class="row" style="align-items:center"><button class="b" style="fle
 (p?`<div class="card" style="cursor:default"><div class="sh"><b>Your attempt</b><small>${n} / ${tot} answered</small></div><div class="pbar"><i style="width:${Math.round(100*n/Math.max(1,tot))}%"></i></div><button class="b p" onclick="resume()">Resume</button></div>`:'')+
 `<div class="sec">Options</div><div class="card" style="cursor:default;padding:4px 16px">${sw('c','Shuffle A–D','Mix the order of the choices')}${sw('q','Random question order','Shuffle the order and numbers')}${sw('r','Retry mode','Explains only the answer you picked, then lets you try again. First try counts.')}${sw('w','Missed questions come back','Get one wrong and it is mixed back into the remaining questions until you get it right. First try still counts.')}</div>`+
 `<div class="sec">Start</div><div class="tiles">${tile('▶','Start new','All questions',"start('all')",'primary')}${tile('🚩','Flagged',fl+' saved',"start('flag')")}${tile('🔥','Hard',hardN+' found',"start('hard')")}${tile('🃏','Flashcards','Flip to reveal',"fcStart()")}${tile('⏱','Mock exam','Timed, no hints',"mockAsk()")}</div>`+
-`<div class="sec">Multiplayer</div><div class="tiles">${tile('⚔','Battle','1v1 score race',"battleAsk()")}${tile('👹','Boss fight','Co-op vs boss',"coopAsk()")}</div>`+
+(USE_FB?`<div class="sec">Multiplayer</div><div class="tiles">${tile('⚔','Battle','1v1 score race',"battleAsk()")}${tile('👹','Boss fight','Co-op vs boss',"coopAsk()")}${tile('🤝','Solve together','Same question, shared paper',"solveAsk()")}</div>`:'')+
 (isEd?`<div class="sec">Manage</div><div class="row"><button class="b" onclick="renameSet()">✎ Rename</button><button class="b" onclick="setSubject()">🏷 Subject</button></div><div class="row"><button class="b" onclick="setFolder()">📁 Folder</button><button class="b" onclick="del()">🗑 Delete</button></div>`:'')}
 function start(f,n,m){const old=mine[cur.id],tot=Q(cur).length;let sub=null;
 if(f!=='all'){let ks=[...Array(tot).keys()];const fl=prof.fl[cur.id]||[];
@@ -478,9 +517,20 @@ function buy(id,c){const own=prof.ow.includes(id),u=id[0]==='u';
 if(id[0]==='e'&&own){const k=id.slice(2),o=ui.off||[];setUI('off',o.includes(k)?o.filter(x=>x!==k):[...o,k]);return}
 if(u||!own){if(prof.cn<c){alert('Not enough coins yet.');return}prof.cn-=c;if(u)prof.bo+=50;else prof.ow.push(id);saveP()}
 if(id[0]==='t')setUI('th',id.slice(2));else if(id[0]==='f')setUI('font',id.slice(2));else{applyUI();render()}}
-const bl=()=>(bats.length||sets.length)?`<div class="sec">Battles &amp; Boss Fights</div>`+bats.slice(0,3).map(b=>`<div class="row"><button class="card bt" style="flex:1" onclick="${b.mode==='coop'?'joinC':'joinB'}('${b.id}')"><b>${b.mode==='coop'?'👹 Boss fight: '+esc(b.boss):'⚔ '+esc(b.title)}</b><small>${b.n} questions · started by ${b.host===me?'you':esc(b.hostName)} · tap to ${b.host===me?'open':'join'}</small></button><button class="ic del" onclick="delB('${b.id}')">🗑</button></div>`).join('')+(sets.length?`<div class="row"><button class="b" onclick="quickBat('battle')">⚔ New Battle</button><button class="b" onclick="quickBat('coop')">👹 New Boss Fight</button></div>`:''):'';
-async function quickBat(mode){if(!sets.length){alert('Add a quiz set first.');return}let s=sets[0];if(sets.length>1){const list=sets.map((x,idx)=>`${idx+1}. ${x.title}`).join('\n');const pick=parseInt(await ask(`Choose a set number:\n${list}`,'1'),10);if(!(pick>=1&&pick<=sets.length))return;s=sets[pick-1]}cur=s;if(mode==='coop')await coopAsk();else await battleAsk()}
-async function battleAsk(){const n=parseInt(await ask('How many questions in the battle?','20'),10);if(!(n>0))return;const qs=Q(cur),ks=[...qs.keys()].filter(K=>qs[K].a);if(ks.length<2){alert('This set needs answer keys.');return}
+const bl=()=>USE_FB&&(bats.length||sets.length)?`<div class="sec">Battles &amp; Boss Fights</div>`+bats.slice(0,3).map(b=>`<div class="row"><button class="card bt" style="flex:1" onclick="${b.mode==='coop'?'joinC':b.mode==='solve'?'joinS':'joinB'}('${b.id}')"><b>${b.mode==='coop'?'👹 Boss fight: '+esc(b.boss):b.mode==='solve'?'🤝 Solve together: '+esc(b.title):'⚔ '+esc(b.title)}</b><small>${b.n} questions · started by ${b.host===me?'you':esc(b.hostName)} · tap to ${b.host===me?'open':'join'}</small></button><button class="ic del" onclick="delB('${b.id}')">🗑</button></div>`).join('')+(sets.length?`<div class="row"><button class="b" onclick="quickBat('battle')">⚔ New Battle</button><button class="b" onclick="quickBat('coop')">👹 New Boss Fight</button></div><div class="row"><button class="b" onclick="quickBat('solve')">🤝 Solve together</button></div>`:''):'';
+/* multiplayer needs Firestore: not available in offline mode or the Android app */
+function needFB(){if(!USE_FB||!DB||!fs){alert('Multiplayer needs the online version of the app. '+(IS_CAP?'This Android app':'Offline mode')+' keeps everything on your device.');return false}
+if(!navigator.onLine){alert('You’re offline. Connect to the internet to play with others.');return false}return true}
+function pickSet(title){return new Promise(done=>{const o=document.createElement('div');o.className='modal';o.id='setbox';
+o.innerHTML='<form><h3 style="margin:0 0 8px"></h3><div class="mlist"></div><button type="button" class="b">Cancel</button></form>';
+o.querySelector('h3').textContent=title;const l=o.querySelector('.mlist'),end=v=>{o.remove();done(v)};
+sets.forEach(s=>{const b=document.createElement('button');b.type='button';b.className='b';b.textContent=s.title+' · '+(s.n||'?')+' questions';b.onclick=()=>end(s);l.appendChild(b)});
+o.querySelector('form>button').onclick=()=>end(null);o.onkeydown=e=>{if(e.key==='Escape')end(null)};o.onclick=e=>{if(e.target===o)end(null)};
+document.body.appendChild(o);const f=l.querySelector('button');if(f)f.focus()})}
+async function quickBat(mode){if(!needFB())return;if(!sets.length){alert('Add a quiz set first.');return}
+const s=sets.length>1?await pickSet(mode==='solve'?'Solve together: pick a set':mode==='coop'?'Boss fight: pick a set':'Battle: pick a set'):sets[0];if(!s)return;
+const prev=cur;cur=s;try{if(mode==='coop')await coopAsk();else if(mode==='solve')await solveAsk();else await battleAsk()}finally{if(view==='home'||view==='setup')cur=prev}}
+async function battleAsk(){if(!needFB())return;const n=parseInt(await ask('How many questions in the battle?','20'),10);if(!(n>0))return;const qs=Q(cur),ks=[...qs.keys()].filter(K=>qs[K].a);if(ks.length<2){alert('This set needs answer keys.');return}
 const sub=shuf(ks,Math.random).slice(0,n),id=String(Date.now());
 const bd={sid:cur.id,title:cur.title,sub,seed:Math.floor(Math.random()*2147483647),host:me,hostName:myName,ts:Date.now(),n:sub.length};
 try{await fs.setDoc(fs.doc(DB,'battles',id),bd);bats=[{id,...bd},...bats.filter(x=>x.id!==id)];joinB(id)}catch(e){err(e)}}
@@ -502,7 +552,7 @@ if(!btMine.aw){btMine.aw=1;gain(20+btMine.ok*3+(win?50:0));badges();saveB();save
 else if(btMine.done)h+='<small>Waiting for your opponent to finish. This page updates by itself.</small>';
 return h+`<button class="b" onclick="leaveB()">Home</button>`}
 const BOSS=['Entropy Dragon','Pressure Golem','Boiler Beast','Carnot Kraken','Torque Titan','Friction Phantom'];
-async function coopAsk(){const n=parseInt(await ask('How many questions in the boss fight?','20'),10);if(!(n>0))return;const qs=Q(cur),ks=[...qs.keys()].filter(K=>qs[K].a);if(ks.length<2){alert('This set needs answer keys.');return}
+async function coopAsk(){if(!needFB())return;const n=parseInt(await ask('How many questions in the boss fight?','20'),10);if(!(n>0))return;const qs=Q(cur),ks=[...qs.keys()].filter(K=>qs[K].a);if(ks.length<2){alert('This set needs answer keys.');return}
 const sub=shuf(ks,Math.random).slice(0,n),id=String(Date.now()),bd={mode:'coop',boss:BOSS[Math.floor(Math.random()*BOSS.length)],bossHP:10*Math.ceil(sub.length*.7),sid:cur.id,title:cur.title,sub,seed:Math.floor(Math.random()*2147483647),host:me,hostName:myName,ts:Date.now(),n:sub.length};
 try{await fs.setDoc(fs.doc(DB,'battles',id),bd);bats=[{id,...bd},...bats.filter(x=>x.id!==id)];joinC(id)}catch(e){err(e)}}
 function joinC(id){const b=bats.find(x=>x.id===id);if(!b)return;const set=sets.find(s=>s.id===b.sid);if(!set){alert('That set is missing.');return}
@@ -526,7 +576,78 @@ function coPick(l){const b=bat.b,S=sess(bat.set,{s:b.seed,o:'c',sub:b.sub}),K=co
 function coNext(){coCur=null;render()}
 async function delB(id){if(!confirm('Delete this battle or boss fight for both of you?'))return;if(bat&&bat.id===id)leaveB();
 try{try{await fs.deleteDoc(fs.doc(DB,'battles',id,'players',me))}catch(e){}await fs.deleteDoc(fs.doc(DB,'battles',id));bats=bats.filter(b=>b.id!==id);render()}catch(e){err(e)}}
-function leaveB(){coCur=null;if(btUn){btUn();btUn=null}bat=null;btMine=null;view='home';render()}
+function leaveB(){ssStop();coCur=null;if(btUn){btUn();btUn=null}bat=null;btMine=null;view='home';render()}
+
+/* ===== Solve together: same question, shared paper (Firestore) =====================================
+   battles/{id}                      { mode:'solve', sub, seed, idx, … }      idx = the question both are on
+   battles/{id}/players/{uid}        { name, a:{K:letter}, ok, n, seen, done } answers + presence heartbeat
+   battles/{id}/ink/{K}~{uid}        { K, uid, d:'<JSON strokes>' }           committed ink (a JSON string: Firestore has no nested arrays)
+   battles/{id}/ink/{K}~{uid}~live   { K, uid, d:'<JSON stroke>' | '' }       the stroke being drawn right now
+   Everything here is only reachable when USE_FB is true; offline mode and the Android app never show it.  */
+let ssInkUn=null,ssBeat=0,ssSig='',ssTimers={},ssWarned=false;
+const ssOnline=p=>Date.now()-(p.seen||0)<40000;
+const ssKey=K=>'co|'+bat.id+'|'+K;
+const ssRef=(...a)=>fs.doc(DB,'battles',bat.id,...a);
+async function solveAsk(){if(!needFB())return;
+if(!cur){const s=sets.length>1?await pickSet('Solve together: pick a set'):sets[0];if(!s)return;cur=s}
+const n=parseInt(await ask('How many questions to solve together?','10'),10);if(!(n>0))return;
+const qs=Q(cur),ks=[...qs.keys()].filter(K=>qs[K].a);if(ks.length<2){alert('This set needs answer keys.');return}
+const sub=shuf(ks,Math.random).slice(0,n),id=String(Date.now()),bd={mode:'solve',sid:cur.id,title:cur.title,sub,seed:Math.floor(Math.random()*2147483647),host:me,hostName:myName,ts:Date.now(),n:sub.length,idx:0};
+try{await fs.setDoc(fs.doc(DB,'battles',id),bd);bats=[{id,...bd},...bats.filter(x=>x.id!==id)];joinS(id)}catch(e){err(e)}}
+function joinS(id){if(!needFB())return;const b=bats.find(x=>x.id===id);if(!b)return;const set=sets.find(s=>s.id===b.sid);if(!set){alert('That set is missing.');return}
+ssStop();bat={id,b,set};players={};btMine=null;ssSig='';wbLoad();
+btUn=fs.onSnapshot(fs.collection(DB,'battles',id,'players'),sn=>{players={};sn.docs.forEach(d=>players[d.id]=d.data());
+if(!btMine){btMine=players[me]||{name:myName,a:{},ok:0,n:0,done:false,seen:Date.now()};if(!players[me])saveB();if(btMine.done)view='ssr'}ssSync()},perm);
+ssInkUn=fs.onSnapshot(fs.collection(DB,'battles',id,'ink'),ssInkIn,()=>{if(!ssWarned){ssWarned=true;toast('Shared drawing is blocked by the Firestore rules (see README)')}});
+ssBeat=setInterval(ssPulse,15000);wbHook={change:ssInkOut,live:ssLiveOut};view='ss';render()}
+function ssPulse(){if(!bat||!btMine)return;btMine.seen=Date.now();fs.setDoc(ssRef('players',me),{seen:btMine.seen},{merge:true}).catch(()=>{});ssSync()}
+/* stop listening, flush any pending ink, drop the local copy (the cloud keeps it) */
+function ssStop(){if(ssBeat){clearInterval(ssBeat);ssBeat=0}
+if(bat&&bat.b&&bat.b.mode==='solve'){Object.keys(ssTimers).forEach(k=>{clearTimeout(ssTimers[k]);ssInkPush(k)});ssTimers={};try{fs.setDoc(ssRef('players',me),{seen:0},{merge:true}).catch(()=>{})}catch(e){}wbRemoteDrop('co|'+bat.id+'|');wbForget('co|'+bat.id+'|')}
+if(ssInkUn){ssInkUn();ssInkUn=null}if(wbHook){wbHook=null}}
+/* re-render only when something visible changed: idx, partner presence / picks, my pick */
+function ssSync(){if(!bat||!btMine||bat.b.mode!=='solve'||(view!=='ss'&&view!=='ssr'))return;
+const b=bat.b,idx=Math.min(Math.max(b.idx||0,0),b.n-1),K=b.sub[idx],o=Object.keys(players).filter(u=>u!==me).sort().map(u=>[u,players[u].name,ssOnline(players[u]),players[u].a&&players[u].a[K],players[u].done]);
+const sig=JSON.stringify([view,idx,btMine.a[K],btMine.done,Object.keys(btMine.a).length,o]);if(sig===ssSig)return;ssSig=sig;
+if(padDown){padLater=true;return}render()}
+function ssv(){if(!bat||!btMine)return '<p>Loading…</p><button class="b" onclick="leaveB()">Cancel</button>';
+const b=bat.b,idx=Math.min(Math.max(b.idx||0,0),b.n-1),K=b.sub[idx],S=sess(bat.set,{s:b.seed,o:'c',sub:b.sub}),q=S.qs[K],pm=S.perm[K],ca=L[pm.indexOf(L.indexOf(q.a))],mine=btMine.a[K];
+const others=Object.keys(players).filter(u=>u!==me).map(u=>({u,...players[u]}));
+const who=others.length?others.map(p=>`<span style="color:${ssOnline(p)?'var(--okt)':'inherit'};opacity:${ssOnline(p)?1:.6}">${ssOnline(p)?'●':'○'}</span> ${esc(p.name)}${ssOnline(p)?'':' (away)'}`).join(' · '):'<small>waiting for a partner… they join from Home → Solve together</small>';
+const chips=l=>others.filter(p=>p.a&&p.a[K]===l).map(p=>`<span class="chip">${esc(p.name)}</span>`).join(' ');
+const meta={id:bat.set.id+'|'+K,t:bat.title||bat.set.title,n:idx+1,q:q.q,ch:pm.map(src=>q.c[src]),ca,a:mine||''};
+const last=idx>=b.n-1;
+return `<div class="row" style="align-items:stretch"><button class="b" style="flex:none;width:56px" onclick="leaveB()">←</button><button class="b" style="flex:none;width:auto;white-space:nowrap">${idx+1} / ${b.n}</button><button class="b" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🤝 ${who}</button></div>`+
+`<div class="qw"><div class="ql"><h3>${idx+1}. ${esc(q.q)}</h3>${padHtml(ssKey(K),meta)}<div class="cg">`+
+pm.map((src,j)=>{const l=L[j];let cl='';if(mine)cl=l===ca?'ok':(l===mine?'bad':'');return `<button class="b ${cl}" onclick="ssPick('${l}')"><b>${l}.</b> ${esc(q.c[src])} ${chips(l)}${mine===l?' <span class="chip">you</span>':''}</button>`}).join('')+`</div></div>`+
+(mine&&q.e?`<div class="qr"><div class="ex">${esc(q.e)}</div></div>`:'<div class="qr"></div>')+`</div>`+
+`<div class="row qnav"><button class="b" ${idx?'':'disabled'} onclick="ssGo(-1)">Prev</button><button class="b p" onclick="${last?'ssFinish()':'ssGo(1)'}">${last?'Finish':'Next'}</button></div>`}
+function ssPick(l){const b=bat.b,idx=Math.min(b.idx||0,b.n-1),K=b.sub[idx],S=sess(bat.set,{s:b.seed,o:'c',sub:b.sub}),q=S.qs[K],ca=L[S.perm[K].indexOf(L.indexOf(q.a))];
+if(btMine.a[K])return;const ok=l===ca;btMine.a[K]=l;btMine.n++;if(ok)btMine.ok++;btMine.seen=Date.now();rec(bat.set.id,K,ok);beep(ok);fx(ok);saveB();ssSig='';ssSync()}
+function ssGo(d){const b=bat.b,ni=Math.max(0,Math.min(b.n-1,(b.idx||0)+d));if(ni===(b.idx||0))return;b.idx=ni;
+fs.setDoc(ssRef(),{idx:ni},{merge:true}).catch(err);ssSig='';render()}
+function ssFinish(){btMine.done=true;btMine.fts=Date.now();saveB();view='ssr';ssSig='';render()}
+function ssrv(){if(!bat||!btMine)return '';const b=bat.b,others=Object.keys(players).filter(u=>u!==me).map(u=>players[u]);
+const both=others.filter(p=>p.done).length>0,agree=b.sub.filter(K=>btMine.a[K]&&others.some(p=>p.a&&p.a[K]===btMine.a[K])).length;
+if(!btMine.aw){btMine.aw=1;const g=15+btMine.ok*3;gain(g);badges();saveB();saveP();toast('+'+g+' XP and coins')}
+return `<h2>🤝 Solved together</h2><p><b>You: ${btMine.ok}/${b.n}</b>${others.map(p=>`<br>${esc(p.name)}: ${p.ok||0}/${b.n}${p.done?'':' (still solving…)'}`).join('')}</p>`+
+(others.length?`<small>You picked the same answer on ${agree} of ${b.n} questions.${both?'':' This page updates when your partner finishes.'}</small>`:'<small>No partner joined.</small>')+
+`<button class="b" onclick="view='ss';ssSig='';render()">Review the questions</button><button class="b" onclick="leaveB()">Home</button>`}
+
+/* ---- shared ink: own strokes out (debounced), partners' strokes in ---- */
+function ssInkOut(k){if(!bat||!k.startsWith('co|'+bat.id+'|'))return;clearTimeout(ssTimers[k]);ssTimers[k]=setTimeout(()=>{delete ssTimers[k];ssInkPush(k)},350)}
+function ssInkPush(k){if(!bat||!fs)return;const K=k.split('|')[2],d=JSON.stringify(padSt[k]||[]);
+if(d.length>900000){toast('This paper is too big to sync');return}
+fs.setDoc(ssRef('ink',K+'~'+me),{K:+K,uid:me,d,ts:Date.now()}).catch(()=>{})}
+function ssLiveOut(k,s){if(!bat||!k.startsWith('co|'+bat.id+'|'))return;const K=k.split('|')[2];let d='';
+if(s){const p=s.p.length>1500?s.p.slice(-1500):s.p;d=JSON.stringify({...s,p})}
+fs.setDoc(ssRef('ink',K+'~'+me+'~live'),{K:+K,uid:me,d,ts:Date.now()}).catch(()=>{})}
+function ssInkIn(sn){if(!bat)return;const ch=sn.docChanges?sn.docChanges():sn.docs.map(doc=>({type:'added',doc}));
+ch.forEach(({type,doc})=>{const x=doc.data();if(!x||x.K===undefined)return;const isLive=doc.id.endsWith('~live'),k='co|'+bat.id+'|'+x.K,gone=type==='removed';
+let v;try{v=gone||!x.d?(isLive?null:[]):JSON.parse(x.d)}catch(e){return}
+if(x.uid===me){if(!isLive&&!gone)wbAdopt(k,v);return}                // my own ink: restore it after a reload
+if(isLive)wbRemoteLive(k,x.uid,v);else wbRemoteInk(k,x.uid,v)})}
+
 async function pdfIn(f){if(!f)return;const b=document.getElementById('t');b.value='Reading PDF…';
 try{if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
 const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let txt='';
@@ -534,7 +655,16 @@ for(let n=1;n<=pdf.numPages;n++){const c=await(await pdf.getPage(n)).getTextCont
 Object.keys(rows).map(Number).sort((a,b)=>b-a).forEach(y=>{txt+=rows[y].sort((a,b)=>a.transform[4]-b.transform[4]).map(i=>i.str).join(' ').replace(/\s+/g,' ')+'\n'})}
 b.value=txt;const nn=document.getElementById('n');if(!nn.value)nn.value=f.name.replace(/\.pdf$/i,'');
 const k=parse(txt).length;alert(k?'Found '+k+' questions. Tap “Preview before saving”.':'No questions found. Scanned PDFs can’t be read; check the text box.')}catch(e){b.value='';alert('Couldn’t read that PDF.')}}
-async function jsonIn(f){if(!f)return;const b=document.getElementById('t');try{const txt=await f.text(),j=JSON.parse(txt),qs=Array.isArray(j)?j:(j.questions||j.items);if(!Array.isArray(qs)||!qs.length){alert('No questions found in that JSON file.');return}b.value=txt;impT=txt;const nn=document.getElementById('n');if(nn&&!nn.value.trim())nn.value=(j.title||f.name.replace(/\.json$/i,''));doPreview()}catch(e){alert('Invalid JSON file. Check the file format and try again.')}}
+async function jsonIn(f){if(!f)return;
+if(f.size>15e6){alert('That file is over 15 MB. Split it into smaller sets.');return}
+toast('Reading '+f.name+'…');await new Promise(r=>setTimeout(r,30));
+let txt,j;try{txt=await f.text();j=JSON.parse(txt.replace(/^\uFEFF/,''))}catch(e){alert('Invalid JSON file. Check the format and try again.');return}
+const qs=jsonQs(j);if(!qs||!qs.length){alert('No questions found. Expected [..], {"questions":[..]} or {"items":[..]}.');return}
+const nn=document.getElementById('n'),title=((nn&&nn.value.trim())||(j&&j.title)||f.name.replace(/\.json$/i,'')).toString();
+if(nn)nn.value=title;impN=title;
+/* small files go into the text box so “Back” keeps them; big ones skip it so the page stays fast */
+const b=document.getElementById('t');impT=txt.length<2e5?txt:'';if(b)b.value=impT;
+previewQs(qs,title)}
 
 applyUI();init();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

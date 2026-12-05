@@ -12,6 +12,7 @@
   },
   "scripts": {
     "serve": "npx http-server docs -p 8080 -c-1",
+    "check": "node --check docs/js/config.js && node --check docs/js/workarea.js && node --check docs/js/app.js && node --check docs/sw.js",
     "sync": "npx cap sync android"
   }
 }

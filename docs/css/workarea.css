@@ -9,10 +9,17 @@ body.padon input, body.padon textarea { -webkit-user-select: text; user-select: 
 .wbsz { display: flex; align-items: center; gap: 6px; font-size: 13px; flex: none }
 .wbsz input { width: 120px; margin: 0; padding: 0; background: transparent }
 .wbselbar, .wbchip, #wbq, .wbrow, .wbpo, #wbnav .qnav button, #wbtime {
-  background: color-mix(in srgb, var(--bg) 78%, transparent);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  border: 1px solid rgba(127, 127, 127, .28); box-shadow: 0 6px 22px rgba(0, 0, 0, .28);
+  /* No backdrop-filter here on purpose: Safari re-blurs it on every frame while the canvas below is
+     changing, which is what dropped the iPad to a few FPS. A near-opaque tint looks the same. */
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  border: 1px solid rgba(127, 127, 127, .28); box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
 }
+
+/* Anything that animates or blurs behind the page costs compositing time while writing */
+body.padon .amb, body.wbfs .amb { display: none }
+body.padon .qnav, body.padon #nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--bg) 95%, transparent) }
+#wbfull, #wbfull * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important }
+#wbfull .wbrow, #wbfull #wbq, #wbfull .wbpo { box-shadow: 0 2px 8px rgba(0, 0, 0, .22) }
 
 /* ---------- inline work area ---------- */
 .pad { position: relative; background: var(--card); border-radius: 14px; padding: 8px; margin: 10px 0 }

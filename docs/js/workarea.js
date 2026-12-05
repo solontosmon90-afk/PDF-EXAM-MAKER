@@ -27,12 +27,16 @@ let padSt = {},          // strokes by question key
     padDown = null,      // pointer currently drawing (render() waits for it)
     padLater = false;
 
+const WB_W = { pen: 3.5, ball: 2.6, pencil: 3, dash: 3, hl: 22, er: 28, shape: 3.5, text: 5 };
 const WB = Object.assign({
-  tool: 'pen', erMode: 'er', col: '#111111', mark: '#facc15',
-  w: { pen: 3.5, hl: 22, er: 28, shape: 3.5, text: 5 },
-  smooth: .5, paper: 'grid', pencil: null, recent: []
+  tool: 'pen', penT: 'pen', erMode: 'er', col: '#111111', mark: '#facc15',
+  w: WB_W, smooth: .5, paper: 'grid', pencil: null, recent: [], dashShapes: false
 }, (() => { try { return JSON.parse(localStorage.getItem('rq_pad') || '{}') } catch (e) { return {} } })());
-WB.w = Object.assign({ pen: 3.5, hl: 22, er: 28, shape: 3.5, text: 5 }, WB.w);
+WB.w = Object.assign({}, WB_W, WB.w);
+
+/* pen types: fountain ('pen', tapered), ballpoint (uniform), pencil (graphite grain), dashed */
+const WB_PENS = [['pen', '🖋', 'Fountain pen (tapers with speed / pressure)'], ['ball', '🖊', 'Ballpoint (uniform line for equations)'], ['pencil', '✏️', 'Pencil (graphite sketch)'], ['dash', '┅', 'Dashed pen']];
+const wbIsInk = t => t === 'pen' || t === 'ball' || t === 'pencil' || t === 'dash';
 
 let wbFull = null,        // { o: overlay element, surf: surface }
     wbInline = null,      // inline surface
@@ -54,8 +58,8 @@ const wbCol = () => wbT() === 'hl' ? WB.mark : WB.col;
 const wbPref = () => { try { localStorage.setItem('rq_pad', JSON.stringify(WB)) } catch (e) { } };
 const wbIsEraser = t => t === 'er' || t === 'obj';
 const wbIsShape = t => t === 'line' || t === 'arrow' || t === 'rect' || t === 'ell' || t === 'poly';
-const wbKind = t => t === 'pen' ? 'pen' : t === 'hl' ? 'hl' : wbIsEraser(t) ? 'er' : t === 'text' ? 'text' : 'shape';
-const wbSizeKind = () => wbKind(WB.tool === 'lasso' || WB.tool === 'hand' ? 'pen' : WB.tool);
+const wbKind = t => wbIsInk(t) ? t : t === 'hl' ? 'hl' : wbIsEraser(t) ? 'er' : t === 'text' ? 'text' : 'shape';
+const wbSizeKind = () => wbKind(WB.tool === 'lasso' || WB.tool === 'hand' ? (WB.penT || 'pen') : WB.tool);
 const wbFont = s => 12 + s.w * 3;
 
 function wbSetCol(c) {
@@ -63,7 +67,7 @@ function wbSetCol(c) {
     const s = wbActive();
     if (s && s.recolor(c)) return;                    // recolour the selection
   }
-  if (['er', 'obj', 'hand', 'lasso'].includes(WB.tool)) WB.tool = 'pen';
+  if (['er', 'obj', 'hand', 'lasso'].includes(WB.tool)) WB.tool = WB.penT || 'pen';
   WB[WB.tool === 'hl' ? 'mark' : 'col'] = c;
 }
 
@@ -96,7 +100,24 @@ function wbEnsure(k) {
   if (r && r.h) wbHts[k] = r.h;
   return padSt[k];
 }
-function wbMark(k) { wbDirty.add(k); clearTimeout(wbTimer); wbTimer = setTimeout(wbFlush, 500) }
+/* Shared solve: app.js installs wbHook = { change(k), live(k, stroke|null) } and feeds partner ink in
+   through wbRemoteInk / wbRemoteLive. Keys of a shared paper start with "co|". */
+let wbHook = null;
+const wbShared = k => k.startsWith('co|');
+const wbRem = {}, wbRemV = {};                                   // k -> { uid: { s:[strokes], live:stroke } }
+const wbRemVer = k => wbRemV[k] || 0;
+const wbRemStrokes = k => Object.values(wbRem[k] || {}).flatMap(d => d.s || []);
+const wbRemLive = k => Object.values(wbRem[k] || {}).map(d => d.live).filter(Boolean);
+const wbSurfs = () => [wbInline && wbInline.c.isConnected ? wbInline : null, wbFull && wbFull.surf].filter(Boolean);
+function wbRemoteInk(k, uid, strokes) { ((wbRem[k] = wbRem[k] || {})[uid] = wbRem[k][uid] || {}).s = strokes; wbRemV[k] = wbRemVer(k) + 1; wbSurfs().forEach(s => { if (s.k === k) s.remote() }) }
+function wbRemoteLive(k, uid, stroke) { ((wbRem[k] = wbRem[k] || {})[uid] = wbRem[k][uid] || {}).live = stroke; wbSurfs().forEach(s => { if (s.k === k) s.redraw() }) }
+function wbRemoteDrop(prefix) { Object.keys(wbRem).forEach(k => { if (k.startsWith(prefix)) { delete wbRem[k]; delete wbRemV[k] } }) }
+function wbAdopt(k, strokes) { if (!(wbEnsure(k).length) && strokes.length) { padSt[k] = strokes; wbMark(k, true); wbRefresh() } }   // restore own ink from the cloud
+
+function wbMark(k, quiet) {
+  wbDirty.add(k); clearTimeout(wbTimer); wbTimer = setTimeout(wbFlush, 500);
+  if (!quiet && wbHook && wbHook.change && wbShared(k)) wbHook.change(k);
+}
 function wbFlush() {
   clearTimeout(wbTimer); wbTimer = 0;
   if (wbUser === null) return;
@@ -149,7 +170,7 @@ function padClr() {
 
 /* ---------- 3. Ink engine ---------------------------------------------- */
 
-const wbBottom = k => (padSt[k] || []).reduce((m, s) => s.t === 'er' ? m : s.p.reduce((n, p) => Math.max(n, p[1] + (s.t === 'text' ? s.w * 8 : s.w)), m), 0);
+const wbBottom = k => (padSt[k] || []).concat(wbRemStrokes(k)).reduce((m, s) => s.t === 'er' ? m : s.p.reduce((n, p) => Math.max(n, p[1] + (s.t === 'text' ? s.w * 8 : s.w)), m), 0);
 const wbHeight = (k, min, extra) => Math.max(min, Math.ceil((wbBottom(k) + extra) / PADH) * PADH);
 const wbRound = v => Math.round(v * 10) / 10;
 
@@ -171,14 +192,15 @@ function wbShape(s) {
 const wbCache = new WeakMap();
 
 function wbCenter(p, sm, w, live) {
-  const n = p.length, t = 1 - .8 * sm, hasPr = p[0][2] !== undefined, q = [];
+  const n = p.length, base = .8 * sm, hasPr = p[0][2] !== undefined, q = [];
   let prev = [p[0][0], p[0][1]], pr = .65;
   for (let i = 0; i < n; i++) {
-    const a = p[i], cur = i ? [prev[0] + (a[0] - prev[0]) * t, prev[1] + (a[1] - prev[1]) * t] : [a[0], a[1]];
+    const a = p[i], d = i ? Math.hypot(a[0] - p[i - 1][0], a[1] - p[i - 1][1]) : 0, t = 1 - base * Math.exp(-d / 9);
+    const cur = i ? [prev[0] + (a[0] - prev[0]) * t, prev[1] + (a[1] - prev[1]) * t] : [a[0], a[1]];
     let f;
     if (hasPr && a[2] !== undefined) f = .45 + 1.1 * a[2];                       // real pressure (Pencil)
     else {                                                                       // simulated: fast = thinner
-      const d = i ? Math.hypot(a[0] - p[i - 1][0], a[1] - p[i - 1][1]) : 0, sp = Math.min(1, d / (w * 2.2 + 6));
+      const sp = Math.min(1, d / (w * 2.2 + 6));
       pr += ((1 - sp) - pr) * .22; f = .55 + .6 * pr;
     }
     q.push([cur[0], cur[1], f]); prev = cur;
@@ -232,11 +254,32 @@ function wbQuadPath(x, q) {                                                     
   x.stroke();
 }
 function wbStream(p, sm) {
-  const t = 1 - .8 * sm, q = [[p[0][0], p[0][1]]];
-  for (let i = 1; i < p.length; i++) { const a = q[i - 1]; q.push([a[0] + (p[i][0] - a[0]) * t, a[1] + (p[i][1] - a[1]) * t]) }
+  const base = .8 * sm, q = [[p[0][0], p[0][1]]];
+  for (let i = 1; i < p.length; i++) { const a = q[i - 1], t = 1 - base * Math.exp(-Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]) / 9); q.push([a[0] + (p[i][0] - a[0]) * t, a[1] + (p[i][1] - a[1]) * t]) }
   q[q.length - 1] = [p[p.length - 1][0], p[p.length - 1][1]];
   return q;
 }
+
+/* graphite grain for the pencil: deterministic (seeded by the stroke start) so redraws and exports match */
+const wbGrainCache = new WeakMap();
+function wbGrain(s, q, live) {
+  const key = s.p.length + '|' + s.sm;
+  if (!live) { const c = wbGrainCache.get(s); if (c && c.key === key) return c.d }
+  let seed = ((s.p[0][0] * 131 + s.p[0][1] * 977) | 0) >>> 0 || 1;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296 }, out = [], step = Math.max(.9, s.w * .45);
+  let acc = 0;
+  for (let i = 1; i < q.length; i++) {
+    const dx = q[i][0] - q[i - 1][0], dy = q[i][1] - q[i - 1][1], d = Math.hypot(dx, dy); acc += d;
+    while (acc >= step) {
+      acc -= step; const t = d ? Math.max(0, 1 - acc / d) : 0, cx = q[i - 1][0] + dx * t, cy = q[i - 1][1] + dy * t;
+      for (let n = 0; n < 2; n++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * s.w * .6, z = .5 + rnd() * .8; out.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r, z) }
+    }
+  }
+  if (!live) wbGrainCache.set(s, { key, d: out });
+  return out;
+}
+const wbSm = s => s.sm === undefined ? .35 : s.sm;
+const wbPrAvg = p => { let n = 0, t = 0; for (const q of p) if (q[2] !== undefined) { t += q[2]; n++ } return n ? t / n : .6 };
 
 function wbDraw(x, s, from, live) {
   x.save(); x.strokeStyle = x.fillStyle = s.c; x.lineWidth = s.w; x.lineCap = x.lineJoin = 'round';
@@ -246,13 +289,20 @@ function wbDraw(x, s, from, live) {
   if (s.t === 'text') {
     x.font = wbFont(s) + 'px system-ui,sans-serif'; x.textBaseline = 'top';
     String(s.s).split('\n').forEach((l, i) => x.fillText(l, p[0][0], p[0][1] + i * wbFont(s) * 1.25));
-  } else if (wbIsShape(s.t)) wbShape(s).forEach(line);
+  } else if (wbIsShape(s.t)) { wbShape(s).forEach((q, i) => { if (s.d && !(s.t === 'arrow' && i === 1)) { x.setLineDash([s.w * 3, s.w * 2.4]); x.lineCap = 'butt' } else { x.setLineDash([]); x.lineCap = 'round' } line(q) }) }   // dashed shaft, solid arrow head
   else if (p.length === 1 || (p.length === 2 && p[0][0] === p[1][0] && p[0][1] === p[1][1])) {
-    x.beginPath(); x.arc(p[0][0], p[0][1], s.w / 2 * (p[0][2] !== undefined ? .5 + p[0][2] : 1), 0, 7); x.fill();
+    x.beginPath(); x.arc(p[0][0], p[0][1], s.w / 2 * (s.t === 'pen' && p[0][2] !== undefined ? .5 + p[0][2] : 1), 0, 7); x.fill();
   } else if (s.t === 'pen') {
     if (p.length === 2) line(p);                                                 // straight (Shift-locked) line
     else { const o = wbPenPoly(s, live); x.beginPath(); x.moveTo(o[0][0], o[0][1]); for (let i = 1; i < o.length; i++) x.lineTo(o[i][0], o[i][1]); x.closePath(); x.fill() }
-  } else if (s.t === 'hl') wbQuadPath(x, wbStream(p, s.sm === undefined ? .35 : s.sm));
+  } else if (s.t === 'ball') wbQuadPath(x, wbStream(p, wbSm(s)));
+  else if (s.t === 'dash') { x.lineCap = 'butt'; x.setLineDash([s.w * 3, s.w * 2.4]); wbQuadPath(x, wbStream(p, wbSm(s))) }
+  else if (s.t === 'pencil') {
+    const q = wbStream(p, wbSm(s)), a = .3 + .5 * Math.min(1, wbPrAvg(p));
+    x.globalAlpha = a * .6; x.lineWidth = s.w * .9; wbQuadPath(x, q);           // soft body
+    x.globalAlpha = Math.min(1, a + .25); const g = wbGrain(s, q, live);          // grain
+    x.beginPath(); for (let i = 0; i < g.length; i += 3) x.rect(g[i], g[i + 1], g[i + 2], g[i + 2]); x.fill();
+  } else if (s.t === 'hl') wbQuadPath(x, wbStream(p, wbSm(s)));
   else line(from ? p.slice(from - 1) : p);                                       // eraser
   x.restore();
 }
@@ -380,23 +430,28 @@ function wbRecognize(P) {
 /* One surface = one canvas. zoom=true is the full-screen paper (pan / zoom). */
 
 function wbSurface(c, k, zoom) {
-  const x = c.getContext('2d'), ink = document.createElement('canvas'), ix = ink.getContext('2d'), touches = new Map();
-  let V = null, H = PADH, live = null, pan = null, pinch = null, before = null, textAt = null, raf = 0;
-  let sel = [], lasso = null, drag = null, selUI = null;
+  const mk = () => document.createElement('canvas');
+  /* layers: ink (own strokes, transparent) · rink (partners' strokes) · base (paper + rink + ink, cached) → c */
+  const x = c.getContext('2d', { alpha: false }), ink = mk(), ix = ink.getContext('2d'), base = mk(), bx = base.getContext('2d', { alpha: false }), touches = new Map();
+  let rink = null, rx = null, remVer = -1;
+  let V = null, H = PADH, live = null, tip = [], pan = null, pinch = null, before = null, textAt = null, raf = 0;
+  let rect = null, allDirty = true, dirty = null, lastLB = null, liveSent = 0, lbW = null;     // cached layout rect · dirty-rect painting
+  let sel = [], lasso = null, drag = null, selUI = null, rest = null;
   const hold = { t: 0, x: 0, y: 0 };
 
+  const R = () => rect || (rect = c.getBoundingClientRect());                      // one layout read per stroke, not per event
   const dpr = () => zoom ? Math.min(2, window.devicePixelRatio || 1) : 1;
-  const tool = () => { const t = wbT(); return !zoom && t === 'hand' ? 'pen' : t };
-  const wpp = () => zoom ? 1 / V.s : PADW / c.getBoundingClientRect().width;      // world units per CSS pixel
+  const tool = () => { const t = wbT(); return !zoom && t === 'hand' ? (WB.penT || 'pen') : t };
+  const wpp = () => zoom ? 1 / V.s : PADW / R().width;                             // world units per CSS pixel
   const calcH = () => {
     if (zoom) return wbHeight(k, PADH * 3, PADH);
     return wbHts[k] ? Math.max(wbHts[k], Math.ceil(wbBottom(k) + 10)) : wbHeight(k, PADH, 10);
   };
 
   function size() {
-    H = calcH();
+    H = calcH(); rect = null;
     if (zoom) {
-      const r = c.getBoundingClientRect(), w = Math.max(1, Math.round(r.width * dpr())), h = Math.max(1, Math.round(r.height * dpr()));
+      const r = R(), w = Math.max(1, Math.round(r.width * dpr())), h = Math.max(1, Math.round(r.height * dpr()));
       if (c.width !== w || c.height !== h) { c.width = w; c.height = h }
       V = V || wbViews[k] || { s: Math.min(r.width / PADW, 2), x: Math.max(0, (r.width - PADW * Math.min(r.width / PADW, 2)) / 2), y: 0 };
       wbViews[k] = V;
@@ -405,10 +460,21 @@ function wbSurface(c, k, zoom) {
       if (c.width !== W || c.height !== H * 2) { c.width = W; c.height = H * 2 }
       c.style.aspectRatio = PADW + '/' + H; V = { s: 2, x: 0, y: 0 };
     }
-    ink.width = c.width; ink.height = c.height;
+    ink.width = base.width = c.width; ink.height = base.height = c.height;
+    if (rink) { rink.width = c.width; rink.height = c.height }
+    remVer = -1;
   }
   const world = (g = ix) => g.setTransform(V.s * dpr(), 0, 0, V.s * dpr(), V.x * dpr(), V.y * dpr());
-  const toCss = (wx, wy) => { const r = c.getBoundingClientRect(); return zoom ? [wx * V.s + V.x, wy * V.s + V.y] : [wx * r.width / PADW, wy * r.height / H] };
+  const toCss = (wx, wy) => { const r = R(); return zoom ? [wx * V.s + V.x, wy * V.s + V.y] : [wx * r.width / PADW, wy * r.height / H] };
+
+  /* world box → device-pixel box, clamped to the canvas */
+  const toDev = (b, pad) => {
+    const d = dpr(), s = V.s * d;
+    return [Math.max(0, Math.floor(b[0] * s + V.x * d - pad)), Math.max(0, Math.floor(b[1] * s + V.y * d - pad)), Math.min(c.width, Math.ceil(b[2] * s + V.x * d + pad)), Math.min(c.height, Math.ceil(b[3] * s + V.y * d + pad))];
+  };
+  const unite = (a, b) => a ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : b;
+  const later = () => { allDirty = true; if (!raf) raf = requestAnimationFrame(paint) };
+  const laterBox = db => { if (!allDirty) dirty = unite(dirty, db); if (!raf) raf = requestAnimationFrame(paint) };
 
   /* selection box (raw union and padded for display) */
   const selRaw = () => sel.map(wbBounds).reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[2]), Math.max(b[3], q[3])], [1e9, 1e9, -1e9, -1e9]);
@@ -416,12 +482,26 @@ function wbSurface(c, k, zoom) {
   const corners = b => [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]];
   const showSel = () => sel.length > 0 && tool() === 'lasso' && !lasso;
 
+  /* paper + partners + own ink → base. Only re-run when ink changes (or for a clipped region). */
+  function compose(box) {
+    bx.save();
+    if (box) { bx.beginPath(); bx.rect(box[0], box[1], box[2] - box[0], box[3] - box[1]); bx.clip() }
+    bx.setTransform(1, 0, 0, 1, 0, 0); bx.fillStyle = '#8b93a1'; bx.fillRect(0, 0, base.width, base.height);
+    world(bx); wbPaper(bx, H); bx.setTransform(1, 0, 0, 1, 0, 0);
+    if (rink) bx.drawImage(rink, 0, 0);
+    bx.drawImage(ink, 0, 0);
+    bx.restore();
+  }
+
   function paint() {
     raf = 0;
-    x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#8b93a1'; x.fillRect(0, 0, c.width, c.height);
-    world(x); wbPaper(x, H); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(ink, 0, 0);
+    const box = allDirty || !dirty ? null : dirty; allDirty = false; dirty = null;
+    x.save();
+    if (box) { x.beginPath(); x.rect(box[0], box[1], box[2] - box[0], box[3] - box[1]); x.clip() }
+    x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(base, 0, 0);
     world(x);
-    if (live && live.t !== 'er') wbDraw(x, live, 0, true);
+    wbRemLive(k).forEach(s => wbDraw(x, s, 0, true));                                    // partners' in-progress strokes
+    if (live && live.t !== 'er') wbDraw(x, tip.length ? { ...live, p: live.p.concat(tip) } : live, 0, true);
     const u = wpp();
     if (showSel()) {                                                // selection frame + corner handles
       const b = selBox(); x.save(); x.lineWidth = 1.5 * u; x.strokeStyle = '#2563eb'; x.setLineDash([6 * u, 4 * u]); x.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); x.setLineDash([]); x.fillStyle = '#fff';
@@ -431,24 +511,47 @@ function wbSurface(c, k, zoom) {
       x.save(); x.lineWidth = 1.5 * u; x.strokeStyle = '#2563eb'; x.setLineDash([5 * u, 4 * u]); x.fillStyle = 'rgba(37,99,235,.08)';
       x.beginPath(); lasso.pts.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fill(); x.stroke(); x.restore();
     }
-    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.restore();
     const z = document.getElementById('wbz'); if (zoom && z) z.textContent = Math.round(V.s * 100) + '%';
     placeSelUI();
   }
-  const later = () => { if (!raf) raf = requestAnimationFrame(paint) };
 
+  function remote() {                                              // partner ink changed
+    const list = wbRemStrokes(k);
+    if (!list.length && !rink) { remVer = wbRemVer(k); return }
+    if (!rink) { rink = mk(); rink.width = c.width; rink.height = c.height; rx = rink.getContext('2d') }
+    rx.setTransform(1, 0, 0, 1, 0, 0); rx.clearRect(0, 0, rink.width, rink.height); world(rx);
+    list.forEach(s => wbDraw(rx, s)); remVer = wbRemVer(k);
+    const h = calcH(); if (h !== H) { refresh(); return }
+    compose(); later();
+  }
   function full() {
+    if (remVer !== wbRemVer(k)) { remote(); if (remVer === wbRemVer(k)) { /* remote() already composed */ } }
     if (sel.length) { const set = new Set(padSt[k]); sel = sel.filter(s => set.has(s)) }
     ix.setTransform(1, 0, 0, 1, 0, 0); ix.clearRect(0, 0, ink.width, ink.height); world();
     (padSt[k] || []).forEach(s => { if (s !== live) wbDraw(ix, s) });
     if (live && live.t === 'er') wbDraw(ix, live);
-    paint();
+    compose(); later();
   }
   function refresh() { size(); full() }
-  function clamp() { const r = c.getBoundingClientRect(), m = 80; V.x = Math.min(r.width - m, Math.max(m - PADW * V.s, V.x)); V.y = Math.min(r.height - m, Math.max(m - H * V.s, V.y)) }
+  function clamp() { const r = R(), m = 80; V.x = Math.min(r.width - m, Math.max(m - PADW * V.s, V.x)); V.y = Math.min(r.height - m, Math.max(m - H * V.s, V.y)) }
   function zoomAt(f, cx, cy) { const s = Math.min(8, Math.max(.2, V.s * f)), g = s / V.s; V.x = cx - (cx - V.x) * g; V.y = cy - (cy - V.y) * g; V.s = s; clamp(); full() }
-  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, r] };
+  const at = e => { const r = R(); return [e.clientX - r.left, e.clientY - r.top, r] };
   const pt = e => { const [a, b, r] = at(e), p = zoom ? [(a - V.x) / V.s, (b - V.y) / V.s] : [a * PADW / r.width, b * H / r.height]; return p.map(wbRound) };
+
+  /* ink for one stroke / region changed: patch ink → base for that box only, repaint that box */
+  function inkChanged(b, pad) { const db = toDev(b, pad); compose(db); laterBox(db) }
+  const strokePad = s => (s.t === 'er' ? s.w : s.w * 1.4 + (s.t === 'arrow' ? 10 + s.w * 3 : 0)) * V.s * dpr() + 4;
+  function liveBounds() {                                         // world box of the live stroke (+ predicted tip)
+    const s = live, grow = (b, q) => { if (q[0] < b[0]) b[0] = q[0]; if (q[1] < b[1]) b[1] = q[1]; if (q[0] > b[2]) b[2] = q[0]; if (q[1] > b[3]) b[3] = q[1] };
+    if (wbIsShape(s.t)) { const b = [1e9, 1e9, -1e9, -1e9]; wbShape(s).flat().forEach(q => grow(b, q)); return b }
+    if (!lbW) { lbW = [1e9, 1e9, -1e9, -1e9]; s.p.forEach(q => grow(lbW, q)) }      // rebuilt only after a Shift-line reset
+    const b = lbW.slice(); tip.forEach(q => grow(b, q)); return b;
+  }
+  function markLive() {
+    if (!live) return;
+    const b = liveBounds(), db = toDev(b, strokePad(live)), box = unite(lastLB, db); lastLB = db; laterBox(box);
+  }
 
   /* --- selection mini-bar (Duplicate / Delete): the touch-friendly twin of Alt+drag and Delete --- */
   function makeSelUI() {
@@ -462,7 +565,7 @@ function wbSurface(c, k, zoom) {
     if (!selUI) return;
     if (!showSel() || drag) { selUI.hidden = true; return }
     selUI.hidden = false;
-    const b = selBox(), r = c.getBoundingClientRect(), top = toCss(0, b[1])[1], bot = toCss(0, b[3])[1], mid = toCss((b[0] + b[2]) / 2, 0)[0];
+    const b = selBox(), r = R(), top = toCss(0, b[1])[1], bot = toCss(0, b[3])[1], mid = toCss((b[0] + b[2]) / 2, 0)[0];
     const y = top - 44 > 4 ? top - 44 : Math.min(r.height - 40, bot + 10);
     selUI.style.left = c.offsetLeft + Math.max(70, Math.min(r.width - 70, mid)) + 'px'; selUI.style.top = c.offsetTop + y + 'px';
   }
@@ -497,6 +600,15 @@ function wbSurface(c, k, zoom) {
     }
     sel = []; lasso = { pts: [p], x: e.clientX, y: e.clientY, far: false }; later(); return true;
   }
+  /* while dragging, everything NOT selected is pre-rendered once, so each frame only redraws the selection */
+  function dragFrame(mapped) {
+    if (!rest) {
+      rest = mk(); rest.width = ink.width; rest.height = ink.height; const g = rest.getContext('2d'), pick = new Set(drag.dup ? [] : drag.orig);
+      world(g); before.forEach(s => { if (!pick.has(s)) wbDraw(g, s) });
+    }
+    ix.setTransform(1, 0, 0, 1, 0, 0); ix.clearRect(0, 0, ink.width, ink.height); ix.drawImage(rest, 0, 0); world();
+    mapped.forEach(s => wbDraw(ix, s)); compose(); later();
+  }
   function dragTo(p, shift) {
     const d = drag, dx = p[0] - d.start[0], dy = p[1] - d.start[1]; let fn, sc = 1;
     if (d.mode === 'move') fn = (a, b) => [a + dx, b + dy];
@@ -513,10 +625,10 @@ function wbSurface(c, k, zoom) {
     const mapped = d.orig.map(s => wbXf(s, fn, sc));
     if (d.dup) padSt[k] = before.concat(mapped);
     else { const m = new Map(d.orig.map((s, i) => [s, mapped[i]])); padSt[k] = before.map(s => m.get(s) || s) }
-    sel = mapped; full();
+    sel = mapped; dragFrame(mapped);
   }
   function lassoEnd() {
-    const pts = lasso.pts, bb = pts.reduce((b, q) => [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])], [1e9, 1e9, -1e9, -1e9]), list = padSt[k] || [];
+    const pts = lasso.pts, list = padSt[k] || [];
     if (!lasso.far) {                                          // a tap selects the stroke under the finger
       for (let i = list.length - 1; i >= 0; i--) if (wbHit(list[i], pts[0], 8 * wpp())) { sel = [list[i]]; return }
       sel = []; return;
@@ -533,14 +645,15 @@ function wbSurface(c, k, zoom) {
   function clearHold() { clearTimeout(hold.t); hold.t = 0 }
   function snapNow() {
     hold.t = 0;
-    if (!live || live.snap || live.t !== 'pen' || pinch || pan) return;
+    if (!live || live.snap || !wbIsInk(live.t) || pinch || pan) return;
     const r = wbRecognize(live.p); if (!r) return;
-    live.t = r.t; live.p = r.p; live.snap = true; delete live.sm;
+    const dashed = live.t === 'dash';
+    live.t = r.t; live.p = r.p; live.snap = true; delete live.sm; tip = []; if (dashed) live.d = 1;
     if (navigator.vibrate) { try { navigator.vibrate(10) } catch (e) { } }
-    later();
+    markLive(); later();
   }
   function holdCheck(e) {
-    if (!live || live.t !== 'pen' || live.snap) return;
+    if (!live || !wbIsInk(live.t) || live.snap) return;
     if (Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 3) { hold.x = e.clientX; hold.y = e.clientY; clearTimeout(hold.t); hold.t = setTimeout(snapNow, 400) }
   }
   function begin(e) {
@@ -550,12 +663,17 @@ function wbSurface(c, k, zoom) {
     before = (padSt[k] || []).slice();
     if (t === 'obj') { erase(p); return true }
     const kind = wbKind(t), s = { t, c: t === 'er' ? '#000000' : wbCol(), w: WB.w[kind], p: [p] };
-    if (t === 'pen' || t === 'hl') s.sm = Math.round(WB.smooth * 100) / 100;
-    if (t === 'pen' && e.pointerType === 'pen' && e.pressure > 0) p.push(Math.round(e.pressure * 100) / 100);
-    live = s; (padSt[k] = padSt[k] || []).push(s);
-    if (t === 'er') { world(); wbDraw(ix, s) }
-    if (t === 'pen') { hold.x = e.clientX; hold.y = e.clientY; clearHold(); hold.t = setTimeout(snapNow, 400) }
-    later(); return true;
+    if (wbIsInk(t) || t === 'hl') s.sm = Math.round(WB.smooth * 100) / 100;
+    if (wbIsShape(t) && WB.dashShapes) s.d = 1;
+    if ((t === 'pen' || t === 'pencil') && e.pointerType === 'pen' && e.pressure > 0) p.push(Math.round(e.pressure * 100) / 100);
+    live = s; tip = []; lastLB = null; lbW = null; (padSt[k] = padSt[k] || []).push(s);
+    if (t === 'er') { world(); wbDraw(ix, s); inkChanged([p[0], p[1], p[0], p[1]], s.w * V.s * dpr()) }
+    if (wbIsInk(t)) { hold.x = e.clientX; hold.y = e.clientY; clearHold(); hold.t = setTimeout(snapNow, 400) }
+    markLive(); return true;
+  }
+  function shareLive(force) {
+    if (!wbHook || !wbHook.live || !wbShared(k) || !live) return;
+    const n = performance.now(); if (force || n - liveSent > 280) { liveSent = n; wbHook.live(k, live) }
   }
   function extend(e, shift) {
     const t = tool();
@@ -569,24 +687,24 @@ function wbSurface(c, k, zoom) {
     if (!live) return;
     const p = pt(e);
     if (live.snap) {                                                  // snapped line / arrow can still be re-aimed
-      if (live.t === 'line' || live.t === 'arrow') { live.p = [live.p[0], wbLockAxis(live.p[0], p)]; later() }
+      if (live.t === 'line' || live.t === 'arrow') { live.p = [live.p[0], wbLockAxis(live.p[0], p)]; markLive() }
       return;
     }
     if (wbIsShape(live.t)) {
       const a = live.p[0];
       if (shift && (live.t === 'rect' || live.t === 'ell')) { const d = Math.max(Math.abs(p[0] - a[0]), Math.abs(p[1] - a[1])); p[0] = a[0] + d * Math.sign(p[0] - a[0]); p[1] = a[1] + d * Math.sign(p[1] - a[1]) }
       else if (live.t === 'line' || live.t === 'arrow') { const q = wbLockAxis(a, p); p[0] = q[0]; p[1] = q[1] }
-      live.p = [a, p]; later(); return;
+      live.p = [a, p]; markLive(); return;
     }
-    if (shift && (live.t === 'pen' || live.t === 'hl')) { live.p = [live.p[0].slice(0, 2), wbLockAngle(live.p[0], p)]; clearHold(); later(); return }   // Shift+drag straight line
+    if (shift && (wbIsInk(live.t) || live.t === 'hl')) { live.p = [live.p[0].slice(0, 2), wbLockAngle(live.p[0], p)]; tip = []; lbW = null; clearHold(); markLive(); return }   // Shift+drag straight line
     if (live.p[0][2] !== undefined) p.push(Math.round((e.pressure || .5) * 100) / 100);
-    live.p.push(p);
-    if (live.t === 'er') { world(); wbDraw(ix, live, live.p.length - 1) }
-    holdCheck(e); later();
+    live.p.push(p); if (lbW) { if (p[0] < lbW[0]) lbW[0] = p[0]; if (p[1] < lbW[1]) lbW[1] = p[1]; if (p[0] > lbW[2]) lbW[2] = p[0]; if (p[1] > lbW[3]) lbW[3] = p[1] }
+    if (live.t === 'er') { world(); wbDraw(ix, live, live.p.length - 1); const a = live.p[live.p.length - 2] || p; inkChanged([Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[0], p[0]), Math.max(a[1], p[1])], strokePad(live)) }
+    holdCheck(e); shareLive(); markLive();
   }
   function cancel() {
     clearHold(); textAt = null; if (before) padSt[k] = before;
-    live = null; before = null; pan = null; lasso = null; drag = null; full();
+    live = null; tip = []; before = null; pan = null; lasso = null; drag = null; rest = null; full();
   }
   function finish() {
     clearHold();
@@ -598,15 +716,20 @@ function wbSurface(c, k, zoom) {
     if (lasso) { lassoEnd(); lasso = null; before = null; full(); return }
     if (drag) {
       if (drag.moved) { const now = padSt[k].slice(); wbCommit(k, now, before) } else padSt[k] = before;
-      drag = null; before = null; if (calcH() !== H) refresh(); else full(); return;
+      drag = null; before = null; rest = null; if (calcH() !== H) refresh(); else full(); return;
     }
+    let appended = null;
     if (before) {
       const now = padSt[k] || [];
       if (live) delete live.snap;
-      if (live || now.length !== before.length) wbCommit(k, now.slice(), before); else padSt[k] = before;
+      if (live || now.length !== before.length) { if (live && live.t !== 'er' && now.length === before.length + 1) appended = live; wbCommit(k, now.slice(), before) } else padSt[k] = before;
     }
-    live = null; before = null; pan = null;
-    if (calcH() !== H) refresh(); else full();
+    const was = live; live = null; tip = []; before = null; pan = null; lastLB = null;
+    if (was && wbHook && wbHook.live && wbShared(k)) wbHook.live(k, null);
+    if (calcH() !== H) refresh();
+    else if (appended) {                                              // draw just the finished stroke: no full redraw on pen-up
+      world(); wbDraw(ix, appended); inkChanged(wbBounds(appended), strokePad(appended));
+    } else if (was && was.t === 'er') { later() } else full();
   }
 
   /* --- pointer plumbing --- */
@@ -617,9 +740,12 @@ function wbSurface(c, k, zoom) {
   /* iPad / iPhone: blocks long-press selection, Scribble and double-tap zoom on the canvas */
   ['touchstart', 'touchmove', 'touchend', 'dblclick'].forEach(t => c.addEventListener(t, e => e.preventDefault(), { passive: false }));
   if (!zoom) { c.addEventListener('pointerenter', () => wbHover = true); c.addEventListener('pointerleave', () => wbHover = false) }
+  const invalidate = () => { rect = null };
+  addEventListener('scroll', invalidate, { passive: true, capture: true }); addEventListener('resize', invalidate);
 
   c.onpointerdown = e => {
     e.preventDefault(); if (e.button > 1) return;
+    rect = null;                                                       // fresh layout once per touch-down
     try { c.setPointerCapture(e.pointerId) } catch (_) { }
     const touch = e.pointerType === 'touch', q = at(e);
     if (e.pointerType === 'pen') {
@@ -651,6 +777,11 @@ function wbSurface(c, k, zoom) {
     if (pan) { const q = at(e); V.x += q[0] - pan.x; V.y += q[1] - pan.y; pan = { x: q[0], y: q[1] }; clamp(); full(); return }
     const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
     (all.length ? all : [e]).forEach(ev => extend(ev, e.shiftKey));
+    /* predicted points: only drawn as a short tail so the nib feels attached to the Pencil; never stored */
+    if (live && wbIsInk(live.t) && !live.snap && e.getPredictedEvents && (e.pointerType === 'pen' || e.pointerType === 'touch')) {
+      const hp = live.p[0][2] !== undefined, last = live.p[live.p.length - 1];
+      tip = e.getPredictedEvents().slice(0, 3).map(ev => { const q = pt(ev); if (hp) q.push(last[2] === undefined ? .5 : last[2]); return q }); markLive();
+    }
   };
   c.onpointerup = c.onpointercancel = c.onlostpointercapture = e => {
     const was = touches.delete(e.pointerId);
@@ -663,13 +794,13 @@ function wbSurface(c, k, zoom) {
   makeSelUI();
   refresh();
   return {
-    c, k, refresh, recolor, delSel, duplicate,
+    c, k, refresh, recolor, delSel, duplicate, remote,
     hasSel: () => sel.length > 0,
     clearSel: () => { if (sel.length) { sel = []; later() } },
     redraw: later,
-    destroy: () => { clearHold(); if (selUI) selUI.remove(); if (raf) cancelAnimationFrame(raf) },
-    zoomBy: f => { const r = c.getBoundingClientRect(); zoomAt(f, r.width / 2, r.height / 2) },
-    fit: () => { const r = c.getBoundingClientRect(); V.s = Math.min(r.width / PADW, 2); V.x = Math.max(0, (r.width - PADW * V.s) / 2); V.y = 0; full() },
+    destroy: () => { clearHold(); removeEventListener('scroll', invalidate, true); removeEventListener('resize', invalidate); if (selUI) selUI.remove(); if (raf) cancelAnimationFrame(raf) },
+    zoomBy: f => { const r = R(); zoomAt(f, r.width / 2, r.height / 2) },
+    fit: () => { const r = R(); V.s = Math.min(r.width / PADW, 2); V.x = Math.max(0, (r.width - PADW * V.s) / 2); V.y = 0; full() },
     state: () => ({ ...V, H })
   };
 }
@@ -680,14 +811,15 @@ const wbFade = on => { if (wbFull) wbFull.o.classList.toggle('wbfade', on) };
 
 /* ---------- 5. Toolbars ------------------------------------------------- */
 
-const WBT = [['pen', '✏️', 'Pen'], ['hl', '🖍', 'Highlighter'], ['er', '🧽', 'Eraser (hold E)'], ['lasso', '✂️', 'Lasso: drag to move, corner to resize, Alt+drag to copy']];
+const WB_REST = [['hl', '🖍', 'Highlighter'], ['er', '🧽', 'Eraser (hold E)'], ['lasso', '✂️', 'Lasso: drag to move, corner to resize, Alt+drag to copy']];
 const WBS = [['line', '╱', 'Line'], ['arrow', '➜', 'Arrow'], ['rect', '▭', 'Rectangle'], ['ell', '◯', 'Circle / ellipse'], ['text', '🔤', 'Text'], ['hand', '✋', 'Move paper (or hold Space)']];
 const wbB = (on, label, title, fn, extra = '') => {                 // `extra` may carry class="…" / style="…" / data-…
   let cls = on ? 'on' : '';
   extra = extra.replace(/class="([^"]*)"/, (_, c) => { cls = (cls + ' ' + c).trim(); return '' });
   return `<button class="${cls}" title="${title}" aria-label="${title}" onclick="${fn}" ${extra}>${label}</button>`;
 };
-const wbToolOn = id => id === 'er' ? wbIsEraser(wbT()) : wbT() === id;
+const wbToolOn = id => id === 'er' ? wbIsEraser(wbT()) : id === 'pens' ? wbIsInk(wbT()) : wbT() === id;
+const wbPenIcon = () => (WB_PENS.find(q => q[0] === (WB.penT || 'pen')) || WB_PENS[0])[1];
 const wbDots = () => WB_COLORS.map((c, i) => wbB(wbCol() === c, '', `Color ${i + 1} (key ${i + 1})`, `wbColor('${c}')`, `style="background:${c}" data-dot="1"`)).join('') +
   wbB(wbPop === 'col', `<i style="background:${wbCol()}"></i> 🎨`, 'Color wheel', "wbPopup('col')");
 const wbSliders = () => `<label class="wbsz">Size<input type="range" min="1" max="60" step="0.5" value="${WB.w[wbSizeKind()]}" oninput="wbSize(this.value)"></label>` +
@@ -697,7 +829,7 @@ const wbErMode = () => wbB(false, '⌫ Erase: ' + (WB.erMode === 'obj' ? 'whole 
 
 /* inline bar: one wrapping row under the small paper */
 function wbInlineBar() {
-  return WBT.map(([id, ic, n]) => wbB(wbToolOn(id), ic, n, `wbTool('${id}')`)).join('') + wbDots() +
+  return WB_PENS.concat(WB_REST).map(([id, ic, n]) => wbB(wbToolOn(id), ic, n, `wbTool('${id}')`)).join('') + wbDots() +
     (['hand', 'lasso'].includes(wbT()) ? '' : wbSliders()) +
     (wbIsEraser(wbT()) ? wbErMode() : '') +
     wbB(false, '↶', 'Undo (Ctrl+Z)', 'padUndo()') + wbB(false, '↷', 'Redo (Ctrl+Y)', 'padRedo()') + wbClrBtn() +
@@ -707,21 +839,23 @@ function wbInlineBar() {
 /* full-screen floating pill: tools, shapes ▾, colours, brush ▾, undo / redo, more ⋯ */
 function wbPill() {
   const sh = WBS.find(s => s[0] === WB.tool), po = wbPoN;
-  const row = WBT.map(([id, ic, n]) => wbB(wbToolOn(id), ic, n, `wbTool('${id}')`)).join('') +
+  const row = wbB(wbToolOn('pens') || po === 'pens', wbPenIcon() + '<small>▾</small>', 'Pens: tap again to change type', 'wbPenClick()') +
+    WB_REST.map(([id, ic, n]) => wbB(wbToolOn(id), ic, n, `wbTool('${id}')`)).join('') +
     wbB(!!sh || po === 'shapes', (sh ? sh[1] : '╱') + '<small>▾</small>', 'Shapes, text and move-paper', "wbPo('shapes')") + '<span class="wbsep"></span>' +
     wbDots() + '<span class="wbsep"></span>' +
     wbB(po === 'brush', '◉<small>▾</small>', 'Size and smoothing', "wbPo('brush')") +
     wbB(false, '↶', 'Undo (Ctrl+Z)', 'padUndo()') + wbB(false, '↷', 'Redo (Ctrl+Y)', 'padRedo()') +
     wbB(po === 'more', '⋯', 'More', "wbPo('more')");
   let pop = '';
-  if (po === 'shapes') pop = WBS.map(([id, ic, n]) => wbB(WB.tool === id, `${ic} ${n.replace(/ \(.*/, '')}`, n, `wbTool('${id}')`)).join('');
+  if (po === 'pens') pop = WB_PENS.map(([id, ic, n]) => wbB(WB.penT === id && wbIsInk(WB.tool), `${ic} ${n.replace(/ \(.*/, '')}`, n, `wbTool('${id}')`)).join('');
+  if (po === 'shapes') pop = WBS.map(([id, ic, n]) => wbB(WB.tool === id, `${ic} ${n.replace(/ \(.*/, '')}`, n, `wbTool('${id}')`)).join('') + wbB(!!WB.dashShapes, '┅ Dashed shapes', 'Draw new lines, arrows and shapes dashed', 'wbDashToggle()');
   if (po === 'brush') pop = wbSliders() + (wbIsEraser(wbT()) ? wbErMode() : '');
   if (po === 'more') pop =
     wbB(false, '📄 ' + ({ plain: 'Plain', grid: 'Grid', lines: 'Lined', dots: 'Dots' })[WB.paper], 'Paper style', 'wbPaperNext()') +
     wbB(!!WB.pencil, '✍️ Pencil only', 'When on, fingers move the paper and only the Pencil draws', 'wbPencil()') + wbErMode() +
     `<div class="wbzoom">${wbB(false, '➖', 'Zoom out', 'wbFull.surf.zoomBy(.8)')}<button id="wbz" title="Fit to width" onclick="wbFull.surf.fit()">100%</button>${wbB(false, '➕', 'Zoom in', 'wbFull.surf.zoomBy(1.25)')}</div>` +
     wbClrBtn() + wbB(false, '🖼 Image', 'Save the paper as a picture', 'wbExport()') + wbB(false, '📓 Notebook', 'Save to notebook', 'padSave()') +
-    '<p class="wbkeys">E eraser · 1–4 colours · Space+drag pan · Shift+drag straight line · hold still to snap shapes · Alt+←/→ question</p>';
+    '<p class="wbkeys">E eraser · P next pen · 1–4 colours · Space+drag pan · Shift+drag straight line · hold still to snap shapes · Alt+←/→ question</p>';
   return `<div class="wbrow">${row}</div>${pop ? `<div class="wbpo">${pop}</div>` : ''}`;
 }
 
@@ -738,8 +872,11 @@ function wbCursor() {
 }
 function wbTool(t) {
   if (t === 'er') t = WB.erMode === 'obj' ? 'obj' : 'er';
+  if (wbIsInk(t)) WB.penT = t;
   WB.tool = t; wbPoN = ''; wbPref(); wbBar();
 }
+function wbPenClick() { if (wbIsInk(WB.tool)) wbPo('pens'); else wbTool(WB.penT || 'pen') }
+function wbDashToggle() { WB.dashShapes = !WB.dashShapes; wbPref(); wbBar() }
 function wbErToggle() { WB.erMode = WB.erMode === 'obj' ? 'er' : 'obj'; if (wbIsEraser(WB.tool)) WB.tool = WB.erMode; wbPref(); wbBar() }
 function wbColor(c) { wbSetCol(c); wbPref(); wbBar() }
 function wbSize(v) { WB.w[wbSizeKind()] = +v; wbPref() }
@@ -788,12 +925,12 @@ function wbOpen() {
     '<div class="wbhud wbtl"><button class="wbchip" onclick="wbClose()" aria-label="Close full screen">✕ Close</button></div>' +
     '<div class="wbhud wbtr"><span id="wbtime"></span><button id="wbqb" class="wbchip" onclick="wbQToggle()"></button></div>' +
     '<div id="wbq"></div><div id="wbnav"></div><div id="wbbar"></div>';
-  document.body.appendChild(o); document.documentElement.style.overflow = 'hidden'; wbFull = { o, surf: null }; render();
+  document.body.appendChild(o); document.body.classList.add('wbfs'); document.documentElement.style.overflow = 'hidden'; wbFull = { o, surf: null }; render();
   wbClock = setInterval(() => { const t = document.getElementById('tm') || document.getElementById('bxt'), d = document.getElementById('wbtime'); if (d) d.textContent = t ? t.textContent : '' }, 500);
 }
 function wbClose() {
   if (!wbFull) return;
-  wbPopClose(); clearInterval(wbClock); if (wbFull.surf) wbFull.surf.destroy(); wbFull.o.remove(); wbFull = null; wbPoN = ''; padDown = null;
+  wbPopClose(); clearInterval(wbClock); if (wbFull.surf) wbFull.surf.destroy(); wbFull.o.remove(); wbFull = null; wbPoN = ''; padDown = null; document.body.classList.remove('wbfs');
   document.documentElement.style.overflow = ''; render();
 }
 function wbQToggle() { wbQShow = !wbQShow; wbHead() }
@@ -839,6 +976,7 @@ addEventListener('keydown', e => {
     else wbClose();
     return;
   }
+  if (z === 'p' && !e.repeat) { const i = WB_PENS.findIndex(q => q[0] === (wbIsInk(WB.tool) ? WB.tool : WB.penT)); wbTool(WB_PENS[(i + 1) % WB_PENS.length][0]); return }
   if (z === 'e' && !e.repeat && !wbTmp) { wbTmp = WB.erMode === 'obj' ? 'obj' : 'er'; wbBar(); return }
   if (key === ' ') { if (wbFull || wbHover) { e.preventDefault(); if (!wbSpace) { wbSpace = true; wbCursor() } } return }
   if (key.length === 1 && key >= '1' && key <= '4') { wbColor(WB_COLORS[+key - 1]); return }

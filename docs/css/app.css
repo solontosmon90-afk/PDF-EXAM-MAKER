@@ -62,3 +62,5 @@ input,textarea,select{font-size:max(16px,1em)!important}html{touch-action:manipu
 .rp{position:fixed;width:18px;height:18px;border-radius:50%;background:var(--ac);opacity:.5;pointer-events:none;z-index:9;transform:translate(-50%,-50%) scale(1);transition:transform .6s ease-out,opacity .6s ease-out}
 .rb .bar i,.rb .pbar i{background:linear-gradient(90deg,#ef4444,#f59e0b,#fde047,#22c55e,#3b82f6,#a855f7,#ef4444);background-size:200% 100%;animation:rbm 3s linear infinite}
 @keyframes rbm{to{background-position:200% 0}}
+/* file pickers on the Add-questions screen: the native input is hidden, the whole label is the button */
+.fpick{position:relative;cursor:pointer;text-align:center;min-width:0}.fpick input{display:none}.row>.fpick{flex:1}
