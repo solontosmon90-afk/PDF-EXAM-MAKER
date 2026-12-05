@@ -4417,7 +4417,7 @@
       "e": "The radiation shape factor is the geometric quantity used for radiation between surfaces (the marked answer). Marked answer on the paper. The view factor and radiation shape factor are the same geometric quantity (F12), so check which one your reviewer prefers."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following functions is an odd function?",
       "c": [
         "f(x) = x²",
@@ -4429,7 +4429,7 @@
       "e": "Odd function: f(−x) = −f(x), symmetric about the origin. Example: x³ and sin x."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "In an ellipse, the product of the major axis and the eccentricity is the distance between ______.",
       "c": [
         "Focus to Focus",
@@ -4441,7 +4441,7 @@
       "e": "Focus to focus = 2c. Since c = ae, the major axis 2a times e gives 2c. Example: the two foci of a planet's elliptical orbit."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "If the eccentricity is less than one, then the curve is known as:",
       "c": [
         "Ellipse",
@@ -4453,7 +4453,7 @@
       "e": "Ellipse: closed oval where the distances to two foci add to a constant, 0 < e < 1. Example: a planet's orbit."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What can you say about the following statement: \"The volume of a circular cylinder is equal to the product of its base and altitude\"?",
       "c": [
         "Postulate",
@@ -4465,7 +4465,7 @@
       "e": "Theorem: a statement that is proven. Example: the Pythagorean theorem; V = Bh is proven the same way."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the study of the properties of figures of three dimensions?",
       "c": [
         "Physics",
@@ -4477,7 +4477,7 @@
       "e": "Solid geometry: 3D figures such as prisms, cylinders and spheres. Example: volume of a tank."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A type of bond, without any security behind it except a promise to pay by the issuing corporation, is known as:",
       "c": [
         "Collateral trust bond",
@@ -4489,7 +4489,7 @@
       "e": "Debenture bond: unsecured, backed only by the issuer's credit. Example: a large company's plain corporate bond."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A situation whereby payment is made for work not done. The term also applies to the case where more workers are used than a reasonable requirement for efficient operation.",
       "c": [
         "Downtime pay",
@@ -4501,7 +4501,7 @@
       "e": "Feather bedding: pay for work not done or for more workers than needed. Example: a rule requiring 3 operators for a 1-person machine."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The difference between what a negotiable paper is worth in the future and its present worth is known as:",
       "c": [
         "Book value",
@@ -4513,7 +4513,7 @@
       "e": "Discount: the amount taken off a future amount to get its present worth. Example: a note worth 10,000 next year sells today for 9,200, so the discount is 800."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The temperature to which the air must be cooled at constant pressure to produce saturation.",
       "c": [
         "Absolute temperature",
@@ -4525,7 +4525,7 @@
       "e": "Dew point: the temperature at which air becomes saturated and water vapor starts to condense. Example: droplets on a cold glass."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A net force that will give a mass of one gram an acceleration of 1 cm/s² is said to be:",
       "c": [
         "Newton",
@@ -4537,7 +4537,7 @@
       "e": "Dyne: CGS force unit, 1 g × 1 cm/s² = 10⁻⁵ N. Example: the pull of a very small weight."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A change in position, specified by a length and a direction, is said to be:",
       "c": [
         "Displacement",
@@ -4549,7 +4549,7 @@
       "e": "Displacement: the straight-line vector from start to end. Example: walking 5 m north."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The process of one substance mixing with another because of molecular motion is known as:",
       "c": [
         "Adhesion",
@@ -4561,7 +4561,7 @@
       "e": "Diffusion: particles spreading from high to low concentration by random motion. Example: perfume smell filling a room."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Those costs that arise as a result of a change in operations or policy, or the ratio of a small increment of cost to a small increment of output.",
       "c": [
         "Increment cost",
@@ -4573,7 +4573,7 @@
       "e": "Differential cost: the change in cost caused by changing operations or policy, used to compare alternatives. Example: the extra cost of switching from manual to automatic packing."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The index that gives the rate earned per share based on the current price per share is called:",
       "c": [
         "Price-earning ratio",
@@ -4585,7 +4585,7 @@
       "e": "Dividend yield: annual dividend per share divided by the current price. Example: a 5-peso dividend on a 100-peso share is 5%."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A regular polyhedron having 12 regular pentagons is called:",
       "c": [
         "Icosahedron",
@@ -4597,7 +4597,7 @@
       "e": "Dodecahedron: 12 pentagonal faces. Example: a 12-sided die."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Two angles whose sum is 360° are called:",
       "c": [
         "Explementary angles",
@@ -4609,7 +4609,7 @@
       "e": "Explementary (conjugate) angles: sum to 360°. Example: 100° and 260°."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "When using net present worth calculations to compare two projects, which of the following could invalidate the calculation?",
       "c": [
         "Use of the same discount rate for each period",
@@ -4621,7 +4621,7 @@
       "e": "Different time periods unfairly give the longer project more years of benefits. Example: a 5-year machine versus a 10-year machine."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What must two investments with the same present worth and unequal lives have?",
       "c": [
         "Different equivalent uniform annual cash flows",
@@ -4633,7 +4633,7 @@
       "e": "Different equivalent uniform annual cash flows: the same worth spread over unequal years gives different yearly amounts. Example: PW of 100k over 5 years versus 10 years."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following is true regarding the minimum attractive rate of return used in judging proposed investments?",
       "c": [
         "It is much smaller than the interest rate used to discount expected cash flows from investments",
@@ -4645,7 +4645,7 @@
       "e": "MARR is the minimum return a project must earn, often set as management policy. Example: management sets 18% for new plants."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following situations has a conventional cash flow so that an internal rate of return can be safely calculated and used?",
       "c": [
         "Your company undertakes a mining project in which the land must be reclaimed at the end of the project",
@@ -4657,7 +4657,7 @@
       "e": "Buy the stock (out), then receive dividends (in): one sign change, so IRR is reliable. Example: pay 100, receive 5 each year."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The economic order quantity (EOQ) is defined as the order quantity which minimizes the inventory cost per unit time. Which of the following is not an assumption of the basic EOQ model with no shortages?",
       "c": [
         "Reordering is done when the inventory is zero",
@@ -4669,7 +4669,7 @@
       "e": "NOT assumed: basic EOQ puts no cap on order size. Example: a supplier maximum order limit belongs to a different model."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following events will cause the optimal lot size, given by the classic EOQ model with no shortages, to increase?",
       "c": [
         "A decrease in inventory carrying cost",
@@ -4681,7 +4681,7 @@
       "e": "Both A and C raise EOQ. Pick this when two options are both true."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is a borrower of a particular loan almost always required to do during repayment?",
       "c": [
         "Pay exactly the same amount of principal each payment",
@@ -4693,7 +4693,7 @@
       "e": "Repay over an agreed time: a basic term of nearly every loan. Example: a 5-year car loan."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you classify work-in-process?",
       "c": [
         "A liability",
@@ -4705,7 +4705,7 @@
       "e": "Asset: something owned that has future value. Work-in-process is inventory still being made. Example: half-assembled pumps on the floor."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the indirect product cost (IPC) spending variance?",
       "c": [
         "The IPC volume adjusted budget minus the total IPC absorbed",
@@ -4717,7 +4717,7 @@
       "e": "Spending variance: actual overhead minus what the budget allows at actual volume. Example: actual 78k against a 70k budget is 8k unfavorable."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A leak from a faucet comes out in separate drops. Which of the following is the main cause of this phenomenon?",
       "c": [
         "Air resistance",
@@ -4729,7 +4729,7 @@
       "e": "Surface tension: the liquid surface acts like a skin that pulls into the smallest area, a sphere. Example: dew beads and insects walking on water."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following elements and compounds is unstable in its pure form?",
       "c": [
         "Hydrochloric acid",
@@ -4741,7 +4741,7 @@
       "e": "Sodium: a very reactive metal that reacts violently with water and air, so it is unstable pure. Example: it is stored under oil."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the actual geometric shape of the methane molecule?",
       "c": [
         "Tetrahedral",
@@ -4753,7 +4753,7 @@
       "e": "Tetrahedral: four bonds spread evenly in 3D at 109.5°. Example: methane and CCl₄."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A substance is oxidized when which of the following occurs?",
       "c": [
         "It loses electrons",
@@ -4765,7 +4765,7 @@
       "e": "Oxidation = loss of electrons. Example: iron rusting."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Reactions generally proceed faster at higher temperatures because of which of the following?",
       "c": [
         "The molecules are less energetic",
@@ -4777,7 +4777,7 @@
       "e": "The marked answer: both B and C. Pick this when two options are both listed as true."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which one of the following statements regarding organic substances is false?",
       "c": [
         "Organic matter is generally stable at very high temperatures",
@@ -4789,7 +4789,7 @@
       "e": "False: organic compounds decompose or burn at high temperature. Example: sugar charring, wood burning."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following affects most of the electrical and thermal properties of materials?",
       "c": [
         "The weight of the atoms",
@@ -4801,7 +4801,7 @@
       "e": "Electrons, especially the outermost: free ones carry current and heat. Example: copper's free electrons make it conduct well."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What are the valence electrons?",
       "c": [
         "The electrons of complete quantum shells",
@@ -4813,7 +4813,7 @@
       "e": "Outer-shell electrons: the ones that bond and conduct. Example: sodium has 1, chlorine has 7."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call the strong bond between hydrogen atoms?",
       "c": [
         "Ionic and metallic bonds",
@@ -4825,7 +4825,7 @@
       "e": "Covalent: atoms share electron pairs. Example: H₂ and water."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What are Van der Waals forces?",
       "c": [
         "Forces present only in gases",
@@ -4837,7 +4837,7 @@
       "e": "Weak secondary attractions between molecules. Example: gecko feet sticking, graphite layers sliding."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following materials is not a viscoelastic material?",
       "c": [
         "Metal",
@@ -4849,7 +4849,7 @@
       "e": "Metal: elastic, then plastic, with little time dependence at normal conditions. Example: a steel spring."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "In molecules of the same composition, what are variations of atomic arrangements known as?",
       "c": [
         "Isomers",
@@ -4861,7 +4861,7 @@
       "e": "Isomers: same formula, different structure. Example: butane and isobutane (C₄H₁₀)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which statement about a charge placed on a dielectric material is true?",
       "c": [
         "The charge increases the conductivity of the material",
@@ -4873,7 +4873,7 @@
       "e": "Right: with no free electrons, the charge stays put. Example: static on one spot of a rubbed balloon."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following is not a property of magnetic field lines?",
       "c": [
         "Magnetic field lines have no beginnings and no ends",
@@ -4885,7 +4885,7 @@
       "e": "False: field lines never cross each other, since a crossing would give two directions at one point."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Tesla is a unit of which of the following?",
       "c": [
         "Magnetic induction",
@@ -4897,7 +4897,7 @@
       "e": "Magnetic induction (flux density): 1 T = 1 Wb/m². Example: an MRI machine at 1.5 T."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call a polygon with 10,000 sides?",
       "c": [
         "Hectogon",
@@ -4909,7 +4909,7 @@
       "e": "Myriagon: 10,000 sides. Example: a polygon visually identical to a circle."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Any line segment joining a vertex of a triangle to a point on the opposite side is called as:",
       "c": [
         "Newton line",
@@ -4921,7 +4921,7 @@
       "e": "Cevian: a segment from a vertex to the opposite side. Example: a median or an altitude."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "It is any influence capable of producing a change in the motion of an object.",
       "c": [
         "Force",
@@ -4933,7 +4933,7 @@
       "e": "Force: a push or pull that changes motion. Example: kicking a ball."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call the amount needed at the beginning of operations that permits the enterprise to begin functioning before it receives any income from the sales of its product or service?",
       "c": [
         "Initial working capital",
@@ -4945,7 +4945,7 @@
       "e": "Initial working capital: funds to cover early costs until sales bring cash. Example: buying the first materials and paying wages."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "In the problem of writing the equation of a certain curve with respect to another set of axes in which the new axes are parallel to the original axes and similarly directed, this is known as:",
       "c": [
         "Translation of axes",
@@ -4957,7 +4957,7 @@
       "e": "Translation of axes: the origin moves and the axes stay parallel. Example: replacing x by x − h and y by y − k."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call a ring-shaped surface or solid obtained by rotating a circle about a coplanar line that does not intersect it?",
       "c": [
         "Torus",
@@ -4969,7 +4969,7 @@
       "e": "Torus: a surface or solid from rotating a circle around an outside axis. Example: a donut or an inner tube."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A plane closed curve, all points of which are the same distance from a point within, called the center.",
       "c": [
         "Arc",
@@ -4981,7 +4981,7 @@
       "e": "Circle: a closed plane curve with all points the same distance from the center. Example: a wheel rim."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What do you call the replacement of the original cost of an investment?",
       "c": [
         "Pay off",
@@ -4993,7 +4993,7 @@
       "e": "Capital recovery: getting back the original cost of an investment over time. Example: recovering a 1M machine's cost through yearly income."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This is the case of a solution of a plane triangle where the given data leads to two solutions. How do you call this case?",
       "c": [
         "Ambiguous case",
@@ -5005,7 +5005,7 @@
       "e": "Ambiguous case: SSA data can fit two triangles. Example: a = 10, b = 12, A = 30°."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What do you think is the provision in the contract that indicates the possible adjustment of material cost and labor cost?",
       "c": [
         "Secondary clause",
@@ -5017,7 +5017,7 @@
       "e": "Escalatory clause: lets the contract price adjust for changes in material or labor cost. Example: a steel price rise passed on to the owner."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This is the process of determining the value of certain property for specific reasons. Guess, what is this?",
       "c": [
         "Amortization",
@@ -5029,7 +5029,7 @@
       "e": "Appraisal: estimating the value of property for a purpose like sale, loan or tax. Example: a bank values a lot before lending."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Adding more solute to an already saturated solution will cause the excess solute to settle to the bottom of the container. What is this process called?",
       "c": [
         "Precipitation",
@@ -5041,7 +5041,7 @@
       "e": "Precipitation: solid separating out of a solution. Example: salt settling at the bottom once the water is full."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The length of time at which the original cost of capital used to purchase a unit has already been recovered.",
       "c": [
         "Economic life",
@@ -5053,7 +5053,7 @@
       "e": "Write-off period: the time over which the original cost is recovered. Example: a machine written off in 5 years."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The actual interest earned by a given principal is known as:",
       "c": [
         "Compound interest",
@@ -5065,7 +5065,7 @@
       "e": "Effective interest: the true annual rate after compounding. Example: 12% compounded monthly is 12.68%."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the acid test ratio?",
       "c": [
         "The ratio of owner's equity to total current liabilities",
@@ -5077,7 +5077,7 @@
       "e": "Acid test (quick) ratio: ability to pay short-term debts without selling inventory. Example: (500k current assets − 200k inventory) ÷ 200k liabilities = 1.5."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call the energy required to move 1 coulomb of charge through an element?",
       "c": [
         "Current",
@@ -5089,7 +5089,7 @@
       "e": "Voltage: energy per unit charge, 1 V = 1 J/C. Example: a 12 V battery gives 12 J to each coulomb."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This is a number sequence where the succeeding term is obtained by adding the last pair of preceding terms, such as 1, 1, 2, 3, 5, 8, ... How do you call this number sequence?",
       "c": [
         "Euler's number",
@@ -5101,7 +5101,7 @@
       "e": "Fibonacci number: each term is the sum of the two before it. Example: 5 + 8 = 13."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "If the roots of an equation are zero, then how do you classify the solutions?",
       "c": [
         "Extraneous solutions",
@@ -5113,7 +5113,7 @@
       "e": "Trivial solution: the obvious zero solution. Example: x = y = 0 in 2x + 3y = 0 and x − y = 0."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "In electricity, how do you call the rate of charge flow?",
       "c": [
         "Potential difference",
@@ -5125,7 +5125,7 @@
       "e": "Current: I = Q/t, in amperes. Example: 2 C passing each second is 2 A."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This law states, \"The algebraic sum of currents entering a node (or a closed boundary) is zero.\" How do you call this law?",
       "c": [
         "Kirchhoff's current law",
@@ -5137,7 +5137,7 @@
       "e": "Kirchhoff's current law: current in equals current out at a node. Example: 5 A in splits into 2 A and 3 A."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This law states, \"The algebraic sum of all voltages around a closed path (or loop) is zero.\" How do you call this law?",
       "c": [
         "Kirchhoff's current law",
@@ -5149,7 +5149,7 @@
       "e": "Kirchhoff's voltage law: rises equal drops around a loop. Example: a battery's voltage shared by series lamps."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "In electrical, what is the SI unit of conductance?",
       "c": [
         "Ohm",
@@ -5161,7 +5161,7 @@
       "e": "Siemens: SI unit of conductance, 1 S = 1/Ω. Example: a 2 Ω resistor has 0.5 S."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following is the equivalent of 1 ampere?",
       "c": [
         "1 coulomb per second",
@@ -5173,7 +5173,7 @@
       "e": "C/s: charge flowing per unit time. Example: 3 C each second is 3 A."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This is the process of expressing a polynomial as the product of another polynomial or monomial of lower degree. What is this mathematical process?",
       "c": [
         "Decomposition",
@@ -5185,7 +5185,7 @@
       "e": "Factoring: writing a polynomial as a product. Example: x² − 9 = (x − 3)(x + 3)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This is a point where the concavity of a curve changes, or when the slope of the curve is neither increasing nor decreasing. What is this point commonly called?",
       "c": [
         "Maximum point",
@@ -5197,7 +5197,7 @@
       "e": "Point of inflection: where a curve switches between concave up and concave down. Example: the middle of an S-curve."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call the axis of the hyperbola that passes through the center, the foci and the vertices?",
       "c": [
         "Transverse axis",
@@ -5209,7 +5209,7 @@
       "e": "Transverse axis: joins the vertices along the line of the foci. Example: the x-axis in x²/a² − y²/b² = 1."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is a number which cannot be expressed as a quotient of two integers?",
       "c": [
         "Natural",
@@ -5221,7 +5221,7 @@
       "e": "Irrational number: cannot be written as p/q. Example: π and √2."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call the opposite of the prefix nano?",
       "c": [
         "Peta",
@@ -5233,7 +5233,7 @@
       "e": "Giga: 10⁹. Example: 1 GPa = 10⁹ Pa."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What do you call a triangle having three unequal sides?",
       "c": [
         "Obtuse",
@@ -5245,7 +5245,7 @@
       "e": "Scalene triangle: all sides different. Example: sides 3, 4, 5."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call the distance of a point from the y-axis?",
       "c": [
         "Polar distance",
@@ -5257,7 +5257,7 @@
       "e": "Abscissa: the x-coordinate. Example: 3 in (3, 4)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This is the measure of central tendency defined as the most frequent score. How do you call this measure?",
       "c": [
         "Median",
@@ -5269,7 +5269,7 @@
       "e": "Mode: the value that appears most. Example: 7 in 3, 7, 7, 9."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following is the equivalent of 1 mil?",
       "c": [
         "One-tenth of an inch",
@@ -5281,7 +5281,7 @@
       "e": "0.001 in: one mil. Example: a 5-mil coating is 0.005 in."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A polygon with ten sides is said to be:",
       "c": [
         "Dodecagon",
@@ -5293,7 +5293,7 @@
       "e": "Decagon: 10 sides. Example: a ten-sided tabletop."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Any number expressed in place-value notation with base 12 is known as:",
       "c": [
         "Duodecimal",
@@ -5305,7 +5305,7 @@
       "e": "Duodecimal: base-12 system. Example: 10 in base 12 equals 12."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Another name for derivative is said to be:",
       "c": [
         "Differential manifold",
@@ -5317,7 +5317,7 @@
       "e": "Differential coefficient: the derivative itself. Example: dy/dx = 2x for y = x²."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Another term for rhombus is said to be:",
       "c": [
         "Dichotomy",
@@ -5329,7 +5329,7 @@
       "e": "Diamond: common name for a rhombus, four equal sides. Example: the diamond on a playing card."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A prefix denoting a multiple of ten times any of the physical units of the International System.",
       "c": [
         "Deka",
@@ -5341,7 +5341,7 @@
       "e": "Deka: 10¹. Example: 1 dekameter = 10 m."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The father of plane geometry.",
       "c": [
         "Euclid",
@@ -5353,7 +5353,7 @@
       "e": "Euclid: organized plane geometry in the Elements. Example: Euclidean geometry."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "It is a type of polygon in which each interior angle is less than or equal to 180°, and all vertices point outwards away from the interior. How do you call this polygon?",
       "c": [
         "Concave polygon",
@@ -5365,7 +5365,7 @@
       "e": "Convex polygon: no inward dents. Example: a rectangle."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "It is a series of equal payments occurring at equal intervals of time where the first payment is made after several periods. How do you call this payment?",
       "c": [
         "Deferred annuity",
@@ -5377,7 +5377,7 @@
       "e": "Deferred annuity: payments start after a waiting period. Example: loan payments beginning in year 3."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What do you think is the negotiation of wage rates, conditions of employment, etc. by representatives of the labor force and management?",
       "c": [
         "Union trade",
@@ -5389,7 +5389,7 @@
       "e": "Collective bargaining: representatives negotiate employment terms. Example: agreeing on a new 3-year wage contract."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call a type of bond where the corporation records the owner's name and the interest is paid periodically to the owners without their asking for it?",
       "c": [
         "Registered bond",
@@ -5401,7 +5401,7 @@
       "e": "Registered bond: owner is listed and interest is sent automatically. Example: interest deposited to the recorded owner."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call the integral of any quotient whose numerator is the differential of the denominator?",
       "c": [
         "Co-logarithm",
@@ -5413,7 +5413,7 @@
       "e": "Logarithm: the result of ∫du/u. Example: ∫2x dx/(x² + 1) = ln(x² + 1) + C."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is a regular polygon that has 27 diagonals?",
       "c": [
         "Nonagon",
@@ -5425,7 +5425,7 @@
       "e": "Nonagon: 9 sides, 27 diagonals. Example: 9(6)/2 = 27."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call the formula used to compute the value of n factorial (n!), where n is a large number?",
       "c": [
         "Matheson formula",
@@ -5437,7 +5437,7 @@
       "e": "Stirling's approximation: n! ≈ √(2πn)(n/e)ⁿ. Example: estimating 100!."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the reason why an Ivory soap floats in water?",
       "c": [
         "All matter has mass",
@@ -5449,7 +5449,7 @@
       "e": "SG less than water: the object floats. Example: wood, or soap with trapped air."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "When two planes intersect each other, the amount of divergence between the two planes is expressed by measuring the:",
       "c": [
         "Reflex angle",
@@ -5461,7 +5461,7 @@
       "e": "Dihedral angle: angle between two planes. Example: the opening between a book's covers."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What do you think is the output or sales at which income is insufficient to equal operating cost?",
       "c": [
         "Break-even point",
@@ -5473,7 +5473,7 @@
       "e": "Break-even point: output where income equals total cost. Example: 1,000 units sold to cover all costs."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is an estimate of an asset's net market value at the end of its estimated life?",
       "c": [
         "Book value",
@@ -5485,7 +5485,7 @@
       "e": "Salvage value: expected market value at end of life. Example: selling a worn pump for 5k."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What do you think is the lessening of the value of an asset due to a decrease in the quantity available, as in coal, oil, and timber in forests?",
       "c": [
         "Depletion",
@@ -5497,7 +5497,7 @@
       "e": "Depletion: value drops as a resource is extracted. Example: a coal mine running out."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What can you say about the present worth of all depreciation over the economic life of the item?",
       "c": [
         "Maintenance",
@@ -5509,7 +5509,7 @@
       "e": "Depreciation recovery: present worth of all depreciation charges. Example: discounting 10 years of depreciation to today."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call those products or services that are directly used by people to satisfy their wants?",
       "c": [
         "Consumer goods and services",
@@ -5521,7 +5521,7 @@
       "e": "Consumer goods: directly satisfy wants. Example: food and clothing."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "These are used to produce consumer goods and services. Guess, what are these?",
       "c": [
         "Consumer goods and services",
@@ -5533,7 +5533,7 @@
       "e": "Producer goods: tools of production. Example: factory machinery."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What do you think are those products or services that are required to support human life and activities and will be purchased in somewhat the same quantity even though the price varies considerably?",
       "c": [
         "Consumer goods and services",
@@ -5545,7 +5545,7 @@
       "e": "Necessity: demand stays about the same despite price. Example: medicine and rice."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call a cylinder with an elliptical cross section?",
       "c": [
         "Ellipsoid",
@@ -5557,7 +5557,7 @@
       "e": "Cylindroid: cylinder with elliptical cross section. Example: an oval tank."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call a market where there is only one buyer of an item for which there are no good substitutes?",
       "c": [
         "Monopoly",
@@ -5569,7 +5569,7 @@
       "e": "Monopsony: one buyer. Example: only the government buying a defense item."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is a pole pitch?",
       "c": [
         "The angle at which the pole windings are wound",
@@ -5581,7 +5581,7 @@
       "e": "One pole: stator periphery divided by number of poles. Example: 90 mechanical degrees in a 4-pole machine."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This is a number sequence where the succeeding term is obtained by adding the last pair of preceding terms, such as the sequence (1, 1, 2, 3, 5, 8 ...). How do you call this number sequence?",
       "c": [
         "Euler's number",
@@ -5593,7 +5593,7 @@
       "e": "Fibonacci number: each term is the sum of the two before it. Example: 5 + 8 = 13."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call the axis of the hyperbola that passes through the center, the foci and vertices?",
       "c": [
         "Transverse axis",
@@ -5605,7 +5605,7 @@
       "e": "Transverse axis: joins the vertices along the line of the foci. Example: the x-axis in x²/a² − y²/b² = 1."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is a number which could not be expressed as a quotient of two integers?",
       "c": [
         "Natural",
@@ -5617,7 +5617,7 @@
       "e": "Irrational number: cannot be written as p/q. Example: π and √2."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This law states, \"The voltage, v, across a resistor is directly proportional to the current, i, flowing through the resistor.\" How do you call this law?",
       "c": [
         "Kirchhoff's Law",
@@ -5629,7 +5629,7 @@
       "e": "Ohm's law: V = IR. Example: 2 A through a 5 Ω resistor gives 10 V."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call an angle that is greater than 180 degrees but less than 360 degrees?",
       "c": [
         "Complex",
@@ -5641,7 +5641,7 @@
       "e": "Reflex angle: more than 180° but less than 360°. Example: 270°, the big side of a quarter-turn."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This law in electrical circuits states, \"The algebraic sum of currents entering a node (or a closed boundary) is zero.\" How do you call this law?",
       "c": [
         "Kirchhoff's current law",
@@ -5653,7 +5653,7 @@
       "e": "Kirchhoff's current law: current in equals current out at a node. Example: 5 A in splits into 2 A and 3 A."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This law in electrical circuits states, \"The algebraic sum of all voltages around a closed path (or loop) is zero.\" How do you call this law?",
       "c": [
         "Kirchhoff's current law",
@@ -5665,7 +5665,7 @@
       "e": "Kirchhoff's voltage law: rises equal drops around a loop. Example: a battery's voltage shared by series lamps."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "In electricity, it is an ability of an element to resist the flow of current. What is this?",
       "c": [
         "Resonance",
@@ -5677,7 +5677,7 @@
       "e": "Resistance: opposition to current flow, in ohms. Example: a heater element or a resistor."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "In electrical circuits, how do you call the reciprocal of resistance?",
       "c": [
         "Resonance",
@@ -5689,7 +5689,7 @@
       "e": "Conductance: G = 1/R, in siemens. Example: a 4 Ω resistor has 0.25 S."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This is the measure of central tendency defined as the most frequent score. How do you call this measure of central tendency?",
       "c": [
         "Median",
@@ -5701,7 +5701,7 @@
       "e": "Mode: the value that appears most. Example: 7 in 3, 7, 7, 9."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the logarithm of a negative number?",
       "c": [
         "Complex number",
@@ -5713,7 +5713,7 @@
       "e": "Complex number: a + bi. Example: ln(-5) = ln 5 + iπ."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "It is a type of polygon in which each interior angle must be less than or equal to 180°, and all vertices 'point outwards' away from the interior. How do you call this polygon?",
       "c": [
         "Concave polygon",
@@ -5725,7 +5725,7 @@
       "e": "Convex polygon: no inward dents. Example: a rectangle."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call a line segment from the center of a regular polygon to the midpoint of a side? It is also called inradius, the radius of an incircle.",
       "c": [
         "Radius",
@@ -5737,7 +5737,7 @@
       "e": "Apothem: center to the midpoint of a side, perpendicular to it. Example: the distance from a hex nut's center to a flat."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call a method of describing a set where the elements are separated by commas and enclosed by braces?",
       "c": [
         "Tabular or roster form",
@@ -5749,7 +5749,7 @@
       "e": "Tabular or roster form: list every element. Example: A = {2, 4, 6, 8}."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "It is a series of equal payments occurring at equal intervals of time where the first payment is made after several periods, after the beginning of the payment. How do you call this payment?",
       "c": [
         "Deferred annuity",
@@ -5761,7 +5761,7 @@
       "e": "Deferred annuity: payments start after a waiting period. Example: loan payments beginning in year 3."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This is the amount of a property which a willing buyer will pay to a willing seller for the property when neither one is under the compulsion to buy or sell. What do you call this value?",
       "c": [
         "Fair value",
@@ -5773,7 +5773,7 @@
       "e": "Market value: price agreed by a willing buyer and seller. Example: the price a lot sells for in an open market."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This is a type of bond whose guaranty is in lieu on railroad equipment. What is this type of bond?",
       "c": [
         "Equipment",
@@ -5785,7 +5785,7 @@
       "e": "Equipment bond: secured by equipment such as locomotives or rail cars. Example: a railroad bond backed by its rolling stock."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call a type of bond where the corporation's owner name is recorded and the interest is paid periodically to the owners without their asking for it?",
       "c": [
         "Registered bond",
@@ -5797,7 +5797,7 @@
       "e": "Registered bond: owner is listed and interest is sent automatically. Example: interest deposited to the recorded owner."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "If a = b, then b = a. This illustrates which of the following axioms in algebra?",
       "c": [
         "Transitive axiom",
@@ -5809,7 +5809,7 @@
       "e": "Symmetric axiom: if a = b, then b = a. Example: 5 = 2 + 3 means 2 + 3 = 5."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call the formula used to compute the value of n factorial, which is in symbolic form (n!), where n is a large number?",
       "c": [
         "Matheson formula",
@@ -5821,7 +5821,7 @@
       "e": "Stirling's approximation: n! ≈ √(2πn)(n/e)ⁿ. Example: estimating 100!."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "If the product of the slopes of any two straight lines is negative 1, one of these lines is said to be:",
       "c": [
         "Parallel",
@@ -5833,7 +5833,7 @@
       "e": "Perpendicular: slopes multiply to -1, meeting at 90°. Example: a wall meeting the floor."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "When two planes intersect with each other, the amount of divergence between the two planes is expressed by measuring the:",
       "c": [
         "Reflex angle",
@@ -5845,7 +5845,7 @@
       "e": "Dihedral angle: angle between two planes. Example: the opening between a book's covers."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "These are products or services that are required to support human life and activities, that will be purchased in somewhat the same quantity even though the price varies considerably.",
       "c": [
         "Utilities",
@@ -5857,7 +5857,7 @@
       "e": "Necessities: demand stays about the same despite price. Example: rice and medicine."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The angle which the line of sight to the object makes with the horizontal which is above the eye of the observer is called:",
       "c": [
         "Angle of elevation",
@@ -5869,7 +5869,7 @@
       "e": "Angle of elevation: measured up from the horizontal. Example: looking up at the top of a tower."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "This is a sequence of numbers where every term is obtained by adding the squares of all preceding terms such as (1, 5, 14, 30, 55...). How do you call these numbers?",
       "c": [
         "Triangular numbers",
@@ -5881,7 +5881,7 @@
       "e": "Pyramidal numbers: sums of squares, stacking spheres in a square pyramid. Example: 1, 5, 14, 30, 55 (cannonball stacks)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "It is a process of reasoning wherein other conclusions or formulas are obtained or derived by mathematical manipulations of previously proven theorems or formulas. How do you call this process?",
       "c": [
         "Mathematical induction",
@@ -5893,7 +5893,7 @@
       "e": "Mathematical deduction: derive new results from proven facts. Example: deriving the quadratic formula from algebra rules."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is a solid bounded by the spherical zone and the planes of the zone's base?",
       "c": [
         "Spherical wedge",
@@ -5905,7 +5905,7 @@
       "e": "Spherical segment: part of a sphere between two parallel planes (or one plane and the surface). Example: a cap of a dome."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call the line passing through the focus and perpendicular to the directrix of a parabola?",
       "c": [
         "Latus rectum",
@@ -5917,7 +5917,7 @@
       "e": "Axis of the parabola: the line of symmetry through the focus and vertex. Example: the x-axis for y² = 4ax."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the ratio of the distance between the foci to the distance between the vertices in either hyperbola or ellipse?",
       "c": [
         "Eccentricity",
@@ -5929,7 +5929,7 @@
       "e": "Eccentricity: e = c/a, how stretched the curve is. Example: a planet's orbit with e near 0.02."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "It is a statement that one mathematical expression is greater than or less than another. How do you call this?",
       "c": [
         "Conditional expression",
@@ -5941,7 +5941,7 @@
       "e": "Inequality: compares with <, >, ≤ or ≥. Example: 2n - 6 > 3."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the point of concurrency of the altitudes of a triangle?",
       "c": [
         "Centroid",
@@ -5953,7 +5953,7 @@
       "e": "Orthocenter: where the three altitudes meet. Example: it sits at the right-angle vertex of a right triangle."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the logarithm of a number to have a base e = 2.718...?",
       "c": [
         "Briggsian logarithm",
@@ -5965,7 +5965,7 @@
       "e": "Naperian logarithm: base e (natural log, ln). Example: ln e = 1."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is a process of finding maximum or minimum values of a linear function under limiting conditions or constraints?",
       "c": [
         "Iteration",
@@ -5977,7 +5977,7 @@
       "e": "Linear programming: maximize or minimize a linear function under linear constraints. Example: most profit from limited machine hours and material."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following items classifies a polygon?",
       "c": [
         "Angles",
@@ -5989,7 +5989,7 @@
       "e": "Sides: the count names the polygon. Example: 5 sides = pentagon, 6 = hexagon."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "When a line y = mx + b slopes downwards from left to right, the slope m is:",
       "c": [
         "Less than zero",
@@ -6001,7 +6001,7 @@
       "e": "Less than zero: line falls as x increases. Example: y = -2x + 5."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "It is the additional cost of producing one more unit of a product.",
       "c": [
         "Sunk cost",
@@ -6013,7 +6013,7 @@
       "e": "Marginal cost: MC = dC/dQ, the cost of the next unit. Example: 12 pesos extra to make the 1001st unit."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the quantity in addition to the economic order quantity used to anticipate sudden changes in demand and delays in the ordered quantity?",
       "c": [
         "Safety stock",
@@ -6025,7 +6025,7 @@
       "e": "Safety stock: buffer inventory kept for demand spikes and late deliveries. Example: 50 extra units kept on the shelf."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The ratio of two numbers is 4:7, where 4 is referred to as the antecedent. How do you call the number 7 in this ratio?",
       "c": [
         "Consequent",
@@ -6037,7 +6037,7 @@
       "e": "Consequent: the second term of a ratio. Example: 7 in 4:7."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is a pair of angles whose sum is equal to 360°?",
       "c": [
         "Supplementary angle",
@@ -6049,7 +6049,7 @@
       "e": "Conjugate angle: same as explementary, sum 360°. Example: 100° and 260°."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "For a given function, it is found that f(t) = f(-t). What type of symmetry does f(t) have?",
       "c": [
         "Odd symmetry",
@@ -6061,7 +6061,7 @@
       "e": "Even symmetry: f(-t) = f(t), mirror image about the vertical axis. Example: cos t or t²."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which is true regarding the signs of the natural trigonometric functions for angles between 90° and 180°?",
       "c": [
         "The tangent is positive",
@@ -6073,7 +6073,7 @@
       "e": "Cosine negative: true in quadrants II and III. Example: cos 120° = -0.5."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the reciprocal trigonometric function of the cosecant?",
       "c": [
         "Secant",
@@ -6085,7 +6085,7 @@
       "e": "Sine: opposite over hypotenuse and 1/csc. Example: sin 30° = 0.5."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What type of curve is generated by a point which moves in uniform circular motion about an axis while traveling with a constant speed V parallel to the axis?",
       "c": [
         "A cycloid",
@@ -6097,7 +6097,7 @@
       "e": "Helix: a spiral around an axis with constant advance. Example: a screw thread or coil spring."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How do you call the area bounded by two concentric circles?",
       "c": [
         "Disk",
@@ -6109,7 +6109,7 @@
       "e": "Annulus: A = π(R² - r²). Example: a washer."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following statements regarding leasing versus outright purchase of equipment is incorrect?",
       "c": [
         "Leasing fees require working capital",
@@ -6121,7 +6121,7 @@
       "e": "Leasing offers less flexibility on obsolescence: FALSE, you can return or upgrade the equipment. Example: swapping an old computer for a newer model."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Under RA 8495, which subsection of Section 3 defines the practice of mechanical engineering?",
       "c": [
         "Section 3a",
@@ -6133,7 +6133,7 @@
       "e": "Section 3a: practice of mechanical engineering. Example: design, consultation, supervision, teaching."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which subsection of Section 3 of RA 8495 defines mechanical equipment or machinery?",
       "c": [
         "Section 3a",
@@ -6145,7 +6145,7 @@
       "e": "Section 3b: mechanical equipment or machinery, including prime movers, boilers and compressors. Example: a steam turbine."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Under RA 8495, mechanical processes, works, projects, or plants are defined under which provision?",
       "c": [
         "Section 3a",
@@ -6157,7 +6157,7 @@
       "e": "Section 3c: mechanical processes, works, projects or plants. Example: a cement plant."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which provision of RA 8495 defines the capacity of mechanical works, projects, or plants?",
       "c": [
         "Section 3a",
@@ -6169,7 +6169,7 @@
       "e": "Section 3d: capacity, the total rating of installed prime movers. Example: 5,000 kW of installed engines."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Under RA 8495, the teaching of mechanical engineering professional subjects in recognized and accredited engineering schools is included in which definition?",
       "c": [
         "Mechanical equipment or machinery",
@@ -6181,7 +6181,7 @@
       "e": "Practice of mechanical engineering: the list of services (design, supervision, teaching and so on). Example: teaching thermodynamics in a college."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following is included in the definition of mechanical equipment or machinery under Section 3 of RA 8495?",
       "c": [
         "Electrical distribution networks",
@@ -6193,7 +6193,7 @@
       "e": "Steam turbines and compressors: prime movers and machinery, listed in the definition. Example: a power plant turbine."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Under RA 8495, the rated capacity of a mechanical plant is determined primarily by the:",
       "c": [
         "Maximum electrical demand of the plant",
@@ -6205,7 +6205,7 @@
       "e": "Total ratings of installed prime movers: the sum of rated kW or HP of engines, turbines and motors. Example: three 500 kW engines give 1,500 kW."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following is classified as a mechanical process, work, project, or plant under RA 8495?",
       "c": [
         "Geothermal power plant",
@@ -6217,7 +6217,7 @@
       "e": "Geothermal power plant: steam turbines and generators, so mechanical. Example: a geothermal station."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Under RA 8495, piping systems with a working pressure of not less than what value are expressly included in the definition of mechanical equipment or machinery?",
       "c": [
         "50 kPa",
@@ -6229,7 +6229,7 @@
       "e": "70 kPa: the stated minimum working pressure for covered piping. Example: a compressed air line at 700 kPa is covered."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A chemical reaction has Kc = 0.0002. Which statement best describes the reaction at equilibrium?",
       "c": [
         "Products are strongly favored.",
@@ -6241,7 +6241,7 @@
       "e": "Reactants strongly favored: K much less than 1. Example: K = 0.0002, mostly reactants left."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "At equilibrium, which statement is always true for a reversible chemical reaction?",
       "c": [
         "The forward reaction has stopped.",
@@ -6253,7 +6253,7 @@
       "e": "Equal rates: the true condition. Example: water and vapor in a sealed bottle."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "If the equilibrium constant of a reaction increases with temperature, what can be concluded about the forward reaction?",
       "c": [
         "It is endothermic",
@@ -6265,7 +6265,7 @@
       "e": "Endothermic: absorbs heat; K increases with temperature. Example: decomposition of limestone."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following factors changes the equilibrium constant of a given reaction?",
       "c": [
         "Addition of a catalyst",
@@ -6277,7 +6277,7 @@
       "e": "Temperature: the only factor that changes K. Example: K of an endothermic reaction rises when heated."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What document generally certifies that a proposed project has complied with the requirements of the Philippine Environmental Impact Statement System?",
       "c": [
         "Environmental Compliance Certificate",
@@ -6289,7 +6289,7 @@
       "e": "Environmental Compliance Certificate: issued under the EIS System. Example: required before building a power plant."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which environmental principle emphasizes preventing pollution before it is generated?",
       "c": [
         "End-of-pipe treatment",
@@ -6301,7 +6301,7 @@
       "e": "Pollution prevention: reducing or avoiding waste at the source. Example: changing a process so less waste forms."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following is considered an air pollutant associated with incomplete combustion?",
       "c": [
         "Nitrogen",
@@ -6313,7 +6313,7 @@
       "e": "Carbon monoxide: toxic gas from burning with too little air. Example: smoky engine exhaust."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which waste management practice is generally preferred over disposal in a sanitary landfill?",
       "c": [
         "Open dumping",
@@ -6325,7 +6325,7 @@
       "e": "Recycling: turning waste into new material. Example: scrap steel remelted."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How many categories of registration are recognized under RA 8495?",
       "c": [
         "Two",
@@ -6337,7 +6337,7 @@
       "e": "Three: PME, ME and CPM, in order of rank. Example: the three license categories."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Who appoints the members of the Board of Mechanical Engineering?",
       "c": [
         "Secretary of Labor",
@@ -6349,7 +6349,7 @@
       "e": "President of the Philippines: appoints the Chairman and two members from PRC-submitted nominees. Example: the Board's three members."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How many years of active mechanical engineering practice are required for an applicant for Professional Mechanical Engineer under RA 8495?",
       "c": [
         "Two years",
@@ -6361,7 +6361,7 @@
       "e": "Four years: the required minimum. Example: four years of ME work after registering as an ME."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which section of RA 8495 specifies the field of action authorized for each registration category?",
       "c": [
         "Section 17",
@@ -6373,7 +6373,7 @@
       "e": "Section 33: scope of practice for each category. Example: what a PME, ME and CPM may do."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the primary function of a safety valve in a pressurized mechanical system?",
       "c": [
         "To prevent excessive pressure",
@@ -6385,7 +6385,7 @@
       "e": "Prevent excessive pressure: opens at set pressure. Example: a boiler safety valve."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which device is commonly installed to prevent reverse flow in a piping system?",
       "c": [
         "Gate valve",
@@ -6397,7 +6397,7 @@
       "e": "Check valve: lets flow go one way only. Example: at a pump discharge."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the principal purpose of a pressure gauge?",
       "c": [
         "To regulate fluid temperature",
@@ -6409,7 +6409,7 @@
       "e": "Indicate system pressure: its job. Example: a Bourdon gauge on a tank."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following is the primary purpose of thermal insulation on hot piping?",
       "c": [
         "To increase heat dissipation",
@@ -6421,7 +6421,7 @@
       "e": "Reduce heat loss: its job, saving energy and protecting people. Example: lagging on steam lines."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which device is intended to compensate for thermal expansion in a piping system?",
       "c": [
         "Strainer",
@@ -6433,7 +6433,7 @@
       "e": "Expansion joint: flexible section that absorbs pipe growth. Example: a bellows joint on a steam line."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What should an engineer prioritize when selecting materials for a mechanical system?",
       "c": [
         "The lowest possible cost regardless of performance",
@@ -6445,7 +6445,7 @@
       "e": "Safety, suitability and requirements: the code of ethics and good practice. Example: choosing a pipe rated for the pressure and temperature."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following is NOT one of the sources of obligations under Article 1157?",
       "c": [
         "Law",
@@ -6457,7 +6457,7 @@
       "e": "Personal preference: not a source of obligation. Example: just liking one option."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which statement best describes a bilateral contract?",
       "c": [
         "Only one party has contractual obligations",
@@ -6469,7 +6469,7 @@
       "e": "Both parties reciprocal: a bilateral contract. Example: sale, where one delivers and the other pays."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which subatomic particle determines the identity of a chemical element?",
       "c": [
         "Neutron",
@@ -6481,7 +6481,7 @@
       "e": "Proton: its count (atomic number) defines the element. Example: 6 protons is always carbon."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The atomic number of an element represents the number of:",
       "c": [
         "Neutrons in the nucleus",
@@ -6493,7 +6493,7 @@
       "e": "Protons in the nucleus: the atomic number. Example: oxygen has 8."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Atoms of the same element having different numbers of neutrons are called:",
       "c": [
         "Isotopes",
@@ -6505,7 +6505,7 @@
       "e": "Isotopes: same element, different neutron count. Example: uranium-235 and uranium-238."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which atomic model describes electrons as occupying regions of probability rather than definite circular paths?",
       "c": [
         "Dalton's model",
@@ -6517,7 +6517,7 @@
       "e": "Quantum mechanical model: electrons in orbitals described by probability. Example: the electron cloud of hydrogen."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which subatomic particle has approximately the same mass as a proton but carries no electrical charge?",
       "c": [
         "Electron",
@@ -6529,7 +6529,7 @@
       "e": "Neutron: about the proton's mass, neutral. Example: found in the nucleus."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which principle states that electrons occupy the lowest available energy orbitals first?",
       "c": [
         "Hund's rule",
@@ -6541,7 +6541,7 @@
       "e": "Aufbau principle: electrons fill the lowest energy orbitals first. Example: 1s before 2s."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "According to the Pauli exclusion principle, an atomic orbital can accommodate a maximum of:",
       "c": [
         "Two electrons with opposite spins",
@@ -6553,7 +6553,7 @@
       "e": "Two with opposite spins: the principle itself. Example: the 1s pair in helium."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The tendency of an atom to attract electrons in a chemical bond is called:",
       "c": [
         "Ionization energy",
@@ -6565,7 +6565,7 @@
       "e": "Electronegativity: how strongly an atom attracts bonding electrons. Example: fluorine is the highest."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which atomic theory first proposed that matter consists of indivisible particles called atoms?",
       "c": [
         "Bohr's atomic theory",
@@ -6577,7 +6577,7 @@
       "e": "Dalton's theory: matter is made of indivisible atoms. Example: elements combining in fixed ratios."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "For a reaction with an equilibrium constant much greater than unity, which side is favored at equilibrium?",
       "c": [
         "Products",
@@ -6589,7 +6589,7 @@
       "e": "Products: favored when K is large. Example: K = 10,000."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "According to Le Chatelier's principle, increasing the concentration of a reactant generally causes the equilibrium to shift toward:",
       "c": [
         "The reactants",
@@ -6601,7 +6601,7 @@
       "e": "The products: consumes the extra reactant. Example: adding more N2 makes more NH3."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "According to Hess's law, the enthalpy change of a reaction depends on:",
       "c": [
         "The number of intermediate steps",
@@ -6613,7 +6613,7 @@
       "e": "Initial and final states: determine the enthalpy change. Example: adding step enthalpies to get the overall value."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which type of chemical bond is formed primarily through the transfer of electrons between atoms?",
       "c": [
         "Metallic bond",
@@ -6625,7 +6625,7 @@
       "e": "Ionic bond: an electron moves from a metal to a nonmetal. Example: NaCl."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which chemical bond involves the sharing of electron pairs between atoms?",
       "c": [
         "Covalent bond",
@@ -6637,7 +6637,7 @@
       "e": "Covalent bond: atoms share electron pairs. Example: CH4."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which type of bonding is characterized by delocalized electrons moving throughout a metallic structure?",
       "c": [
         "Ionic bonding",
@@ -6649,7 +6649,7 @@
       "e": "Metallic bonding: free electrons shared throughout the metal. Example: copper conducting electricity."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which intermolecular interaction is particularly important between water molecules?",
       "c": [
         "Ionic bonding",
@@ -6661,7 +6661,7 @@
       "e": "Hydrogen bonding: H on one molecule attracted to O on another. Example: why water has a high boiling point."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which type of chemical bond is generally formed between a metal and a nonmetal with a large electronegativity difference?",
       "c": [
         "Nonpolar covalent bond",
@@ -6673,7 +6673,7 @@
       "e": "Ionic bond: electron transfer from the metal to the nonmetal. Example: NaCl."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which law describes the convective heat transfer rate as proportional to the temperature difference between a surface and the surrounding fluid?",
       "c": [
         "Fourier's law",
@@ -6685,7 +6685,7 @@
       "e": "Newton's law of cooling: q = hA(Ts - T∞). Example: a hot plate cooled by a fan."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A machine is purchased for P500,000.00. The salvage value in 25 years is P100,000.00. What is the total depreciation in the first four years using straight line method?",
       "c": [
         "P64,000.00",
@@ -6697,7 +6697,7 @@
       "e": "Tama: 16,000 bawat taon × 4 taon = 64,000."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "How much must be deposited at 6% each year on January 1, year 1 to accumulate P5,000.00 on the date of the last deposit, January 1, year 6?",
       "c": [
         "P877",
@@ -6709,7 +6709,7 @@
       "e": "Tama: 5,000/5.6371 = 886.98 ≈ 887 (gamit ang n = 5 sa solusyon mo)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "My P5,700 shall accumulate for 10 years at 8% compounded quarterly. What is the compound interest of my money at the end of 10 years?",
       "c": [
         "P6,005.30",
@@ -6721,7 +6721,7 @@
       "e": "Tama: 12,585.83 − 5,700 = 6,885.83."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the effective interest rate corresponding to 16% compounded daily?",
       "c": [
         "17.34%",
@@ -6733,7 +6733,7 @@
       "e": "Tama: 17.34% (n = 365 gaya ng sulat mo)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the least number of years needed to triple a certain amount of money at 8% per annum compounded interest to the nearest year?",
       "c": [
         "20.5 years",
@@ -6745,7 +6745,7 @@
       "e": "Tama: n = 14.27 ≈ 14.3."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The roots of the quadratic equation are 1/3 and -3/2. What is the equation?",
       "c": [
         "6x² + 5x + 3 = 0",
@@ -6757,7 +6757,7 @@
       "e": "Tama: 6x² + 7x − 3 = 0."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the sum of the numerical coefficient in the expansion of (x – 3y)^7?",
       "c": [
         "-128",
@@ -6769,7 +6769,7 @@
       "e": "Tama: (−2)^7 = −128."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Determine the distance between points A (2, 3, 5) and B (7, 2, -6).",
       "c": [
         "11.08",
@@ -6781,7 +6781,7 @@
       "e": "Tama: √147 = 12.12."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the Eigen value of the matrix [5 3; 0 2]?",
       "c": [
         "5, 2",
@@ -6793,7 +6793,7 @@
       "e": "Tama: diagonal entries 5 at 2."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Find the equation of the set of all points equally distant from y-axis and (5, 0).",
       "c": [
         "x² – 8x + 16 = 0",
@@ -6805,7 +6805,7 @@
       "e": "Tama: y² − 10x + 25 = 0."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Find the equation of all points equally which are twice as far from (4, 4) and (1, 1).",
       "c": [
         "xy = 4",
@@ -6817,7 +6817,7 @@
       "e": "Tama: x² + y² = 8 (circle, center sa origin)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Find the maximum area of a rectangle inscribed in a semi-circle of radius 6 inches if its base lies along the diameter of the semi-circle?",
       "c": [
         "5",
@@ -6829,7 +6829,7 @@
       "e": "Tama: A = r² = 6² = 36."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Find the maximum volume of the right circular cylinder that can be inscribed in a right circular cone whose radius is 3 inches and whose height is 10 inches?",
       "c": [
         "39.89",
@@ -6841,7 +6841,7 @@
       "e": "Tama: V = 41.89 in³."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Find the sum of the side length of an equilateral triangle inscribed in a circle with radius r and the side length of the square inscribed in the same circle.",
       "c": [
         "1.14r",
@@ -6853,7 +6853,7 @@
       "e": "Tama: 1.732r + 1.414r = 3.14r."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A television camera is located 5000 ft from the base of a rocket launching pad. The camera is designed to follow vertical path of the rocket. If the rocket's speed is 500 ft/s when it has risen 2000 ft, how fast is the cameras angle of elevation changing at this instant?",
       "c": [
         "1.25 deg/s",
@@ -6865,7 +6865,7 @@
       "e": "Tama: 0.0862 rad/s × 57.3 = 4.94 deg/s."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "An Aviation Company estimates that the cost in dollars in producing z units of a certain commodity is given by the equation C(x) = 220 + 0.19z + 0.0028z². If the marginal cost is $6.91, find the number of units produced.",
       "c": [
         "1200 units",
@@ -6877,7 +6877,7 @@
       "e": "Tama: z = 1200 units."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Given the samples spaces S = {1, 2, 3, 4, 5, 6} let E = {3, 4, 5, 6}. What is the complement of E?",
       "c": [
         "{1, 2}",
@@ -6889,7 +6889,7 @@
       "e": "Tama: {1, 2}."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Find the slope of the line perpendicular to the line whose parametric equations are given x = 3 + 4t and y = 5 – 12t.",
       "c": [
         "1/3",
@@ -6901,7 +6901,7 @@
       "e": "Tama: m = −3 → perpendicular slope = 1/3."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A corner of land is 35 meters on one street and 25 meters on the other street, the angle between the two lines of the streets being 82°25′. The other two lines of the lot are respectively perpendicular to the lines of the streets. What is the worth of the lot at P5800 per square meter?",
       "c": [
         "P6,508,890",
@@ -6913,7 +6913,7 @@
       "e": "Tama: P4,405,738 (tugma sa ≈ 759.6 m² × 5,800)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A two-meter square gate is placed on water whose upper side is on the water surface. At what depth from the water surface must be a horizontal line be drawn so that the hydrostatic force of the two portions of the gate will be equal?",
       "c": [
         "0.5 m",
@@ -6925,7 +6925,7 @@
       "e": "Tama: 0.707 m (flag: nakasalalay sa size ng gate sa orig na tanong)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A company is considering two alternatives with regards to an equipment which it needs. Alternative A: Purchase cost P700,000, Economic life 10 years, Salvage value P100,000, Daily operating cost P500. Alternative B: Rental at P1,700.00 per day. At 18% interest rate, how many days per year must the equipment be used so that alternative A will be equally economical as Alternative B?",
       "c": [
         "127 days",
@@ -6937,7 +6937,7 @@
       "e": "Tama: d = 151,507 / 1,200 ≈ 127 days."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "It is now between 3 and 4 o'clock and twenty minutes the minute hand will be as much as the hour-hand as it is now behind it. What is the time now?",
       "c": [
         "3:06.36",
@@ -6949,7 +6949,7 @@
       "e": "Tama: 3:06.36."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A BSME student has drawn two chords XY and YZ in a circle with radius 12 cm. If the angle between the chords (∠XYZ) is 108.38°, find the length of the arc XYZ.",
       "c": [
         "30 cm",
@@ -6961,7 +6961,7 @@
       "e": "Tama: 143.24° → s = 30 cm."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "At 15.6°C, the product of combustion volume is 8 m³ per pound of fuel. If temperature of flue gas produced is 300°C, find the volume of flue gas.",
       "c": [
         "11.88 m³",
@@ -6973,7 +6973,7 @@
       "e": "Tama: V2 = 15.88 m³."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "In a dump truck, a spring with a natural length of 8 cm is stretched by 2 cm by applying a force of 24 N. Find the maximum force needed in stretching the spring from 12 cm to 19 cm using integral calculus.",
       "c": [
         "160 N",
@@ -6985,7 +6985,7 @@
       "e": "Tama (ayon sa circle): 180 N. Flag: walang match sa kalkulasyon."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "From the third-floor window of a building, the angle of depression of an object on the ground is 35°58′, while from a sixth floor window, 12 m above the first point of observation the angle is 58°35′. How far is the object from the building?",
       "c": [
         "15.3 m",
@@ -6997,7 +6997,7 @@
       "e": "Tama: d = 13.2 m."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The JRF corporation manufactures bookcases that sales for P68.00 each. It costs JRF corporation P35,000.00 per year to operate its plant. The sum includes rentals, depreciation charges on equipment, and salary payments. If the cost to produce one bookcase is P50.00, how many bookcases must be sold each year for the corporation to avoid taking a loss?",
       "c": [
         "539 Bookcases",
@@ -7009,7 +7009,7 @@
       "e": "Tama: 1,945."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A 56 lbs acrobat is attached to the end of a 42 ft hanging rope that weighs 0.31 lb/ft. The acrobat climbs from the bottom to the top of the rope. Find the average force exerted by the acrobat in climbing the rope.",
       "c": [
         "52.51 lbs",
@@ -7021,7 +7021,7 @@
       "e": "Tama: 62.51 lbs."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The management of a certain company deposits P1,500.00 for each of its employees in a retirement fund at the end of each year for the next 12 years. How much is each employee's fund at the end of 12 years if it accumulates 8% for the first 8 years and 6% for the last 4 years?",
       "c": [
         "P27,705",
@@ -7033,7 +7033,7 @@
       "e": "Tama: P26,705."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Mr. PME covered a distance of 55 km in 5 hrs by driving his car 40 kph, and by walking the remainder of the way at 5 kph. What part of the total distance did Mr. PME go by car?",
       "c": [
         "7/11",
@@ -7045,7 +7045,7 @@
       "e": "Tama: 48/77."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Using Pappus Theorem, find the volume of the solid formed by rotating the circle x² + y² = 16 about the line x = 6.",
       "c": [
         "1834.96",
@@ -7057,7 +7057,7 @@
       "e": "Tama: V = 1894.96."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The water tank in Calamba Water District can be filled by pipe A in half the time the pipe B can empty the tank. When both pipes are operating, the tank can be filled in 1 hour and 20 minutes. Determine the time, in hours, for pipe A to fill the tank alone.",
       "c": [
         "0.5",
@@ -7069,7 +7069,7 @@
       "e": "Tama: a = 0.67 hr."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "After mixing of gases, the partial pressure of O₂ is 60 KPa and N₂ is 50 KPa. Find the percent volume of O₂.",
       "c": [
         "44.45%",
@@ -7081,7 +7081,7 @@
       "e": "Tama: 60/110 ≈ 54.5% (D)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Determine the value of a such that the following two lines are inconsistent, meaning no intersection. ax + 3y = 3 and 6x + 9y = 7.",
       "c": [
         "1",
@@ -7093,7 +7093,7 @@
       "e": "Tama: a = 2."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A diesel engine compresses air from 101 Kpa at 28°C to 505 Kpa at 130°C. Find the polytropic exponent for this process.",
       "c": [
         "1.221",
@@ -7105,7 +7105,7 @@
       "e": "Tama: n = 1.221 (may heat loss sa cylinder)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Determine the equation of the line by connecting the points of intersection of the circles x² + y² = 25 and x² + y² – 12x – 6y + 35 = 0.",
       "c": [
         "x + y – 8 = 0",
@@ -7117,7 +7117,7 @@
       "e": "Tama: 2x + y − 10 = 0."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The reciprocal of 4 is",
       "c": [
         "0.1",
@@ -7129,7 +7129,7 @@
       "e": "Tama: 1/4 = 0.25."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "factor the expression x² + 7x + 12 as completely as possible",
       "c": [
         "(x + 4)(x + 2)",
@@ -7141,7 +7141,7 @@
       "e": "Tama: (x + 4)(x + 3)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Factor the expression: 2x³ – 2x² – 12x",
       "c": [
         "2x(x – 3)(x + 2)",
@@ -7153,7 +7153,7 @@
       "e": "Tama: 2x(x − 3)(x + 2)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "If A can do the job in x days and B in y days, how long will they finish the job working together?",
       "c": [
         "(x + y)/xy days",
@@ -7165,7 +7165,7 @@
       "e": "Tama: xy/(x + y)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Solve for x: 2x² – y² – 14 = 0 but y = x – 1",
       "c": [
         "x = -5 and x = 3",
@@ -7177,7 +7177,7 @@
       "e": "Tama: x = −5 at x = 3."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which number has three significant figures?",
       "c": [
         "0.0011",
@@ -7189,7 +7189,7 @@
       "e": "Tama: 0.0110 = 3 s.f."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "An urn contains 6 black balls and 5 white balls. What is the probability of getting 1 black and 1 white ball in two consecutive draws from the urn?",
       "c": [
         "0.25",
@@ -7201,7 +7201,7 @@
       "e": "Tama: 0.545 ≈ 0.54."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "If A to the ¾ power equals 20, A equal to:",
       "c": [
         "35.43",
@@ -7213,7 +7213,7 @@
       "e": "Tama: A = 20^(4/3) = 54.29."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Evaluate the integral of (3x² + 9y²) dx dy if the interior limit has an upper limit of 1 and lower limit of 0, and whose outer limit has an upper limit of 2 and lower limit of 0.",
       "c": [
         "50",
@@ -7225,7 +7225,7 @@
       "e": "Tama: 26."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which phenomenon is responsible for the production of a magnetic field around a current-carrying conductor?",
       "c": [
         "Movement of electric charges",
@@ -7237,7 +7237,7 @@
       "e": "✅ **A. Movement of electric charges (Correct):** ang gumagalaw na charge ang nagbubunga ng B-field (Oersted)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following materials is ferromagnetic under ordinary conditions?",
       "c": [
         "Copper",
@@ -7249,7 +7249,7 @@
       "e": "✅ **C. Iron (Correct):** Iron (Fe)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which law states that the algebraic sum of currents entering and leaving a junction is zero?",
       "c": [
         "Kirchhoff's current law",
@@ -7261,7 +7261,7 @@
       "e": "✅ **A. Kirchhoff's current law (Correct):** KCL, Σ I = 0 sa junction."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which law states that a changing magnetic flux through a circuit induces an electromotive force?",
       "c": [
         "Coulomb's law",
@@ -7273,7 +7273,7 @@
       "e": "✅ **C. Faraday's law of electromagnetic induction (Correct):** Faraday's law."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which law states that the induced electromotive force opposes the change in magnetic flux that produced it?",
       "c": [
         "Lenz's law",
@@ -7285,7 +7285,7 @@
       "e": "✅ **A. Lenz's law (Correct):** Lenz's law."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which device operates on the principle of electromagnetic induction to change AC voltage levels?",
       "c": [
         "Rectifier",
@@ -7297,7 +7297,7 @@
       "e": "✅ **D. Transformer (Correct):** Transformer, EM induction."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which law states that the angle of incidence is equal to the angle of reflection?",
       "c": [
         "Law of reflection",
@@ -7309,7 +7309,7 @@
       "e": "✅ **A. Law of reflection (Correct):** Law of reflection."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which phenomenon explains the separation of white light into its component colors by a prism?",
       "c": [
         "Interference",
@@ -7321,7 +7321,7 @@
       "e": "✅ **C. Dispersion (Correct):** Dispersion."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which visible color has the shortest wavelength?",
       "c": [
         "Red",
@@ -7333,7 +7333,7 @@
       "e": "✅ **B. Violet (Correct):** Violet."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which visible color has the longest wavelength?",
       "c": [
         "Blue",
@@ -7345,7 +7345,7 @@
       "e": "✅ **C. Red (Correct):** Red."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which optical device uses total internal reflection to transmit light over long distances?",
       "c": [
         "Optical fiber",
@@ -7357,7 +7357,7 @@
       "e": "✅ **A. Optical fiber (Correct):** Optical fiber."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which lens is commonly used to correct myopia or nearsightedness?",
       "c": [
         "Convex lens",
@@ -7369,7 +7369,7 @@
       "e": "✅ **D. Concave lens (Correct):** Concave lens."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which thermodynamic property represents the heat required to raise the temperature of a unit mass of a substance by one degree under specified conditions?",
       "c": [
         "Latent heat",
@@ -7381,7 +7381,7 @@
       "e": "✅ **C. Specific heat capacity (Correct):** Specific heat capacity."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which type of heat transfer occurs during a phase change at constant temperature and pressure?",
       "c": [
         "Latent heat transfer",
@@ -7393,7 +7393,7 @@
       "e": "✅ **A. Latent heat transfer (Correct):** Latent heat transfer."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which law describes heat conduction through a material?",
       "c": [
         "Newton's law of cooling",
@@ -7405,7 +7405,7 @@
       "e": "✅ **D. Fourier's law (Correct):** Fourier's law."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which law describes the total radiant emissive power of an ideal blackbody?",
       "c": [
         "Charles's law",
@@ -7417,7 +7417,7 @@
       "e": "✅ **C. Stefan-Boltzmann law (Correct):** Stefan-Boltzmann law."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which device commonly uses ultrasonic waves to measure distance or detect objects?",
       "c": [
         "Thermocouple",
@@ -7429,7 +7429,7 @@
       "e": "✅ **C. Sonar (Correct):** Sonar."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which phenomenon produces periodic variations in loudness when two sound waves of slightly different frequencies interfere?",
       "c": [
         "Beats",
@@ -7441,7 +7441,7 @@
       "e": "✅ **A. Beats (Correct):** Beats."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which property of a sound is primarily responsible for distinguishing two musical instruments playing the same note at similar loudness?",
       "c": [
         "Frequency",
@@ -7453,7 +7453,7 @@
       "e": "✅ **D. Timbre (Correct):** Timbre."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What happens to the perceived frequency of sound when its source approaches a stationary observer?",
       "c": [
         "It decreases.",
@@ -7465,7 +7465,7 @@
       "e": "✅ **B. It increases. (Correct):** Increases (Doppler effect)."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which material is generally more effective for absorbing sound within a room?",
       "c": [
         "Polished concrete",
@@ -7477,7 +7477,7 @@
       "e": "✅ **D. Porous acoustic foam (Correct):** Porous acoustic foam."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which property of a sound wave primarily determines its perceived pitch?",
       "c": [
         "Amplitude",
@@ -7489,7 +7489,7 @@
       "e": "✅ **C. Frequency (Correct):** Frequency."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which property is most directly related to the loudness of a sound?",
       "c": [
         "Sound intensity",
@@ -7501,7 +7501,7 @@
       "e": "✅ **A. Sound intensity (Correct):** Sound intensity."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the point of zero displacement in an ideal standing wave called?",
       "c": [
         "Node",
@@ -7513,7 +7513,7 @@
       "e": "✅ **A. Node (Correct):** Node."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What is the distance between two successive crests of a periodic wave called?",
       "c": [
         "Amplitude",
@@ -7525,7 +7525,7 @@
       "e": "✅ **D. Wavelength (Correct):** Wavelength."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which wave property represents the number of complete oscillations per unit time?",
       "c": [
         "Amplitude",
@@ -7537,7 +7537,7 @@
       "e": "✅ **B. Frequency (Correct):** Frequency."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What happens when two waves overlap in the same region of a medium?",
       "c": [
         "Reflection",
@@ -7549,7 +7549,7 @@
       "e": "✅ **C. Interference (Correct):** Interference."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which phenomenon occurs when a wave bends around an obstacle or spreads through an opening?",
       "c": [
         "Diffraction",
@@ -7561,7 +7561,7 @@
       "e": "✅ **A. Diffraction (Correct):** Diffraction."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The bending of a wave due to a change in its propagation speed when entering another medium is called:",
       "c": [
         "Interference",
@@ -7573,7 +7573,7 @@
       "e": "✅ **D. Refraction (Correct):** Refraction."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which unit measures absorbed radiation dose?",
       "c": [
         "Gray",
@@ -7585,7 +7585,7 @@
       "e": "✅ **A. Gray (Correct):** Gray."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which radiation protection principle involves keeping exposure as low as reasonably achievable?",
       "c": [
         "Pascal principle",
@@ -7597,7 +7597,7 @@
       "e": "✅ **D. ALARA principle (Correct):** ALARA."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which of the following is primarily responsible for energy production in the Sun?",
       "c": [
         "Nuclear fission",
@@ -7609,7 +7609,7 @@
       "e": "✅ **B. Nuclear fusion (Correct):** Nuclear fusion. (Walang circle sa scan, pero B ang tama.)"
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which type of radioactive emission consists of helium nuclei?",
       "c": [
         "Beta radiation",
@@ -7621,7 +7621,7 @@
       "e": "✅ **B. Alpha radiation (Correct):** Alpha radiation."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which type of electromagnetic radiation is emitted from an unstable atomic nucleus?",
       "c": [
         "Alpha radiation",
@@ -7633,7 +7633,7 @@
       "e": "✅ **C. Gamma radiation (Correct):** Gamma radiation."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which molecule exhibits a linear molecular geometry?",
       "c": [
         "Water",
@@ -7645,7 +7645,7 @@
       "e": "✅ **B. Carbon dioxide (Correct):** Carbon dioxide."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which molecule has a tetrahedral molecular geometry?",
       "c": [
         "Carbon dioxide",
@@ -7657,7 +7657,7 @@
       "e": "✅ **C. Methane (Correct):** Methane."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "The VSEPR theory is primarily used to predict:",
       "c": [
         "Molecular geometry",
@@ -7669,7 +7669,7 @@
       "e": "✅ **A. Molecular geometry (Correct):** Molecular geometry."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Why does a floating body remain in equilibrium on the surface of a liquid?",
       "c": [
         "Its density must be zero",
@@ -7681,7 +7681,7 @@
       "e": "✅ **C. The buoyant force balances its weight (Correct):** Buoyant force = weight."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What happens to the Reynolds number of a fluid flowing through a pipe when its mean velocity increases while other relevant properties remain constant?",
       "c": [
         "It decreases",
@@ -7693,7 +7693,7 @@
       "e": "✅ **B. It increases (Correct):** It increases."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "What happens when the pressure at the surface of a liquid falls below its vapor pressure at the prevailing temperature?",
       "c": [
         "The liquid necessarily freezes",
@@ -7705,7 +7705,7 @@
       "e": "✅ **C. Vaporization may occur. (Correct):** Vaporization may occur."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which fluid mechanics principle is primarily applied in the design of hydraulic presses?",
       "c": [
         "Bernoulli's principle",
@@ -7717,7 +7717,7 @@
       "e": "✅ **C. Pascal's principle (Correct):** Pascal's principle."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which phenomenon involves the formation and collapse of vapor bubbles in a liquid due to local pressure changes?",
       "c": [
         "Laminarization",
@@ -7729,7 +7729,7 @@
       "e": "✅ **B. Cavitation (Correct):** Cavitation."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which approach describes fluid properties at fixed locations in space?",
       "c": [
         "Eulerian approach",
@@ -7741,7 +7741,7 @@
       "e": "✅ **A. Eulerian approach (Correct):** Eulerian."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which equation describes the motion of a viscous Newtonian fluid?",
       "c": [
         "Ideal gas equation",
@@ -7753,7 +7753,7 @@
       "e": "✅ **D. Navier-Stokes equation (Correct):** Navier-Stokes."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which dimensionless parameter is used to classify compressible flow according to the ratio of flow velocity to the local speed of sound?",
       "c": [
         "Reynolds number",
@@ -7765,7 +7765,7 @@
       "e": "✅ **B. Mach number (Correct):** Mach number."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which principle relates pressure, velocity, and elevation along a streamline for steady, incompressible, inviscid flow?",
       "c": [
         "Pascal's principle",
@@ -7777,7 +7777,7 @@
       "e": "✅ **C. Bernoulli's principle (Correct):** Bernoulli's principle."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which fluid property is responsible for the tendency of a liquid surface to minimize its surface area?",
       "c": [
         "Vapor pressure",
@@ -7789,7 +7789,7 @@
       "e": "✅ **C. Surface tension (Correct):** Surface tension."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which phenomenon describes the rise or fall of a liquid in a narrow tube due to surface tension and adhesive forces?",
       "c": [
         "Capillary action",
@@ -7801,7 +7801,7 @@
       "e": "✅ **A. Capillary action (Correct):** Capillary action."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "A rigid vessel contains a gas that is heated. Which boundary condition applies to the vessel?",
       "c": [
         "Constant pressure",
@@ -7813,7 +7813,7 @@
       "e": "✅ **C. Constant volume (Correct):** Constant volume."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "For an ideal gas undergoing a reversible adiabatic process, which property remains constant?",
       "c": [
         "Enthalpy",
@@ -7825,7 +7825,7 @@
       "e": "✅ **C. Entropy (Correct):** Entropy."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which property represents the mass fraction of vapor in a saturated liquid-vapor mixture?",
       "c": [
         "Relative humidity",
@@ -7837,7 +7837,7 @@
       "e": "✅ **B. Quality (Correct):** Quality."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which combined loading condition is commonly experienced by a rotating transmission shaft?",
       "c": [
         "Pure axial compression only",
@@ -7849,7 +7849,7 @@
       "e": "✅ **B. Bending and torsion (Correct):** Bending and torsion."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "In a two-dimensional stress state, the maximum in-plane shear stress occurs on planes oriented how many degrees from the principal planes?",
       "c": [
         "15°",
@@ -7861,7 +7861,7 @@
       "e": "✅ **D. 45° (Correct):** 45°."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which term describes the extreme normal stresses acting on planes where shear stress vanishes?",
       "c": [
         "Equivalent stresses",
@@ -7873,7 +7873,7 @@
       "e": "✅ **B. Principal stresses (Correct):** Principal stresses."
     },
     {
-      "subject": "MESL",
+      "subject": "MATH",
       "q": "Which term describes the ratio of effective column length to its least radius of gyration?",
       "c": [
         "Slenderness ratio",
