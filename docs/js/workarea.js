@@ -435,7 +435,7 @@ function wbSurface(c, k, zoom) {
   const x = c.getContext('2d', { alpha: false }), ink = mk(), ix = ink.getContext('2d'), base = mk(), bx = base.getContext('2d', { alpha: false }), touches = new Map();
   let rink = null, rx = null, remKey = '';
   let V = null, H = PADH, live = null, tip = [], pan = null, pinch = null, before = null, textAt = null, raf = 0;
-  let rect = null, allDirty = true, dirty = null, lastLB = null, liveSent = 0, lbW = null;     // cached layout rect · dirty-rect painting
+  let rect = null, allDirty = true, dirty = null, lastLB = null, liveSent = 0, lbW = null, liveT0 = 0, liveDid = false;     // cached layout rect · dirty-rect painting
   let sel = [], lasso = null, drag = null, selUI = null, rest = null, ring = null, gest = null, gestT = 0;
   const hold = { t: 0, x: 0, y: 0 };
 
@@ -698,14 +698,16 @@ function wbSurface(c, k, zoom) {
     if (wbIsInk(t) || t === 'hl') s.sm = Math.round(WB.smooth * 100) / 100;
     if (wbIsShape(t) && WB.dashShapes) s.d = 1;
     if ((t === 'pen' || t === 'pencil') && e.pointerType === 'pen' && e.pressure > 0) p.push(Math.round(e.pressure * 100) / 100);
-    live = s; tip = []; lastLB = null; lbW = null; (padSt[k] = padSt[k] || []).push(s);
+    live = s; tip = []; lastLB = null; lbW = null; liveT0 = performance.now(); liveDid = false; (padSt[k] = padSt[k] || []).push(s);
     if (t === 'er') { world(); wbDraw(ix, s); inkChanged([p[0], p[1], p[0], p[1]], s.w * V.s * dpr()) }
     if (wbIsInk(t)) { hold.x = e.clientX; hold.y = e.clientY; clearHold(); hold.t = setTimeout(snapNow, 400) }
     markLive(); return true;
   }
   function shareLive(force) {
     if (!wbHook || !wbHook.live || !wbShared(k) || !live) return;
-    const n = performance.now(); if (force || n - liveSent > 280) { liveSent = n; wbHook.live(k, live) }
+    const n = performance.now();
+    if (n - liveT0 < 500) return;                                    // short strokes (handwriting) are never sent live: the finished stroke covers them
+    if (force || n - liveSent > 600) { liveSent = n; liveDid = true; wbHook.live(k, live) }
   }
   function extend(e, shift) {
     const t = tool();
@@ -736,7 +738,8 @@ function wbSurface(c, k, zoom) {
   }
   function cancel() {
     clearHold(); textAt = null; if (before) padSt[k] = before;
-    live = null; tip = []; before = null; pan = null; lasso = null; drag = null; rest = null; full();
+    if (liveDid && wbHook && wbHook.live && wbShared(k)) wbHook.live(k, null);        // a cancelled stroke never commits
+    liveDid = false; live = null; tip = []; before = null; pan = null; lasso = null; drag = null; rest = null; full();
   }
   function finish() {
     clearHold();
@@ -758,7 +761,7 @@ function wbSurface(c, k, zoom) {
       if (live || now.length !== before.length) { if (live && live.t !== 'er' && now.length === before.length + 1) appended = live; wbCommit(k, now.slice(), before) } else padSt[k] = before;
     }
     const was = live; live = null; tip = []; before = null; pan = null; lastLB = null;
-    if (was && wbHook && wbHook.live && wbShared(k)) wbHook.live(k, null);
+    liveDid = false;                                                   // the committed ink replaces the partner's live copy, so no clearing write
     if (calcH() !== H) refresh();
     else if (appended) {                                              // draw just the finished stroke: no full redraw on pen-up
       world(); wbDraw(ix, appended); inkChanged(wbBounds(appended), strokePad(appended));
@@ -1058,11 +1061,11 @@ function wbGrip(g, surf, k) {
   const set = h => { wbHts[k] = Math.round(Math.max(220, Math.min(2400, h))); if (!raf) raf = requestAnimationFrame(() => { raf = 0; surf.refresh() }) };
   g.onpointerdown = e => { e.preventDefault(); try { g.setPointerCapture(e.pointerId) } catch (_) { } padDown = { id: 'grip', type: 'grip' }; st = { y: e.clientY, h: surf.state().H, k: PADW / c.clientWidth }; g.classList.add('on') };
   g.onpointermove = e => { if (st) set(st.h + (e.clientY - st.y) * st.k) };
-  g.onpointerup = g.onpointercancel = () => { if (!st) return; st = null; padDown = null; g.classList.remove('on'); wbMark(k); if (padLater) { padLater = false; setTimeout(draw, 0) } };
-  g.ondblclick = () => { delete wbHts[k]; wbMark(k); surf.refresh() };
+  g.onpointerup = g.onpointercancel = () => { if (!st) return; st = null; padDown = null; g.classList.remove('on'); wbMark(k, true); if (padLater) { padLater = false; setTimeout(draw, 0) } };
+  g.ondblclick = () => { delete wbHts[k]; wbMark(k, true); surf.refresh() };
   g.onkeydown = e => {
     if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault();
-    set(surf.state().H + (e.key === 'ArrowDown' ? 1 : -1) * (e.shiftKey ? 160 : 40)); wbMark(k);
+    set(surf.state().H + (e.key === 'ArrowDown' ? 1 : -1) * (e.shiftKey ? 160 : 40)); wbMark(k, true);
   };
 }
 document.addEventListener('selectstart', e => { const t = e.target, n = t && (t.nodeType === 1 ? t : t.parentElement); if (document.body.classList.contains('padon') && !(n && n.closest('input,textarea'))) e.preventDefault() });

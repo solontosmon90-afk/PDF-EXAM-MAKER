@@ -48,20 +48,26 @@ async function init(){
 if(!USE_FB){await LDB.open();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 user={uid:'local',email:'',isAnonymous:true};me='local';myName=localStorage.getItem('rq_name_local')||'Me';asked=true;view='home';listen();render();return}
 try{const A=await import(U+'firebase-app.js');fs=await import(U+'firebase-firestore.js');const app=A.initializeApp(FIREBASE_CONFIG);AU=await import(U+'firebase-auth.js');AUTH=AU.getAuth(app);try{DB=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentSingleTabManager()})})}catch(e){DB=fs.getFirestore(app)}}catch(e){$.textContent='Couldn’t load Firebase. Check your internet.';return}
-AU.onAuthStateChanged(AUTH,u=>{user=u;un.forEach(f=>f());un=[];resOk=false;ssStop();if(btUn){btUn();btUn=null}if(snUn){snUn();snUn=null}snList=[];bat=null;btMine=null;cur=null;profs={};nbN=null;nbLd=0;prof=JSON.parse(JSON.stringify(defP));if(!u){sets=[];results={};mine={};view='login';render();return}
+AU.onAuthStateChanged(AUTH,u=>{user=u;if(pDirty)flushP();pDirty=false;pLast='';clearTimeout(pTimer);pTimer=0;fmOn=false;un.forEach(f=>f());un=[];resOk=false;ssStop();if(btUn){btUn();btUn=null}if(snUn){snUn();snUn=null}snList=[];bat=null;btMine=null;cur=null;profs={};nbN=null;nbLd=0;prof=JSON.parse(JSON.stringify(defP));if(!u){sets=[];results={};mine={};view='login';render();return}
 me=u.uid;myName=localStorage.getItem('rq_name_'+me)||'';asked=false;
 if(['login','setup','quiz','res','fc','ed','bt','btr','cp','nb'].includes(view))view='home';listen();render()})}
 const perm=e=>{if(USE_FB&&e&&e.code==='permission-denied'){$.innerHTML='<h2>Not allowed</h2><p>This account isn’t on the allowed list.</p><button class="b" onclick="logout()">Sign out</button>';return}err(e)};
 function listen(){un.push(fs.onSnapshot(fs.collection(DB,'sets'),s=>{sets=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));if(cur){const f=sets.find(x=>x.id===cur.id);if(f)cur=f;else if(['setup','quiz','res','fc','ed'].includes(view)){cur=null;view='home';render();return}}draw()},perm));
-un.push(fs.onSnapshot(fs.collection(DB,'results'),s=>{results={};names={};s.docs.forEach(d=>{const x=d.data();results[d.id]=x.p||{};names[d.id]={name:x.name};profs[d.id]=x.pf||{}});mine=results[me]||{};prof=Object.assign(JSON.parse(JSON.stringify(defP)),profs[me]||{});resOk=true;nameSync(s);applyUI();draw()},perm));
-un.push(fs.onSnapshot(fs.collection(DB,'battles'),s=>{bats=s.docs.map(d=>({id:d.id,...d.data()})).filter(b=>b.ts>Date.now()-864e5).sort((a,b)=>b.ts-a.ts);if(bat&&bat.b&&bat.b.mode==='solve'){const nb=bats.find(x=>x.id===bat.id);if(nb){bat.b=nb;ssSync()}}draw()},perm));
-un.push(fs.onSnapshot(fs.collection(DB,'formulas'),s=>{cfm=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));fmErr=false;fmDraw()},()=>{fmErr=true;cfm=[];fmDraw()}))}
+un.push(fs.onSnapshot(fs.collection(DB,'results'),s=>{results={};names={};s.docs.forEach(d=>{const x=d.data();results[d.id]=x.p||{};names[d.id]={name:x.name};profs[d.id]=x.pf||{}});if(!pDirty){mine=results[me]||{};prof=Object.assign(JSON.parse(JSON.stringify(defP)),profs[me]||{})}resOk=true;nameSync(s);applyUI();draw()},perm));
+const onBats=s=>{bats=s.docs.map(d=>({id:d.id,...d.data()})).filter(b=>b.ts>Date.now()-864e5).sort((a,b)=>b.ts-a.ts);if(bat&&bat.b&&bat.b.mode==='solve'){const nb=bats.find(x=>x.id===bat.id);if(nb){bat.b=nb;ssSync()}}draw()};
+/* a server-side date filter: stale rooms are never downloaded (falls back to the plain collection if the query is refused) */
+/* the offline LDB shim has no query() / where(), so use the plain collection there */
+const bq=fs.query&&fs.where?fs.query(fs.collection(DB,'battles'),fs.where('ts','>',Date.now()-864e5)):fs.collection(DB,'battles');
+let bu=fs.onSnapshot(bq,onBats,()=>{bu=fs.onSnapshot(fs.collection(DB,'battles'),onBats,perm)});un.push(()=>bu());
+}
+let fmOn=false;
+function fmListen(){if(fmOn||!USE_FB||!fs||!user)return;fmOn=true;un.push(fs.onSnapshot(fs.collection(DB,'formulas'),s=>{cfm=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));fmErr=false;fmDraw()},()=>{fmErr=true;cfm=[];fmDraw()}))}
 function fmDraw(){if(view==='fm')render();else draw()}
 function nameSync(s){const d=s.docs.find(x=>x.id===me),mn=d&&d.data().name,k='rq_name_'+me;
 if(mn){if(mn!==myName){myName=mn;try{localStorage.setItem(k,mn)}catch(e){}}}
-else if(!myName&&!asked&&!s.metadata.fromCache){asked=true;const keep=n=>{myName=(String(n||'').trim()||(USE_FB?user.email.split('@')[0]:'Me')).slice(0,30);try{localStorage.setItem(k,myName)}catch(e){}saveP();draw()};
+else if(!myName&&!asked&&!s.metadata.fromCache){asked=true;const keep=n=>{myName=(String(n||'').trim()||(USE_FB?user.email.split('@')[0]:'Me')).slice(0,30);try{localStorage.setItem(k,myName)}catch(e){}saveP(1);draw()};
 keep('');if(USE_FB){const uid=me;ask('Your name?',myName).then(n=>{if(n&&n.trim()&&me===uid)keep(n)})}}}
-async function rename(){const n=await ask('Your name?',myName);if(n&&n.trim()){myName=n.trim().slice(0,30);try{localStorage.setItem('rq_name_'+me,myName)}catch(e){}saveP();render()}}
+async function rename(){const n=await ask('Your name?',myName);if(n&&n.trim()){myName=n.trim().slice(0,30);try{localStorage.setItem('rq_name_'+me,myName)}catch(e){}saveP(1);render()}}
 function login(){return `<h2>Reviewer Quiz</h2><p><small>Sign in with the email and password you were given.</small></p><input id="em" type="email" placeholder="Email" autocomplete="username"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button class="b p" onclick="doLogin()">Sign in</button><p id="le" style="color:var(--badt)"></p>`}
 async function doLogin(){const e=document.getElementById('em').value.trim(),p=document.getElementById('pw').value;try{await AU.signInWithEmailAndPassword(AUTH,e,p)}catch(x){document.getElementById('le').textContent='Sign-in failed. Check your email and password.'}}
 function logout(){view='login';AU.signOut(AUTH)}
@@ -71,7 +77,7 @@ async function loadStarter(){let t=Date.now();for(const f of ['data/terms_all.js
 addEventListener('online',()=>draw());addEventListener('offline',()=>draw());
 function draw(){if(padDown){padLater=true;return}const a=document.activeElement;if(view==='home'&&a&&a.id==='hq'){orgRedraw();return}if(!['imp','login','sr','fm','ed','pv','fa','bx','ss'].includes(view))render()}
 let lastSk='',homeY=0;
-function render(){const y0=window.scrollY;if((view==='quiz'||view==='res')&&!(cur&&mine[cur.id]))view=cur?'setup':'home';if(view!=='quiz'&&tmr){clearInterval(tmr);tmr=0}if(view!=='bxq'&&bxTmr){clearInterval(bxTmr);bxTmr=0}$.innerHTML=({home,imp,setup,quiz,res,login,cfg,fc,sr,fm,ed,store,bt:btv,btr,cp:cpv,ss:ssv,ssr:ssrv,pv,fa,st:stv,bx:bxs,bxq,bxr,nb:nbv})[view]();padInit();{const sk=view+'|'+(view==='ss'?(bat&&bat.b?bat.b.idx:''):['quiz','setup','res'].includes(view)?(cur?cur.id:'')+'|'+i+'|'+grid:'');if(sk!==lastSk){if(lastSk.startsWith('home|'))homeY=y0;lastSk=sk;window.scrollTo(0,view==='home'?homeY:0)}}
+function render(){const y0=window.scrollY;if((view==='quiz'||view==='res')&&!(cur&&mine[cur.id]))view=cur?'setup':'home';if(view!=='quiz'&&tmr){clearInterval(tmr);tmr=0}if(view!=='bxq'&&bxTmr){clearInterval(bxTmr);bxTmr=0}if(view==='fm'||view==='fa')fmListen();if(view==='nb'&&nbTab==='shared')snListen();else if(snUn)snStop();$.innerHTML=({home,imp,setup,quiz,res,login,cfg,fc,sr,fm,ed,store,bt:btv,btr,cp:cpv,ss:ssv,ssr:ssrv,pv,fa,st:stv,bx:bxs,bxq,bxr,nb:nbv})[view]();padInit();{const sk=view+'|'+(view==='ss'?(bat&&bat.b?bat.b.idx:''):['quiz','setup','res'].includes(view)?(cur?cur.id:'')+'|'+i+'|'+grid:'');if(sk!==lastSk){if(lastSk.startsWith('home|'))homeY=y0;lastSk=sk;window.scrollTo(0,view==='home'?homeY:0)}}
 try{const nv=document.getElementById('nav'),nh=navHtml();nv.innerHTML=nh;nv.style.display=nh?'flex':'none';document.body.classList.toggle('hasnav',!!nh);
 if(lastV!==view){lastV=view;$.classList.remove('vin');void $.offsetWidth;$.classList.add('vin')}}catch(e){}}
 let lastV='';
@@ -86,7 +92,15 @@ function sess(s,p){const key=[s.id,s.v||0,s.ts,p.s,p.o,p.sub?p.sub.join():'',p.o
 const r=sessBuild(s,p);sessMemo.set(key,r);if(sessMemo.size>8)sessMemo.delete(sessMemo.keys().next().value);return r}
 function sessBuild(s,p){const qs=Q(s),r=rng(p.s);let o=p.sub?p.sub.slice():[...qs.keys()];if(p.o.includes('q'))shuf(o,r);if(p.ord)o=p.ord.slice();
 const perm=qs.map(q=>{let ix=[0,1,2,3].filter(j=>q.c[j]);if(p.o.includes('c'))shuf(ix,r);return ix});return{qs,o,perm}}
-async function saveP(){if(!resOk)return;try{await fs.setDoc(fs.doc(DB,'results',me),{name:myName,p:mine,pf:prof})}catch(e){err(e)}}
+/* The results doc holds ALL your progress + history, and every signed-in user's listener re-reads it whenever it changes.
+   So instead of one write per answer: writes are coalesced (at most one per 30 s), skipped when nothing changed, and flushed
+   straight away for important moments (saveP(1)) and when the tab is hidden / closed. */
+let pTimer=0,pDirty=false,pLast='';
+function saveP(now){if(!resOk)return;pDirty=true;if(now===1){flushP();return}if(!pTimer)pTimer=setTimeout(flushP,30000)}
+async function flushP(){clearTimeout(pTimer);pTimer=0;if(!pDirty||!resOk)return;
+const body={name:myName,p:mine,pf:prof},j=JSON.stringify(body);if(j===pLast){pDirty=false;return}
+pLast=j;pDirty=false;try{await fs.setDoc(fs.doc(DB,'results',me),body)}catch(e){pLast='';pDirty=true;err(e)}}
+addEventListener('pagehide',()=>{if(pDirty)flushP()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&pDirty)flushP()});
 function parse(t){const qs=[];let q=null,mode='q',last=0;
 for(const raw of t.replace(/\r/g,'').split('\n')){const l=raw.trim();if(!l||/^Page \d+$/i.test(l))continue;
 let m=l.match(/^(\d+)\.\s+(.*)/);if(m){q={q:m[2],c:['','','',''],a:null,e:''};qs.push(q);mode='q';continue}
@@ -107,7 +121,7 @@ function cdCard(){const c=examCd(),big=c.d===0?'Today!':c.d,sub=c.d===0?'Good lu
 /* ===== Daily goal ===== */
 const todayS=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 function dgInc(){const t=todayS();if(prof.dd!==t){prof.dd=t;prof.dc=0}prof.dc=(prof.dc||0)+1;const g=prof.dg||50;if(prof.dc===g){toast('🎯 Daily goal reached! +25 coins');gain(25);if(on('fireworks'))fireworks();else confetti()}}
-async function setGoal(){const v=parseInt(await ask('Daily goal: how many questions per day?',prof.dg||50),10);if(v>0&&v<=1000){prof.dg=v;saveP();render()}}
+async function setGoal(){const v=parseInt(await ask('Daily goal: how many questions per day?',prof.dg||50),10);if(v>0&&v<=1000){prof.dg=v;saveP(1);render()}}
 function goalCard(){const g=prof.dg||50,c=prof.dd===todayS()?(prof.dc||0):0,pc=Math.min(100,Math.round(100*c/g)),tot=sets.reduce((a,x)=>a+(x.n||0),0),dl=examCd().d,need=dl>0&&tot?Math.ceil(tot/dl):0;
 return `<div class="card" style="cursor:default"><div class="sh" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b>${c>=g?'✅ Daily goal done':'🎯 Daily goal'}</b><small>${c} / ${g} today</small></div><div class="pbar"><i style="width:${pc}%"></i></div><div class="row" style="align-items:center;margin-top:6px"><small style="flex:1">${need?need+' a day covers all '+tot+' questions before the exam':'Questions you answer count toward your goal'}</small><button class="b" style="flex:none;width:auto;margin:0;padding:6px 12px" onclick="setGoal()">Set goal</button></div></div>`}
 
@@ -118,7 +132,7 @@ const nbDB=()=>new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('n
 async function nbAll(){const d=await nbDB();return new Promise((ok,no)=>{const q=d.transaction('e').objectStore('e').getAll();q.onsuccess=()=>ok(q.result.sort((a,b)=>b.ts-a.ts));q.onerror=()=>no(q.error)})}
 async function nbPut(e){const d=await nbDB();return new Promise((ok,no)=>{const t=d.transaction('e','readwrite');t.objectStore('e').put(e);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
 async function nbRm(id){const d=await nbDB();return new Promise((ok,no)=>{const t=d.transaction('e','readwrite');t.objectStore('e').delete(id);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
-async function nbOpen(){try{nbList=await nbAll()}catch(e){nbList=[]}nbN=nbList.length;nbSel=new Set(nbList.map(e=>e.id));nbTab='mine';snListen();view='nb';render()}
+async function nbOpen(){try{nbList=await nbAll()}catch(e){nbList=[]}nbN=nbList.length;nbSel=new Set(nbList.map(e=>e.id));nbTab='mine';view='nb';render()}
 function nbCard(){if(ui.pad===false&&!nbN)return'';if(nbN===null&&!nbLd){nbLd=1;nbAll().then(l=>{nbN=l.length;if(view==='home')render()}).catch(()=>{nbN=0})}
 return `<button class="card" onclick="nbOpen()"><b>📓 Notebook</b><small style="display:block;opacity:.75">Saved solutions, export as PDF${nbN?' · '+nbN+' saved':''}</small></button>`}
 function nbTog(k){const e=nbList[k];if(nbSel.has(e.id))nbSel.delete(e.id);else nbSel.add(e.id);render()}
@@ -126,15 +140,21 @@ function nbAllSel(){nbSel=nbSel.size===nbList.length?new Set():new Set(nbList.ma
 async function nbDel(k){const e=nbList[k];if(!confirm('Delete this entry from the notebook?'))return;try{await nbRm(e.id);nbList.splice(k,1);nbSel.delete(e.id);nbN=nbList.length}catch(x){alert('Couldn’t delete.')}render()}
 /* shared notebook: shared_notebook/{uid}_{entry} = { uid, name, ts, setTitle, qn, q, ch, ca, a, img } */
 const snId=e=>me+'_'+String(e.id).replace(/[^A-Za-z0-9]/g,'_');
+let snLimit=20,snMore=false;
 function snListen(){if(!USE_FB||!fs||snUn)return;
-snUn=fs.onSnapshot(fs.collection(DB,'shared_notebook'),s=>{snErr=false;snList=s.docs.map(d=>({sid:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));if(view==='nb')render()},()=>{snErr=true;snUn=null;if(view==='nb')render()})}
+snUn=fs.onSnapshot(fs.query&&fs.orderBy&&fs.limit?fs.query(fs.collection(DB,'shared_notebook'),fs.orderBy('ts','desc'),fs.limit(snLimit)):fs.collection(DB,'shared_notebook'),s=>{snErr=false;snList=s.docs.map(d=>({sid:d.id,...d.data()}));snMore=s.docs.length>=snLimit;if(view==='nb')render()},()=>{snErr=true;snUn=null;if(view==='nb')render()})}
+function snStop(){if(snUn){snUn();snUn=null}}
+function snLoadMore(){snLimit+=20;snStop();snListen()}
+/* which of my entries I have shared is remembered locally, so no listener is needed just to draw a badge */
+const snMine=()=>{try{return new Set(JSON.parse(localStorage.getItem('rq_shared_'+me)||'[]'))}catch(e){return new Set()}};
+const snMark=(id,on)=>{const m=snMine();on?m.add(id):m.delete(id);try{localStorage.setItem('rq_shared_'+me,JSON.stringify([...m]))}catch(e){}};
 /* Firestore documents are capped at 1 MB, so long pages are scaled down before sharing */
 function shrinkImg(src,max){if(!src||src.length<=max)return Promise.resolve(src||'');
 return ldImg(src).then(im=>{if(!im)return '';let sc=.8,out=src;for(let n=0;n<5&&out.length>max;n++){const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',.7);sc*=.8}return out.length>max?'':out})}
 async function nbShare(k){const e=nbList[k];if(!e||!needFB())return;toast('Sharing…');
-try{const img=await shrinkImg(e.img,700000);await fs.setDoc(fs.doc(DB,'shared_notebook',snId(e)),{uid:me,name:myName||'Someone',ts:Date.now(),eid:e.id,setTitle:e.setTitle||'',qn:e.qn||0,q:e.q||'',ch:e.ch||[],ca:e.ca||null,a:e.a||null,img});toast('Shared with the group')}
+try{const img=await shrinkImg(e.img,250000);await fs.setDoc(fs.doc(DB,'shared_notebook',snId(e)),{uid:me,name:myName||'Someone',ts:Date.now(),eid:e.id,setTitle:e.setTitle||'',qn:e.qn||0,q:e.q||'',ch:e.ch||[],ca:e.ca||null,a:e.a||null,img});snMark(snId(e),true);toast('Shared with the group');if(view==='nb')render()}
 catch(x){alert('Couldn’t share. Check your connection. If it keeps failing, the Firestore rules need the shared_notebook rule (see the README).')}}
-async function nbUnshare(sid){if(!confirm('Remove this entry from the shared notebook?'))return;try{await fs.deleteDoc(fs.doc(DB,'shared_notebook',sid))}catch(x){alert('Couldn’t remove it.')}}
+async function nbUnshare(sid){if(!confirm('Remove this entry from the shared notebook?'))return;try{await fs.deleteDoc(fs.doc(DB,'shared_notebook',sid));snMark(sid,false)}catch(x){alert('Couldn’t remove it.')}}
 async function snSave(k){const x=snList[k];if(!x)return;try{await nbPut({id:'sh_'+x.sid,ts:Date.now(),setTitle:x.setTitle,qn:x.qn,q:x.q,ch:x.ch,ca:x.ca,a:x.a,img:x.img,from:x.name});nbN=(await nbAll()).length;toast('📓 Saved a copy to your notebook')}catch(e){alert('Couldn’t save a copy on this device.')}}
 function snTog(sid){if(snSel.has(sid))snSel.delete(sid);else snSel.add(sid);render()}
 function snPdf(){nbPdfList(snList.filter(x=>snSel.has(x.sid)))}
@@ -144,13 +164,13 @@ const nbHit=e=>{const q=nbQ.trim().toLowerCase();return !q||[e.setTitle,e.q,e.na
 const nbFind=n=>n>4||nbQ?`<input id="nbq" type="search" placeholder="Search notes…" value="${esc(nbQ)}" oninput="nbSearch(this.value)" style="margin-top:8px">`:'';
 const nbEntry=(e,L2)=>`<p style="margin:8px 0">${esc(e.q)}</p>`+(e.ch||[]).map((t,j)=>`<div style="${L[j]===e.ca?'color:var(--ok);font-weight:700':(L[j]===e.a?'color:var(--bad)':'')}">${L[j]}. ${esc(t)}${L[j]===e.ca?' ✓':''}</div>`).join('')+(e.img?`<img src="${e.img}" alt="Solution" loading="lazy">`:'');
 function nbv(){const n=nbList.length,sbtn='flex:none;width:auto;margin:0;padding:6px 12px';
-const mineShared=new Set(snList.filter(x=>x.uid===me).map(x=>x.sid));
+const mineShared=snMine();
 const head=`<div class="row" style="align-items:center"><button class="b" style="flex:none;width:56px" onclick="view='home';render()">←</button><h2 style="margin:0 0 0 8px">📓 Notebook</h2></div>`+
 (USE_FB?`<div class="row" style="margin-top:8px"><button class="b ${nbTab==='mine'?'p':''}" onclick="nbTab='mine';render()">My notebook</button><button class="b ${nbTab==='shared'?'p':''}" onclick="nbTab='shared';snListen();render()">Shared${snList.length?' ('+snList.length+')':''}</button></div>`:'');
 if(nbTab==='shared'&&USE_FB){
 return head+(snErr?'<p class="note">Couldn’t load shared entries. The Firestore rules may not allow the <b>shared_notebook</b> collection yet (see the README).</p>':`<small>${snList.length} shared by the group</small>`)+
 (snList.length?`<div class="row" style="margin-top:8px"><button class="b p" onclick="snPdf()">📄 Export PDF (${snSel.size})</button><button class="b" onclick="snSel=snSel.size===snList.length?new Set():new Set(snList.map(x=>x.sid));render()">Select all / none</button></div>`:'<p><small>Nothing shared yet. In My notebook, tap “🔗 Share” on a solution.</small></p>')+
-nbFind(snList.length)+snList.map((x,k)=>nbHit(x)?`<div class="card nbc" style="cursor:default"><div class="row" style="align-items:center"><input type="checkbox" style="width:22px;height:22px;margin:0 10px 0 0;padding:0;flex:none" ${snSel.has(x.sid)?'checked':''} onchange="snTog('${x.sid}')"><div style="flex:1"><b>${esc(x.setTitle)} · Q${x.qn}</b><br><small>by ${x.uid===me?'you':esc(x.name)} · ${new Date(x.ts).toLocaleString()}</small></div><button class="b" style="${sbtn}" onclick="snSave(${k})">💾 Save copy</button>${x.uid===me?`<button class="b" style="${sbtn}" onclick="nbUnshare('${x.sid}')">✕</button>`:''}</div>${nbEntry(x)}</div>`:'').join('')}
+nbFind(snList.length)+snList.map((x,k)=>nbHit(x)?`<div class="card nbc" style="cursor:default"><div class="row" style="align-items:center"><input type="checkbox" style="width:22px;height:22px;margin:0 10px 0 0;padding:0;flex:none" ${snSel.has(x.sid)?'checked':''} onchange="snTog('${x.sid}')"><div style="flex:1"><b>${esc(x.setTitle)} · Q${x.qn}</b><br><small>by ${x.uid===me?'you':esc(x.name)} · ${new Date(x.ts).toLocaleString()}</small></div><button class="b" style="${sbtn}" onclick="snSave(${k})">💾 Save copy</button>${x.uid===me?`<button class="b" style="${sbtn}" onclick="nbUnshare('${x.sid}')">✕</button>`:''}</div>${nbEntry(x)}</div>`:'').join('')+(snMore?'<button class="b" onclick="snLoadMore()">Load older entries</button>':'')}
 return head+`<small>${n} saved · stored on this device</small>`+
 (n?`<div class="row" style="margin-top:8px"><button class="b p" onclick="nbPdf()">📄 Export PDF (${nbSel.size})</button><button class="b" onclick="nbAllSel()">Select all / none</button></div>`:'<p><small>Nothing saved yet. While solving a problem, tap “Save to notebook” under the work area.</small></p>')+
 nbFind(n)+nbList.map((e,k)=>nbHit(e)?`<div class="card nbc" style="cursor:default"><div class="row" style="align-items:center"><input type="checkbox" style="width:22px;height:22px;margin:0 10px 0 0;padding:0;flex:none" ${nbSel.has(e.id)?'checked':''} onchange="nbTog(${k})"><div style="flex:1"><b>${esc(e.setTitle)} · Q${e.qn}</b><br><small>${new Date(e.ts).toLocaleString()}${e.from?' · from '+esc(e.from):''}</small></div>${USE_FB?`<button class="b" style="${sbtn}" onclick="nbShare(${k})">${mineShared.has(snId(e))?'🔗 Shared':'🔗 Share'}</button>`:''}<button class="b" style="${sbtn}" onclick="nbDel(${k})">🗑</button></div>${nbEntry(e)}</div>`:'').join('')+(nbQ&&!nbList.some(nbHit)?'<p><small>No matches.</small></p>':'')}
@@ -298,7 +318,7 @@ orgBusy=true;let n=0;for(const s of a){if(!await removeSet(s))break;n++}orgBusy=
 
 function home(){const lv=lvl(prof.xp),a=50*(lv-1)*(lv-1),b=50*lv*lv,pc=Math.max(0,Math.min(100,Math.round(100*(prof.xp-a)/(b-a))));
 const hero=`<div class="hero"><div class="row0"><div><small>Welcome back</small><h1>${esc(myName||'Player')}</h1></div><button class="ic" onclick="togSnd()">${snd?'🔊':'🔇'}</button></div><div class="lv"><span class="badge">Lv ${lv}</span><div class="xpb"><i style="width:${pc}%"></i></div><small>${prof.xp} / ${b} XP</small></div><div class="chips"><span class="chip">🪙 ${prof.cn}</span><span class="chip">🔥 ${prof.ds||0}-day streak</span><span class="chip">🏅 ${prof.bd.length} badges</span><span class="chip">🔁 ${prof.rt||0} retries</span></div></div>`;
-return hero+(USE_FB&&!navigator.onLine?'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>':'')+cdCard()+goalCard()+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+library()+`<p class="ver">Reviewer Quiz v35</p>`}
+return hero+(USE_FB&&!navigator.onLine?'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>':'')+cdCard()+goalCard()+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+library()+`<p class="ver">Reviewer Quiz v36</p>`}
 function imp(){return `<h2>Add questions</h2><div class="row"><label class="b fpick">📄 Upload PDF<br><small>Text PDFs only</small><input type="file" accept="application/pdf,.pdf" onchange="pickFile(this,pdfIn)"></label><label class="b fpick">📋 Upload JSON<br><small>.json quiz file</small><input type="file" accept=".json,application/json" onchange="pickFile(this,jsonIn)"></label></div><input id="n" placeholder="Set name (optional)" value="${esc(impN)}"><textarea id="t" placeholder="Or paste question text or JSON">${esc(impT)}</textarea><button class="b p" onclick="doPreview()">Preview before saving</button><button class="b" onclick="view='home';render()">Cancel</button>`}
 /* clears the input first so choosing the same file again still fires onchange */
 async function pickFile(el,fn){const f=el.files&&el.files[0];el.value='';if(f)await fn(f)}
@@ -331,7 +351,7 @@ try{await net(fs.setDoc(fs.doc(DB,'sets',id),{...rest,title}));cur={...s,title};
 async function del(){const s=cur;if(!s||!confirm('Delete "'+s.title+'" ('+s.n+' questions)'+(USE_FB?' for everyone':'')+'? This can’t be undone.'))return;
 if(!await removeSet(s))return;cur=null;view='home';render();toast('Set deleted')}
 async function removeSet(s){try{await net(fs.deleteDoc(fs.doc(DB,'sets',s.id)))}catch(e){alert('Couldn’t delete: '+(e&&e.message||e)+(USE_FB?'\nCheck that your Firestore rules allow delete on "sets".':''));return false}
-wbForget(s.id+'|');delete mine[s.id];delete prof.h[s.id];delete prof.fl[s.id];saveP();
+wbForget(s.id+'|');delete mine[s.id];delete prof.h[s.id];delete prof.fl[s.id];saveP(1);
 if(bx&&!bx.fin&&bx.items.some(x=>x.sid===s.id)){bx=null;try{localStorage.removeItem('rq_bx')}catch(e){}}
 bats.filter(b=>b.sid===s.id).forEach(b=>fs.deleteDoc(fs.doc(DB,'battles',b.id)).catch(()=>{}));
 sets=sets.filter(x=>x.id!==s.id);ORG.pins=ORG.pins.filter(x=>x!==s.id);orgSave();return true}
@@ -387,7 +407,7 @@ if(p.ord&&a&&ca&&a!==ca&&!live)h+='<div class="ex"><small>↻ Missed. It will be
 h+=`<div class="row" style="margin-top:8px"><button class="b" onclick="flag(${K})">${fg?'🚩 Flagged':'⚑ Flag'}</button>${isEd?`<button class="b" onclick="editQ(${K})">✎ Edit</button>`:''}</div>`;
 return h+(ui.navTop?'':nav)}
 function tick(){const p=cur&&mine[cur.id];if(!p||!p.mk||p.fin||view!=='quiz'){clearInterval(tmr);tmr=0;return}const left=p.mk.t-(Date.now()-p.mk.st)/1000;if(left<=0){finMock();view='res';render();return}const e=document.getElementById('tm');if(e)e.innerHTML='<small>⏱ '+Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0')+' left</small>'}
-function finMock(){const p=mine[cur.id],S=sess(cur,p);let ok=0,g=0,n=0;S.o.forEach(K=>{const a=p.a[K],q=S.qs[K];if(a){n++;if(q.a){g++;if(a===L[S.perm[K].indexOf(L.indexOf(q.a))])ok++;rec(cur.id,K,a===L[S.perm[K].indexOf(L.indexOf(q.a))])}}});p.n=n;p.g=g;p.ok=ok;p.fin=1;prof.mk++;prof.ta+=n;prof.tc+=ok;gain(50+ok*2);day();badges();saveP()}
+function finMock(){const p=mine[cur.id],S=sess(cur,p);let ok=0,g=0,n=0;S.o.forEach(K=>{const a=p.a[K],q=S.qs[K];if(a){n++;if(q.a){g++;if(a===L[S.perm[K].indexOf(L.indexOf(q.a))])ok++;rec(cur.id,K,a===L[S.perm[K].indexOf(L.indexOf(q.a))])}}});p.n=n;p.g=g;p.ok=ok;p.fin=1;prof.mk++;prof.ta+=n;prof.tc+=ok;gain(50+ok*2);day();badges();saveP(1)}
 function fin(){const p=mine[cur.id];if(p.o.includes('x')&&!p.fin){if(!confirm('Finish the mock exam now?'))return;finMock()}view='res';render()}
 function flag(K){const a=prof.fl[cur.id]=prof.fl[cur.id]||[],j=a.indexOf(K);j<0?a.push(K):a.splice(j,1);saveP();render()}
 function editQ(K){edK=K;view='ed';render()}
@@ -435,7 +455,7 @@ function bxPick(n,l){const it=bx.items[n];if(bx.fin||(bx.sheet&&it.a))return;it.
 function bxFin(){if(confirm('Finish the exam now?'))finishExam()}
 function finishExam(){const b=bx;if(!b||b.fin)return;let ok=0,ans=0;const by={};
 b.items.forEach(it=>{const set=sets.find(s=>s.id===it.sid);if(!set)return;const q=Q(set)[it.K],o=by[it.subj]=by[it.subj]||{n:0,c:0};o.n++;if(it.a){ans++;const r=it.a===q.a;if(r){ok++;o.c++}rec(it.sid,it.K,r)}});
-b.fin=true;b.res={ok,n:b.items.length,ans,by,p:Math.round(100*ok/b.items.length)};prof.mk++;prof.ta+=ans;prof.tc+=ok;gain(100+ok);day();badges();saveP();bxSave();if(bxTmr){clearInterval(bxTmr);bxTmr=0}view='bxr';render()}
+b.fin=true;b.res={ok,n:b.items.length,ans,by,p:Math.round(100*ok/b.items.length)};prof.mk++;prof.ta+=ans;prof.tc+=ok;gain(100+ok);day();badges();saveP(1);bxSave();if(bxTmr){clearInterval(bxTmr);bxTmr=0}view='bxr';render()}
 function bxr(){const b=bx;if(!b||!b.res)return '';const r=b.res,pass=r.p>=b.pass;
 return `<h2>Exam results</h2><div class="hero" style="${pass?'':'background:linear-gradient(135deg,#dc2626,#7f1d1d)'}"><small>${pass?'PASSED 🎉':'Not passed yet'}</small><h1>${r.p}%</h1><small>${r.ok} / ${r.n} correct · passing mark ${b.pass}% · ${r.ans} answered</small></div><div class="sec">By subject</div>`+
 Object.keys(r.by).map(k=>{const o=r.by[k],p=Math.round(100*o.c/o.n);return `<div class="card" style="cursor:default"><div class="sh"><b>${esc(k)}</b><small>${o.c}/${o.n}</small></div><div class="pbar"><i style="width:${p}%;${p<b.pass?'background:var(--bad)':''}"></i></div><small>${p}%</small></div>`}).join('')+
@@ -535,7 +555,7 @@ function confetti(){for(let n=0;n<28;n++){const e=document.createElement('span')
 function store(){return `<h2>Store</h2><p>Level ${lvl(prof.xp)} · ${prof.xp} XP · 🪙 ${prof.cn}${prof.bo?' · ⚡ '+prof.bo+' boosted answers left':''}</p><small>Coins: 10 for a correct first try, 3 for a try, 50+ for a mock exam, and battle prizes.</small>`+STORE.map(([id,n,c])=>{const own=prof.ow.includes(id),u=id[0]==='u',e=id[0]==='e';const lab=own&&!u?(e?(on(id.slice(2))?'✔ On: ':'Off: '):(isEq(id)?'✔ Equipped: ':'Equip: ')):'Buy: ';return `<button class="b" onclick="buy('${id}',${c})">${lab}${n}${own&&!u?'':' · 🪙 '+c}</button>`}).join('')+`<h3>Badges</h3>`+Object.keys(BD).map(k=>`<p>${prof.bd.includes(k)?'🏅':'🔒'} <b>${BD[k][0]}</b> <small>${BD[k][1]}</small></p>`).join('')+`<button class="b p" onclick="view='home';render()">Back</button>`}
 function buy(id,c){const own=prof.ow.includes(id),u=id[0]==='u';
 if(id[0]==='e'&&own){const k=id.slice(2),o=ui.off||[];setUI('off',o.includes(k)?o.filter(x=>x!==k):[...o,k]);return}
-if(u||!own){if(prof.cn<c){alert('Not enough coins yet.');return}prof.cn-=c;if(u)prof.bo+=50;else prof.ow.push(id);saveP()}
+if(u||!own){if(prof.cn<c){alert('Not enough coins yet.');return}prof.cn-=c;if(u)prof.bo+=50;else prof.ow.push(id);saveP(1)}
 if(id[0]==='t')setUI('th',id.slice(2));else if(id[0]==='f')setUI('font',id.slice(2));else{applyUI();render()}}
 const bl=()=>USE_FB&&(bats.length||sets.length)?`<div class="sec">Battles &amp; Boss Fights</div>`+bats.slice(0,3).map(b=>`<div class="row"><button class="card bt" style="flex:1" onclick="${b.mode==='coop'?'joinC':b.mode==='solve'?'joinS':'joinB'}('${b.id}')"><b>${b.mode==='coop'?'👹 Boss fight: '+esc(b.boss):b.mode==='solve'?'🤝 Solve together: '+esc(b.title):'⚔ '+esc(b.title)}</b><small>${b.n} questions · started by ${b.host===me?'you':esc(b.hostName)} · tap to ${b.host===me?'open':'join'}</small></button><button class="ic del" onclick="delB('${b.id}')">🗑</button></div>`).join('')+(sets.length?`<div class="row"><button class="b" onclick="quickBat('battle')">⚔ New Battle</button><button class="b" onclick="quickBat('coop')">👹 New Boss Fight</button></div><div class="row"><button class="b" onclick="quickBat('solve')">🤝 Solve together</button></div>`:''):'';
 /* multiplayer needs Firestore: not available in offline mode or the Android app */
@@ -568,7 +588,7 @@ function btNext(){const b=bat.b;if(btI<b.n-1){btI++;render()}else{btMine.done=tr
 function btr(){if(!bat||!btMine)return '';const opp=Object.keys(players).find(u=>u!==me),op=opp&&players[opp],both=op&&op.done&&btMine.done;
 let h=`<h2>⚔ Battle</h2><p><b>You: ${btMine.ok}/${bat.b.n}</b><br>${op?esc(op.name)+': '+op.ok+'/'+bat.b.n+(op.done?'':' (still playing…)'):'<small>No opponent has joined yet.</small>'}</p>`;
 if(both){const win=btMine.ok>op.ok||(btMine.ok===op.ok&&btMine.fts<op.fts);h+=`<h3>${win?'🏆 You win!':'😤 '+esc(op.name)+' wins'}</h3>`+(btMine.ok===op.ok?'<small>Same score, so the faster finisher wins.</small>':'');
-if(!btMine.aw){btMine.aw=1;gain(20+btMine.ok*3+(win?50:0));badges();saveB();saveP();toast('+'+(20+btMine.ok*3+(win?50:0))+' XP and coins')}}
+if(!btMine.aw){btMine.aw=1;gain(20+btMine.ok*3+(win?50:0));badges();saveB();saveP(1);toast('+'+(20+btMine.ok*3+(win?50:0))+' XP and coins')}}
 else if(btMine.done)h+='<small>Waiting for your opponent to finish. This page updates by itself.</small>';
 return h+`<button class="b" onclick="leaveB()">Home</button>`}
 const BOSS=['Entropy Dragon','Pressure Golem','Boiler Beast','Carnot Kraken','Torque Titan','Friction Phantom'];
@@ -588,7 +608,7 @@ if(!st.over&&(coCur==null||(!btMine.a[coCur]&&st.done.has(coCur))))coCur=nextCo(
 const ph=Math.min(3,Math.floor((1-st.boss/b.bossHP)*4));
 let h=`<div class="row"><button class="b" onclick="leaveB()">←</button><button class="b">🤝 ${esc(btMine.name)}${others.length?' + '+esc(others[0].name):' (waiting for a partner…)'}</button></div><h3>👹 ${esc(b.boss)}</h3><div class="bar" style="height:12px"><i style="width:${Math.round(100*st.boss/b.bossHP)}%;background:var(--bad)"></i></div><small>Boss ${st.boss}/${b.bossHP} · Phase ${ph+1}: a wrong answer costs ${10+5*ph} team HP</small><div class="bar" style="height:12px"><i style="width:${st.team}%;background:var(--ok)"></i></div><small>Team HP ${st.team}/100</small>`;
 if(st.over){const mine=(btMine.ev||[]).filter(e=>e.ok).length;h+=`<h3>${st.over==='win'?'🏆 Boss defeated!':'💀 The boss wins…'}</h3><p>Your correct answers: ${mine}</p>`;
-if(!btMine.aw){btMine.aw=1;const g=st.over==='win'?40+mine*2:10;gain(g);badges();saveB();saveP();toast('+'+g+' XP and coins')}return h+`<button class="b" onclick="leaveB()">Home</button>`}
+if(!btMine.aw){btMine.aw=1;const g=st.over==='win'?40+mine*2:10;gain(g);badges();saveB();saveP(1);toast('+'+g+' XP and coins')}return h+`<button class="b" onclick="leaveB()">Home</button>`}
 const S=sess(bat.set,{s:b.seed,o:'c',sub:b.sub}),K=coCur,q=S.qs[K],pm=S.perm[K],ca=L[pm.indexOf(L.indexOf(q.a))],a=btMine.a[K];
 h+=`<h3>${esc(q.q)}</h3><div class="cg">`+pm.map((src,j)=>{const l=L[j];let cl='';if(a)cl=l===ca?'ok':(l===a?'bad':'');return `<button class="b ${cl}" onclick="coPick('${l}')"><b>${l}.</b> ${esc(q.c[src])}</button>`}).join('')+'</div>';
 return h+(a?`<button class="b p" onclick="coNext()">Next</button>`:'')}
@@ -604,8 +624,13 @@ function leaveB(){ssStop();coCur=null;if(btUn){btUn();btUn=null}bat=null;btMine=
    battles/{id}/ink/{K}~{uid}        { K, uid, d:'<JSON strokes>' }           committed ink (a JSON string: Firestore has no nested arrays)
    battles/{id}/ink/{K}~{uid}~live   { K, uid, d:'<JSON stroke>' | '' }       the stroke being drawn right now
    Everything here is only reachable when USE_FB is true; offline mode and the Android app never show it.  */
-let ssInkUn=null,ssBeat=0,ssSig='',ssTimers={},ssWarned=false;
-const ssOnline=p=>Date.now()-(p.seen||0)<40000;
+let ssInkUn=null,ssBeat=0,ssSig='',ssTimers={},ssWarned=false,ssLast={},ssLiveOn={},ssAct=Date.now();
+const ssOnline=p=>Date.now()-(p.seen||0)<100000;                      // heartbeat is every 40 s, so ~2 missed beats = away
+const ssPartnerOn=()=>Object.keys(players).some(u=>u!==me&&ssOnline(players[u]));
+/* Write budget: no live strokes when nobody is there to watch, short strokes never go out live, committed ink is sent in
+   batches (every 1.5 s with a partner, 10 s alone), identical payloads are skipped, and nothing is written from a hidden or idle tab. */
+['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{ssAct=Date.now()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!bat||!bat.b||bat.b.mode!=='solve')return;if(document.hidden)Object.keys(ssTimers).forEach(k=>{clearTimeout(ssTimers[k]);delete ssTimers[k];ssInkPush(k)});else ssPulse()});
 const ssKey=K=>'co|'+bat.id+'|'+K;
 const ssRef=(...a)=>fs.doc(DB,'battles',bat.id,...a);
 async function solveAsk(){if(!needFB())return;
@@ -619,11 +644,11 @@ ssStop();bat={id,b,set};players={};btMine=null;ssSig='';wbLoad();
 btUn=fs.onSnapshot(fs.collection(DB,'battles',id,'players'),sn=>{if(!bat||bat.id!==id)return;players={};sn.docs.forEach(d=>players[d.id]=d.data());
 if(!btMine){btMine=players[me]||{name:myName,a:{},ok:0,n:0,done:false,seen:Date.now()};if(!players[me])saveB();if(btMine.done)view='ssr'}ssSync()},perm);
 ssInkUn=fs.onSnapshot(fs.collection(DB,'battles',id,'ink'),sn=>{if(bat&&bat.id===id)ssInkIn(sn)},()=>{if(!ssWarned){ssWarned=true;toast('Shared drawing is blocked by the Firestore rules (see README)')}});
-ssBeat=setInterval(ssPulse,15000);wbHook={change:ssInkOut,live:ssLiveOut};view='ss';render()}
-function ssPulse(){if(!bat||!btMine)return;btMine.seen=Date.now();fs.setDoc(ssRef('players',me),{seen:btMine.seen},{merge:true}).catch(()=>{});ssSync()}
+ssBeat=setInterval(ssPulse,40000);wbHook={change:ssInkOut,live:ssLiveOut};view='ss';render()}
+function ssPulse(){if(!bat||!btMine)return;if(!document.hidden&&Date.now()-ssAct<6e5){btMine.seen=Date.now();fs.setDoc(ssRef('players',me),{seen:btMine.seen},{merge:true}).catch(()=>{})}ssSync()}
 /* stop listening, flush any pending ink, drop the local copy (the cloud keeps it) */
 function ssStop(){if(ssBeat){clearInterval(ssBeat);ssBeat=0}
-if(bat&&bat.b&&bat.b.mode==='solve'){Object.keys(ssTimers).forEach(k=>{clearTimeout(ssTimers[k]);ssInkPush(k)});ssTimers={};try{fs.setDoc(ssRef('players',me),{seen:0},{merge:true}).catch(()=>{})}catch(e){}wbRemoteDrop('co|'+bat.id+'|');wbForget('co|'+bat.id+'|')}
+if(bat&&bat.b&&bat.b.mode==='solve'){Object.keys(ssTimers).forEach(k=>{clearTimeout(ssTimers[k]);ssInkPush(k)});ssTimers={};ssLast={};ssLiveOn={};try{fs.setDoc(ssRef('players',me),{seen:0},{merge:true}).catch(()=>{})}catch(e){}wbRemoteDrop('co|'+bat.id+'|');wbForget('co|'+bat.id+'|')}
 if(ssInkUn){ssInkUn();ssInkUn=null}if(wbHook){wbHook=null}}
 /* re-render only when something visible changed: idx, partner presence / picks, my pick */
 function ssSync(){if(!bat||!btMine||bat.b.mode!=='solve'||(view!=='ss'&&view!=='ssr'))return;
@@ -649,24 +674,28 @@ fs.setDoc(ssRef(),{idx:ni},{merge:true}).catch(err);ssSig='';render()}
 function ssFinish(){btMine.done=true;btMine.fts=Date.now();saveB();view='ssr';ssSig='';render()}
 function ssrv(){if(!bat||!btMine)return '';const b=bat.b,others=Object.keys(players).filter(u=>u!==me).map(u=>players[u]);
 const both=others.filter(p=>p.done).length>0,agree=b.sub.filter(K=>btMine.a[K]&&others.some(p=>p.a&&p.a[K]===btMine.a[K])).length;
-if(!btMine.aw){btMine.aw=1;const g=15+btMine.ok*3;gain(g);badges();saveB();saveP();toast('+'+g+' XP and coins')}
+if(!btMine.aw){btMine.aw=1;const g=15+btMine.ok*3;gain(g);badges();saveB();saveP(1);toast('+'+g+' XP and coins')}
 return `<h2>🤝 Solved together</h2><p><b>You: ${btMine.ok}/${b.n}</b>${others.map(p=>`<br>${esc(p.name)}: ${p.ok||0}/${b.n}${p.done?'':' (still solving…)'}`).join('')}</p>`+
 (others.length?`<small>You picked the same answer on ${agree} of ${b.n} questions.${both?'':' This page updates when your partner finishes.'}</small>`:'<small>No partner joined.</small>')+
 `<button class="b" onclick="view='ss';ssSig='';render()">Review the questions</button><button class="b" onclick="leaveB()">Home</button>`}
 
 /* ---- shared ink: own strokes out (debounced), partners' strokes in ---- */
-function ssInkOut(k){if(!bat||!k.startsWith('co|'+bat.id+'|'))return;clearTimeout(ssTimers[k]);ssTimers[k]=setTimeout(()=>{delete ssTimers[k];ssInkPush(k)},350)}
+function ssInkOut(k){if(!bat||!k.startsWith('co|'+bat.id+'|')||ssTimers[k])return;      // already scheduled: that push will carry the latest state
+ssTimers[k]=setTimeout(()=>{delete ssTimers[k];ssInkPush(k)},ssPartnerOn()?1500:10000)}
 function ssInkPush(k){if(!bat||!fs)return;const K=k.split('|')[2],d=JSON.stringify(padSt[k]||[]);
 if(d.length>900000){toast('This paper is too big to sync');return}
-fs.setDoc(ssRef('ink',K+'~'+me),{K:+K,uid:me,d,ts:Date.now()}).catch(()=>{})}
+if(ssLast[k]===d)return;ssLast[k]=d;
+fs.setDoc(ssRef('ink',K+'~'+me),{K:+K,uid:me,d,ts:Date.now()}).catch(()=>{ssLast[k]=''})}
 function ssLiveOut(k,s){if(!bat||!k.startsWith('co|'+bat.id+'|'))return;const K=k.split('|')[2];let d='';
-if(s){const p=s.p.length>1500?s.p.slice(-1500):s.p;d=JSON.stringify({...s,p})}
+if(s){if(!ssPartnerOn()||document.hidden)return;const p=s.p.length>600?s.p.slice(-600):s.p;d=JSON.stringify({...s,p});ssLiveOn[k]=1}
+else{if(!ssLiveOn[k])return;delete ssLiveOn[k]}                       // the clearing write only happens if a live write was sent
 fs.setDoc(ssRef('ink',K+'~'+me+'~live'),{K:+K,uid:me,d,ts:Date.now()}).catch(()=>{})}
 function ssInkIn(sn){if(!bat)return;const ch=sn.docChanges?sn.docChanges():sn.docs.map(doc=>({type:'added',doc}));
 ch.forEach(({type,doc})=>{const x=doc.data();if(!x||x.K===undefined)return;const isLive=doc.id.endsWith('~live'),k='co|'+bat.id+'|'+x.K,gone=type==='removed';
 let v;try{v=gone||!x.d?(isLive?null:[]):JSON.parse(x.d)}catch(e){return}
+if(isLive&&v&&Date.now()-(x.ts||0)>30000)v=null;                      // a live copy left behind by a closed tab
 if(x.uid===me){if(!isLive&&!gone)wbAdopt(k,v);return}                // my own ink: restore it after a reload
-if(isLive){if(v)v.by=(players[x.uid]||{}).name||'';wbRemoteLive(k,x.uid,v)}else wbRemoteInk(k,x.uid,v)})}
+if(isLive){if(v)v.by=(players[x.uid]||{}).name||'';wbRemoteLive(k,x.uid,v)}else{wbRemoteInk(k,x.uid,v);wbRemoteLive(k,x.uid,null)}})}
 
 async function pdfIn(f){if(!f)return;const b=document.getElementById('t');b.value='Reading PDF…';
 try{if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}

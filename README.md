@@ -56,6 +56,31 @@ Shared tab instead of a broken screen. Ink is stored as a JSON string per user p
 (`battles/{id}/ink/{K}~{uid}`, plus a small `…~live` doc for the stroke being drawn); writes are debounced
 (350 ms) and live updates throttled (~4/s) to stay inside the free quota.
 
+## Firebase usage budget
+
+Measured with a read/write-counting mock (40 stale battles, 30 shared notes, 20 formulas, 3 other users on the server):
+
+| Scenario | Before (v35) | Now (v36) |
+| --- | --- | --- |
+| App launch, reads | 68 | ~8 |
+| 20 quiz answers, writes (and reads by *each other* user) | 21 (+21) | ≤ 1 per 30 s, flushed when you leave |
+| Solve together, 33 pen strokes, writes (and partner reads) | 72 (+72) | ~15 (+15) |
+| Solve together heartbeat, per user-hour | 240 writes | ≤ 90, none from a hidden or idle tab |
+
+What changed:
+
+* **Results doc** (your whole progress + history, re-read by every signed-in user on each change): writes are coalesced to one
+  per 30 s, skipped if nothing changed, and flushed immediately on important actions, when the tab is hidden, or on close.
+  Unsaved local progress is never overwritten by an incoming snapshot.
+* **Battles**: only the last 24 h are queried (`where ts >`), falling back to the full collection if the query is refused.
+* **Formulas** load only when the formula sheet is opened. **Shared notebook** loads only while its tab is open, newest 20 first
+  ("Load older entries"), images are capped at ~250 KB, and "Shared" badges come from local storage instead of a listener.
+* **Solve together**: no live strokes unless a partner is online and the stroke lasts > 0.5 s; live updates every 0.6 s;
+  finished ink is batched (1.5 s with a partner, 10 s alone) and identical payloads are skipped; nothing is written from a
+  hidden tab or after 10 minutes without interaction. Stale rooms are never read, and a closed tab's leftover live stroke is ignored.
+* Queries are single-field (`ts`), so **no composite index** is needed. Old battle / ink docs are never read but still occupy
+  storage; delete them from the console now and then if you want.
+
 ## Export for the Roblox game
 
 Settings → **Roblox game** → *Copy JSON* / *Download file* writes `game_questions_x7k2.json`:
