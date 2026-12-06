@@ -132,3 +132,18 @@ body .pad canvas { -webkit-tap-highlight-color: transparent; width: 100%; backgr
 /* the floating question card lets strokes start underneath it; only its buttons / scrolling text catch touches */
 #wbq { pointer-events: none }
 #wbq button, #wbq .cg, #wbq .qr, #wbq .hint { pointer-events: auto }
+
+/* ---------- motion: everything eases in / out instead of snapping ---------- */
+@keyframes wbIn { from { opacity: 0; transform: scale(.985) } to { opacity: 1; transform: none } }
+@keyframes wbPop { from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(.97) } to { opacity: 1; transform: translateX(-50%) } }
+@keyframes wbBar { from { opacity: 0; transform: translateX(-50%) translateY(14px) } to { opacity: 1; transform: translateX(-50%) } }
+#wbfull { animation: wbIn .2s cubic-bezier(.2, .7, .2, 1) }
+#wbfull.wbout { opacity: 0; transform: scale(.99); pointer-events: none; transition: opacity .16s ease, transform .16s ease }
+#wbbar { animation: wbBar .26s cubic-bezier(.2, .8, .2, 1) .05s backwards }
+.wbpo { animation: wbPop .16s cubic-bezier(.2, .8, .2, 1) }
+.wbselbar { animation: wbPop .14s ease-out }
+.wbrow button, .wbpo button, .wbselbar button, .pt button { transition: background-color .14s ease, border-color .14s ease, transform .1s ease }
+.wbrow button:active, .wbpo button:active { transform: scale(.92) }
+.wbrow button[data-dot] { transition: border-color .14s ease, transform .12s ease }
+.wbrow button[data-dot].on { transform: scale(1.12) }
+@media (prefers-reduced-motion: reduce) { #wbfull, #wbbar, .wbpo, .wbselbar { animation: none } #wbfull.wbout { transition: none } }

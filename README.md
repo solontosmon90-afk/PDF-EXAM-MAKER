@@ -23,6 +23,12 @@ npm run serve     # http://localhost:8080
 npm run check     # syntax-check every script (also runs in the APK workflow)
 ```
 
+## Library folders
+
+Quizzes group into folder cards (colour badge, quiz / question counts, overall progress) that collapse with an animation and remember
+their state. Group by folder, subject or nothing with the segmented control; filter by status; *Select & organise* moves several
+quizzes to a folder (the picker shows how many quizzes each folder holds).
+
 ## Modes
 
 | Mode | Needs Firebase? | What it does |
@@ -88,6 +94,16 @@ Settings → **Roblox game** → *Copy JSON* / *Download file* writes `game_ques
 It collects every question with an answer key and four choices from all your sets, skipping incomplete questions and
 duplicates, and tells you how many were skipped. The file re-imports through *Upload JSON*.
 
+## Work area: infinite paper and motion
+
+* **Full screen is an endless canvas.** The grid extends in every direction and you can draw anywhere, including left of and
+  above the starting page. Zooming out (down to 5 %) reveals more room, not just a smaller page. `0` (or *Fit*) frames everything you have drawn.
+* **The inline pad and the exported picture grow to hold every stroke** (the inline pad is capped to a sensible width; full screen always shows all of it).
+* **Off-screen strokes are skipped** when redrawing, so a huge sprawling drawing stays fast.
+* **Everything eases instead of snapping:** zoom buttons / `+` `−` / mouse-wheel zoom, *Fit*, a pan-release glide, a freehand stroke
+  morphing into the clean shape when you hold to snap, and fade-in / fade-out of full screen, popovers and the toolbar.
+  `prefers-reduced-motion` turns the animations off.
+
 ## Work area cheat-sheet
 
 | Action | How |
@@ -95,6 +111,7 @@ duplicates, and tells you how many were skipped. The file re-imports through *Up
 | Pens | 🖋 fountain · 🖊 ballpoint · ✏️ pencil · ┅ dashed (`P` cycles). Dashed pen snaps to dashed shapes |
 | Undo / Redo | `Ctrl+Z` / `Ctrl+Y` or `Ctrl+Shift+Z` |
 | Temporary eraser · colours · size · full screen | hold `E` · `1`–`4` · `[` `]` · `F` |
+| Zoom in / out · fit all | `+` / `−` · `0` |
 | Pan | `Space` + drag (full screen) |
 | Previous / next question | `Alt+←` / `Alt+→` |
 | Straight line | `Shift` + drag |
