@@ -17,10 +17,10 @@
 
 /* ---------- 1. State & storage ---------- */
 const TD = {
-  tasks: [], loaded: null, open: new Set(), tag: '', ed: null, showSet: false, err: '', snack: null, synced: false,
+  tasks: [], cal: { ym: '', sel: '' }, loaded: null, open: new Set(), tag: '', ed: null, showSet: false, err: '', snack: null, synced: false,
   cfg: { auto: false, allDay: false, dur: 60, remind: 10, tab: 'today' }
 };
-const TD_TABS = [['today', 'Today'], ['upcoming', 'Upcoming'], ['matrix', 'Matrix'], ['backlog', 'Backlog'], ['done', 'Done']];
+const TD_TABS = [['today', 'Today'], ['upcoming', 'Upcoming'], ['calendar', 'Calendar'], ['matrix', 'Matrix'], ['backlog', 'Backlog'], ['done', 'Done']];
 const TD_PRI = { 1: ['Low', '#94a3b8'], 2: ['Medium', '#3b82f6'], 3: ['High', '#f97316'], 4: ['Urgent', '#ef4444'] };
 const TD_REM = [[null, 'None'], [0, 'At start'], [5, '5 min before'], [10, '10 min before'], [15, '15 min before'], [30, '30 min before'], [60, '1 hour before'], [120, '2 hours before'], [1440, '1 day before']];
 const TD_DUR = [15, 30, 45, 60, 90, 120, 180, 240];
@@ -32,6 +32,7 @@ function tdLoad() {
   const k = tdKey(); if (TD.loaded === k) return; TD.loaded = k; TD.synced = false;
   try { TD.tasks = JSON.parse(localStorage.getItem(k) || '[]'); if (!Array.isArray(TD.tasks)) TD.tasks = [] } catch (e) { TD.tasks = [] }
   try { Object.assign(TD.cfg, JSON.parse(localStorage.getItem('rq_todocfg') || '{}')) } catch (e) { }
+  TD.cfg.auto = false; TD.cfg.allDay = false;                         // phone-calendar sync was removed: the in-app Calendar tab replaces it
 }
 function tdSave() {
   try { localStorage.setItem(tdKey(), JSON.stringify(TD.tasks)); localStorage.setItem('rq_todocfg', JSON.stringify(TD.cfg)) }
@@ -243,6 +244,7 @@ function tdClearDone() { const n = TD.tasks.filter(t => t.done).length; if (!n |
 const tdOnCal = t => !!(t.cal && t.cal.ids && t.cal.ids.length);
 /* after any change: native app + auto-sync on → update the real calendar; browser + auto-sync on → offer a one-tap add */
 async function tdAuto(t, quiet) {
+  return;                                                            // in-app calendar redraws by itself; nothing is written to the phone
   if (!TD.cfg.auto) return;
   if (CalSync.hasPlugin()) { if (CalSync.canSchedule(t, TD.cfg) || tdOnCal(t)) await tdSyncTask(t, quiet); return }
   if (!quiet && CalSync.canSchedule(t, TD.cfg)) tdSnack('Added “' + t.title + '”', '📅 Add to calendar', () => tdCalFile(t.id));
@@ -306,8 +308,7 @@ function tdChips(t, ctx) {
   (t.tags || []).forEach(x => c.push('<span class="tdc tdtag" onclick="event.stopPropagation();tdSetTag(\'' + tdE(x).replace(/'/g, '') + '\')">#' + tdE(x) + '</span>'));
   if (t.rec) c.push('<span class="tdc">🔁 ' + tdE(tdRecS(t.rec)) + '</span>');
   if (t.remind != null && t.time) c.push('<span class="tdc">🔔 ' + tdRemS(t.remind) + '</span>');
-  if (tdOnCal(t)) c.push('<span class="tdc tdok" title="On your phone calendar">📅 ✓</span>');
-  return c.join('');
+    return c.join('');
 }
 function tdItem(t, ctx) {
   const pr = tdProg(t), open = TD.open.has(t.id), p = TD_PRI[t.pri] || TD_PRI[2];
@@ -320,7 +321,7 @@ function tdExpand(t) {
   return `<div class="tdex">${(t.subs || []).map(s => `<div class="tdsub ${s.d ? 'd' : ''}"><button class="tdck sm" aria-label="Toggle subtask" onclick="tdSubTog('${t.id}','${s.id}')"><i></i></button><span>${tdE(s.t)}</span><button class="tdd" aria-label="Delete subtask" onclick="tdSubDel('${t.id}','${s.id}')">✕</button></div>`).join('')}
 <input class="tdsubin" id="sub_${t.id}" placeholder="＋ Add a subtask and press Enter" maxlength="140" onkeydown="if(event.key==='Enter'){event.preventDefault();tdSubAdd('${t.id}',this)}">
 ${t.notes ? `<p class="tdnote">${tdE(t.notes)}</p>` : ''}
-<div class="tdact"><button onclick="tdEdit('${t.id}')">✎ Edit</button><button onclick="tdCalMenu('${t.id}')">📅 ${CalSync.hasPlugin() ? (tdOnCal(t) ? 'Update calendar' : 'Add to calendar') : 'Add to calendar'}</button><button class="dng" onclick="tdDelete('${t.id}')">🗑 Delete</button></div></div>`;
+<div class="tdact"><button onclick="tdEdit('${t.id}')">✎ Edit</button><button onclick="tdCalShow('${t.id}')">📅 Show on calendar</button><button class="dng" onclick="tdDelete('${t.id}')">🗑 Delete</button></div></div>`;
 }
 const tdExp = id => { TD.open.has(id) ? TD.open.delete(id) : TD.open.add(id); tdRedraw() };
 const tdSetTag = t => { TD.tag = TD.tag === t ? '' : t; tdRedraw() };
@@ -359,7 +360,59 @@ function tdBodyDone() {
   const l = TD.tasks.filter(t => t.done && (!TD.tag || (t.tags || []).includes(TD.tag))).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
   return l.length ? `<button class="tdlink" onclick="tdClearDone()">🗑 Clear ${l.length} completed</button>` + l.map(t => tdItem(t, 'done')).join('') : tdEmpty('✅', 'Nothing completed yet', 'Finished tasks show up here.');
 }
-const TD_BODY = { today: tdBodyToday, upcoming: tdBodyUpcoming, matrix: tdBodyMatrix, backlog: tdBodyBacklog, done: tdBodyDone };
+
+/* ---------- 6b. Calendar tab: every dated task shows up here automatically ---------- */
+const TD_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function tdCalInit() { if (!TD.cal.ym) { const t = tdToday(); TD.cal.ym = t.slice(0, 7); TD.cal.sel = t } }
+function tdOcc(t, from, to) {                                         // dates (within from..to) a task falls on, repeats included
+  if (!t.due) return [];
+  if (!t.rec) return t.due >= from && t.due <= to ? [t.due] : [];
+  const out = []; let d = t.due, g = 0;
+  while (d && d <= to && g++ < 1500) { if (t.rec.until && d > t.rec.until) break; if (d >= from) out.push(d); d = CalSync.nextAfter(t.rec, d) }
+  return out;
+}
+function tdCalMap(from, to) {
+  const map = {};
+  TD.tasks.filter(t => t.due && (!TD.tag || (t.tags || []).includes(TD.tag))).forEach(t => tdOcc(t, from, to).forEach(d => (map[d] = map[d] || []).push(t)));
+  Object.values(map).forEach(l => l.sort((a, b) => (a.time || '99:99').localeCompare(b.time || '99:99') || (b.pri - a.pri) || (a.created - b.created)));
+  return map;
+}
+function tdCalMonth(n) { tdCalInit(); const [y, m] = TD.cal.ym.split('-').map(Number), d = new Date(y, m - 1 + n, 1); TD.cal.ym = d.getFullYear() + '-' + tdPad(d.getMonth() + 1); tdRedraw() }
+function tdCalToday() { TD.cal.ym = ''; tdCalInit(); tdRedraw() }
+function tdCalPick(date) { TD.cal.sel = date; TD.cal.ym = date.slice(0, 7); tdRedraw() }
+function tdCalShow(id) { const t = tdFind(id); if (!t || !t.due) { toast('Give the task a date first'); return } TD.cal.sel = t.due; TD.cal.ym = t.due.slice(0, 7); tdTab('calendar'); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+function tdCalAdd() {
+  const v = id => { const n = document.getElementById(id); return n ? n.value.trim() : '' };
+  const due = v('tcd'), time = v('tct'), title = v('tcr');
+  if (!due) { toast('Pick a date'); return }
+  if (!title) { toast('Add a reason'); const r = document.getElementById('tcr'); if (r) r.focus(); return }
+  const t = tdBlank();
+  Object.assign(t, { title: title.slice(0, 160), due, time: time || null, dur: time ? (TD.cfg.dur || 60) : null, remind: time ? (TD.cfg.remind == null ? null : TD.cfg.remind) : null });
+  TD.cal.sel = due; TD.cal.ym = due.slice(0, 7); tdCommit(t, true);
+  toast('Added · ' + tdLabel(due) + (time ? ' ' + tdFmtT(time) : ''));
+}
+function tdBodyCalendar() {
+  tdCalInit();
+  const [y, m] = TD.cal.ym.split('-').map(Number), first = new Date(y, m - 1, 1), start = new Date(y, m - 1, 1 - first.getDay());
+  const from = tdYmd(start), to = tdAdd(from, 41), map = tdCalMap(from, to), today = tdToday(), sel = TD.cal.sel || today;
+  const short = hm => tdFmtT(hm).replace(/ ?([AP])M$/i, (x, a) => a.toLowerCase());
+  let cells = '';
+  for (let i = 0; i < 42; i++) {
+    const d = tdAdd(from, i), l = map[d] || [], dn = +d.slice(8), other = d.slice(0, 7) !== TD.cal.ym;
+    const chips = l.slice(0, 2).map(t => `<i class="tdev ${t.done ? 'd' : ''}" style="--pc:${(TD_PRI[t.pri] || TD_PRI[2])[1]}">${t.time ? short(t.time) + ' ' : ''}${tdE(t.title)}</i>`).join('') + (l.length > 2 ? `<i class="tdmore">+${l.length - 2} more</i>` : '');
+    const dots = l.slice(0, 4).map(t => `<i style="--pc:${(TD_PRI[t.pri] || TD_PRI[2])[1]}"></i>`).join('');
+    cells += `<button class="tdcell ${other ? 'o' : ''} ${d === today ? 't' : ''} ${d === sel ? 's' : ''}" onclick="tdCalPick('${d}')" aria-label="${tdE(tdLabel(d))}, ${l.length} task${l.length === 1 ? '' : 's'}"><span class="tdn">${dn}</span><span class="tdce">${chips}</span><span class="tddots">${dots}</span></button>`;
+  }
+  const dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(x => `<span>${x}</span>`).join('');
+  const list = map[sel] || (sel >= from && sel <= to ? [] : tdCalMap(sel, sel)[sel] || []);
+  return `<div class="tdcnav"><button class="b" onclick="tdCalMonth(-1)" aria-label="Previous month">‹</button><b>${TD_MONTHS[m - 1]} ${y}</b><button class="b" onclick="tdCalMonth(1)" aria-label="Next month">›</button><button class="b tdcnow" onclick="tdCalToday()">Today</button></div>
+<div class="tdcdow">${dow}</div><div class="tdcgrid">${cells}</div>
+<div class="tdsec">${tdE(tdLabel(sel))}<small>${list.length} task${list.length === 1 ? '' : 's'}</small></div>
+${list.length ? list.map(t => tdItem(t, 'today')).join('') : tdEmpty('🗓', 'Nothing on this day', 'Add something below and it lands on the calendar right away.')}
+<div class="card tdcadd"><b>Add to the calendar</b><div class="tdg2"><label class="tdl">Date<input type="date" id="tcd" value="${sel}"></label><label class="tdl">Time (optional)<input type="time" id="tct"></label></div>
+<div class="tdadd"><input id="tcr" placeholder="Reason, e.g. Thermo 2 exam review" maxlength="160" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();tdCalAdd()}"><button class="b p" onclick="tdCalAdd()" aria-label="Add">＋</button></div></div>`;
+}
+const TD_BODY = { today: tdBodyToday, upcoming: tdBodyUpcoming, calendar: tdBodyCalendar, matrix: tdBodyMatrix, backlog: tdBodyBacklog, done: tdBodyDone };
 function tdTabs() {
   const c = tdCounts(), n = { today: c.today + c.over, upcoming: c.up, backlog: c.back, done: TD.tasks.filter(t => t.done).length };
   return `<div class="seg tdseg" role="tablist">${TD_TABS.map(([k, t]) => `<button role="tab" class="${TD.cfg.tab === k ? 'on' : ''}" aria-selected="${TD.cfg.tab === k}" onclick="tdTab('${k}')">${t}${n[k] ? `<sup>${n[k]}</sup>` : ''}</button>`).join('')}</div>`;
@@ -427,7 +480,6 @@ function tdEditorHtml() {
 <div class="tdtoggles"><button type="button" id="edurg" class="${urg ? 'on' : ''}" onclick="this.classList.toggle('on')">⚡ Urgent</button><button type="button" id="edimp" class="${imp ? 'on' : ''}" onclick="this.classList.toggle('on')">⭐ Important</button></div>
 <label class="tdl">Notes<textarea id="edn" rows="2" placeholder="Details, links…">${tdE(e.notes)}</textarea></label>
 <div class="tdl">Subtasks<div id="edsubs">${tdEdSubs()}</div><input id="edsubin" placeholder="＋ Add a subtask and press Enter" maxlength="140" onkeydown="if(event.key==='Enter'){event.preventDefault();tdEdSubAdd()}"></div>
-${e._new ? '' : `<div class="tdcalrow"><button class="b" onclick="tdEdCal()">📅 ${tdOnCal(e) ? 'On calendar · manage' : 'Add to calendar'}</button></div>`}
 <div class="row tdbtns"><button class="b" onclick="tdCloseSheet()">Cancel</button>${e._new ? '' : '<button class="b dng" onclick="tdDelete(TD.ed.id)">Delete</button>'}<button class="b p" onclick="tdEdSave()">Save</button></div>`);
 }
 function tdRecUi(ret) {
@@ -469,15 +521,12 @@ function tdEdSave(keepOpen) {
 function tdSettings() { TD.showSet = !TD.showSet; const g = document.querySelector('.tdgear'); if (g) { g.classList.toggle('on', TD.showSet); g.setAttribute('aria-expanded', TD.showSet) } tdRedraw() }
 function tdSettingsHtml() {
   if (!TD.showSet) return '';
-  const native = CalSync.hasPlugin(), c = TD.cfg, sw = (on, fn, label, sub) => `<div class="tdsr"><div><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</div><button class="tdsw ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="${label}" onclick="${fn}"><i></i></button></div>`;
+  const c = TD.cfg;
   const opt = (arr, cur) => arr.map(([v, l]) => `<option value="${v == null ? '' : v}" ${String(v == null ? '' : v) === String(cur == null ? '' : cur) ? 'selected' : ''}>${l}</option>`).join('');
   const notif = 'Notification' in window ? Notification.permission : 'unsupported';
   return `<div class="card tdsetp">
-${sw(c.auto, 'tdToggleAuto()', 'Auto-sync scheduled tasks to Phone Calendar', native ? 'Creates, updates and deletes real events on your device calendar.' : 'Browser mode: events can’t be written silently. You get a one-tap “Add to calendar” (.ics / Google) after adding a task.')}
-<div class="tdstat ${native ? 'tdon' : ''}">${native ? '● Native calendar connected (' + ((window.Capacitor.getPlatform && window.Capacitor.getPlatform()) || 'app') + ')' : (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? '○ Calendar plugin missing from this build, using .ics export' : '○ Browser / PWA: .ics file + Google Calendar link')}${TD.err ? '<br><span class="tdbad">' + tdE(TD.err) + '</span>' : ''}</div>
-${sw(c.allDay, 'tdToggleAllDay()', 'Also sync date-only tasks as all-day events', 'Off by default: only time-blocked tasks go on the calendar.')}
 <div class="tdg2"><label class="tdl">Default duration<select onchange="tdSetCfg('dur',this.value)">${opt([30, 45, 60, 90, 120].map(m => [m, tdDurS(m)]), c.dur)}</select></label><label class="tdl">Default reminder<select onchange="tdSetCfg('remind',this.value)">${opt(TD_REM, c.remind)}</select></label></div>
-<div class="row tdsb"><button class="b" onclick="tdSyncAll()">${native ? '↻ Sync all now' : '⬇ Export all (.ics)'}</button>${native ? '<button class="b" onclick="tdExportAll()">⬇ .ics</button>' : ''}${notif === 'default' ? '<button class="b" onclick="tdAskNotif()">🔔 Enable alerts</button>' : ''}</div></div>`;
+${notif === 'default' ? '<div class="row tdsb"><button class="b" onclick="tdAskNotif()">🔔 Enable alerts</button></div>' : ''}</div>`;
 }
 async function tdAskNotif() { try { await Notification.requestPermission() } catch (e) { } tdRedraw() }
 

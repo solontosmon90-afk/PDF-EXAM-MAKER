@@ -147,3 +147,35 @@ body .pad canvas { -webkit-tap-highlight-color: transparent; width: 100%; backgr
 .wbrow button[data-dot] { transition: border-color .14s ease, transform .12s ease }
 .wbrow button[data-dot].on { transform: scale(1.12) }
 @media (prefers-reduced-motion: reduce) { #wbfull, #wbbar, .wbpo, .wbselbar { animation: none } #wbfull.wbout { transition: none } }
+
+
+/* ---------- full-screen layout v2: question + choices bottom-left, tools down the right, tools fold into a ball ---------- */
+#wbdock { position: absolute; z-index: 2; left: calc(var(--sa-l) + 8px); bottom: calc(var(--sa-b) + 8px); width: min(440px, calc(100% - 84px - var(--sa-l) - var(--sa-r))); display: flex; flex-direction: column; align-items: flex-start; gap: 6px; pointer-events: none }
+#wbdock #wbq { position: static; transform: none; width: 100%; max-height: 38vh; font-size: .9em }
+#wbq .cg { grid-template-columns: 1fr; gap: 4px }                 /* choices stacked tight in one column */
+#wbq .cg .b { text-align: left }
+#wbdock #wbnav .qnav { display: flex; gap: 6px; pointer-events: auto }
+#wbdock #wbnav .qnav button, #wbdock #wbnav .qnav button:first-child, #wbdock #wbnav .qnav button:last-child { position: static; left: auto; right: auto; bottom: auto; padding: 7px 16px }
+
+#wbbar { left: auto; right: calc(var(--sa-r) + 8px); top: calc(var(--sa-t) + 54px); bottom: calc(var(--sa-b) + 8px); transform: none; max-width: none; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; pointer-events: none; animation: wbBarR .26s cubic-bezier(.2, .8, .2, 1) .05s backwards }
+#wbbar > .wbrow, #wbbar > .wbball { pointer-events: auto }
+.wbrow { flex-direction: column; align-items: center; max-height: 100%; overflow-x: hidden; overflow-y: auto; border-radius: 26px; gap: 3px }
+.wbrow button { width: 42px; min-width: 42px; padding: 0 }
+.wbrow button[data-dot] { width: 26px; min-width: 26px; margin: 3px 0 }
+.wbsep { width: 22px; height: 1px; margin: 3px 0 }
+.wbrow .wbcol { opacity: .75; font-size: .8em }
+.wbpo { bottom: auto; top: 50%; left: auto; right: calc(100% + 8px); transform: translateY(-50%); max-height: 72vh; max-width: min(300px, calc(100vw - 90px)); animation: wbPopR .16s cubic-bezier(.2, .8, .2, 1) }
+.wbball { position: relative; width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--ac); background: color-mix(in srgb, var(--bg) 92%, transparent); color: inherit; font-size: 1.35em; cursor: pointer; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); transition: transform .12s }
+.wbball:active { transform: scale(.92) }
+.wbball i { position: absolute; right: 2px; bottom: 2px; width: 15px; height: 15px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35) }
+#wbfull.wbfade #wbbar { transform: translateX(10px) }
+#wbfull.wbfade #wbq { opacity: .2 }
+@keyframes wbBarR { from { opacity: 0; transform: translateX(14px) } to { opacity: 1; transform: none } }
+@keyframes wbPopR { from { opacity: 0; transform: translateY(-50%) translateX(8px) scale(.97) } to { opacity: 1; transform: translateY(-50%) } }
+@media (max-width: 760px) {
+  #wbdock { width: calc(100% - 76px - var(--sa-l) - var(--sa-r)) }
+  #wbdock #wbq { max-height: 34vh }
+  #wbbar { right: calc(var(--sa-r) + 6px); bottom: calc(var(--sa-b) + 8px); max-width: none }
+}
+@media (prefers-reduced-motion: reduce) { #wbbar, .wbpo, .wbball { animation: none; transition: none } }
+#wbdock #wbnav .qnav { background: none; border: 0; box-shadow: none; padding: 0; margin: 0; position: static; backdrop-filter: none }

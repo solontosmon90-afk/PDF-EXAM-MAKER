@@ -30,7 +30,7 @@ let padSt = {},          // strokes by question key
 const WB_W = { pen: 3.5, ball: 2.6, pencil: 3, dash: 3, hl: 22, er: 28, shape: 3.5, text: 5 };
 const WB = Object.assign({
   tool: 'pen', penT: 'pen', erMode: 'er', col: '#111111', mark: '#facc15',
-  w: WB_W, smooth: .5, paper: 'grid', pencil: null, recent: [], dashShapes: false
+  w: WB_W, smooth: .5, paper: 'grid', pencil: null, recent: [], dashShapes: false, tbMin: false
 }, (() => { try { return JSON.parse(localStorage.getItem('rq_pad') || '{}') } catch (e) { return {} } })());
 WB.w = Object.assign({}, WB_W, WB.w);
 
@@ -955,9 +955,15 @@ function wbInlineBar() {
 }
 
 /* full-screen floating pill: tools, shapes ▾, colours, brush ▾, undo / redo, more ⋯ */
+function wbToolsMin(on) { WB.tbMin = !!on; wbPoN = ''; wbPref(); wbBar() }
 function wbPill() {
   const sh = WBS.find(s => s[0] === WB.tool), po = wbPoN;
-  const row = wbB(wbToolOn('pens') || po === 'pens', wbPenIcon() + '<small>▾</small>', 'Pens: tap again to change type', 'wbPenClick()') +
+  if (WB.tbMin) {                                                   // collapsed: a single ball showing the current tool + colour
+    const cur = wbIsInk(WB.tool) ? wbPenIcon() : ((WB_REST.concat(WBS).find(x => x[0] === (wbIsEraser(WB.tool) ? 'er' : WB.tool)) || [])[1] || wbPenIcon());
+    return `<button class="wbball" title="Open tools" aria-label="Open tools" onclick="wbToolsMin(false)">${cur}<i style="background:${wbCol()}"></i></button>`;
+  }
+  const row = wbB(false, '●', 'Collapse tools into a ball', 'wbToolsMin(true)', 'class="wbcol"') + '<span class="wbsep"></span>' +
+    wbB(wbToolOn('pens') || po === 'pens', wbPenIcon() + '<small>▾</small>', 'Pens: tap again to change type', 'wbPenClick()') +
     WB_REST.map(([id, ic, n]) => wbB(wbToolOn(id), ic, n, `wbTool('${id}')`)).join('') +
     wbB(!!sh || po === 'shapes', (sh ? sh[1] : '╱') + '<small>▾</small>', 'Shapes, text and move-paper', "wbPo('shapes')") + '<span class="wbsep"></span>' +
     wbDots() + '<span class="wbsep"></span>' +
@@ -1043,7 +1049,7 @@ function wbOpen() {
   o.innerHTML = '<div class="wbstage"><canvas id="wbc"></canvas></div>' +
     '<div class="wbhud wbtl"><button class="wbchip" onclick="wbClose()" aria-label="Close full screen">✕ Close</button></div>' +
     '<div class="wbhud wbtr"><span id="wbtime"></span><button id="wbqb" class="wbchip" onclick="wbQToggle()"></button></div>' +
-    '<div id="wbq"></div><div id="wbnav"></div><div id="wbbar"></div>';
+    '<div id="wbdock"><div id="wbnav"></div><div id="wbq"></div></div><div id="wbbar"></div>';
   document.body.appendChild(o); document.body.classList.add('wbfs'); document.documentElement.style.overflow = 'hidden'; wbFull = { o, surf: null }; render();
   wbClock = setInterval(() => { const t = document.getElementById('tm') || document.getElementById('bxt'), d = document.getElementById('wbtime'); if (d) d.textContent = t ? t.textContent : '' }, 500);
 }

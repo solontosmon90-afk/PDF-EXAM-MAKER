@@ -44,32 +44,12 @@ Views: **Today** (overdue + today, with a progress ring and the time you have bl
 Urgent priority or due within a day; important = High / Urgent; override with ⋯), **Backlog** (undated), **Done**. Tap ▾ on a task for subtasks
 (a progress bar fills automatically) and actions. Completing a recurring task rolls it to its next date.
 
-### Phone calendar
+### Calendar tab
 
-| Where it runs | What happens |
-| --- | --- |
-| **Android / iOS app** | With *Auto-sync* on, time-blocked tasks are created, updated and deleted as real events on the device's default calendar via `@ebarooni/capacitor-calendar`. The event ids are stored on the task (`task.cal.ids`) so edits update in place and never duplicate. A recurring task becomes the next ≤ 10 events and is rolled forward on every sync. Completing or deleting a task removes its events. |
-| **Browser / installed PWA** | A browser cannot write to the calendar silently. Per task: **Add via .ics** (RFC-5545 with `DTSTART/DTEND/SUMMARY/DESCRIPTION` incl. subtasks, `RRULE`, `VALARM`) or **Open in Google Calendar**. With *Auto-sync* on you get a one-tap "Add to calendar" after each scheduled task. *Export all* writes one `.ics`. |
-
-Only tasks with a date **and** a time go on the calendar; turn on *also sync date-only tasks* for all-day events. Alerts: the calendar's own
-alert is set from the task's reminder; while the app is open you also get an in-app (and, if allowed, system) notification.
-
-### Build steps for the calendar plugin
-
-```
-npm install                       # pulls @ebarooni/capacitor-calendar (^6, matching Capacitor 6)
-npx cap add android               # first time only (CI does it for you)
-npx cap sync android              # registers the plugin natively
-node scripts/patch-native.mjs     # adds READ/WRITE_CALENDAR (and iOS usage strings if ios/ exists)
-```
-`.github/workflows/build-apk.yml` runs exactly this, then fails the build if the plugin was not linked. Manual snippets are in
-`native/android/AndroidManifest.snippet.xml` and `native/ios/Info.plist.snippet.xml`. iOS needs a Mac / `npx cap add ios` (the workflow
-builds Android only).
-
-> **Verify after the first `npm install`:** the calendar adapter in `docs/js/calendarSync.js` (`ensurePermission`, `createOne`, `deleteIds`,
-> `upsert`) calls `requestFullCalendarAccess`, `createEvent`, `modifyEvent`, `deleteEventsById` / `deleteEvent` and `getDefaultCalendar`. It
-> tolerates the common variants, but plugin versions differ; check them against the plugin's README (`node_modules/@ebarooni/capacitor-calendar`)
-> and adjust those four small functions if a name or the `alerts` unit differs.
+The **Calendar** tab (To-Do → Calendar) is a month grid built from your tasks. Anything with a date shows up on it automatically, whether you add
+it from quick-add, the ＋ editor, or the "Add to the calendar" box under the grid (date · optional time · reason). Tap a day to see its tasks;
+recurring tasks appear on every repeat date. Priority sets the colour. Nothing is written to the phone's own calendar any more (the old
+auto-sync / .ics buttons were removed; `calendarSync.js` is still used for date and repeat maths).
 
 ## Library folders
 
