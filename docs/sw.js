@@ -1,10 +1,10 @@
 /* Service worker: network-first, falls back to the cache when offline.
    Bump CACHE whenever the app shell changes. */
-const CACHE = 'rq-v37';
+const CACHE = 'rq-v38';
 const SHELL = [
   './', 'index.html', 'manifest.json',
-  'css/app.css', 'css/workarea.css',
-  'js/config.js', 'js/workarea.js', 'js/app.js',
+  'css/app.css', 'css/workarea.css', 'css/todo.css',
+  'js/config.js', 'js/workarea.js', 'js/calendarSync.js', 'js/todo.js', 'js/app.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 const HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];

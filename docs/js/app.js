@@ -75,13 +75,13 @@ async function putSet(title,qs,ts){const data=JSON.stringify(qs);if(new Blob([da
 const t=ts||Date.now();try{await net(fs.setDoc(fs.doc(DB,'sets',String(t)),{title,ts:t,n:qs.length,data}));return true}catch(e){err(e);return false}}
 async function loadStarter(){let t=Date.now();for(const f of ['data/terms_all.json','data/set8_terms.json']){try{const j=await (await fetch(f)).json();await putSet(j.title,j.questions,t++)}catch(e){err(e)}}}
 addEventListener('online',()=>draw());addEventListener('offline',()=>draw());
-function draw(){if(padDown){padLater=true;return}const a=document.activeElement;if(view==='home'&&a&&a.id==='hq'){orgRedraw();return}if(!['imp','login','sr','fm','ed','pv','fa','bx','ss'].includes(view))render()}
+function draw(){if(padDown){padLater=true;return}const a=document.activeElement;if(view==='home'&&a&&a.id==='hq'){orgRedraw();return}if(!['imp','login','sr','fm','ed','pv','fa','bx','ss','td'].includes(view))render()}
 let lastSk='',homeY=0;
-function render(){const y0=window.scrollY;if((view==='quiz'||view==='res')&&!(cur&&mine[cur.id]))view=cur?'setup':'home';if(view!=='quiz'&&tmr){clearInterval(tmr);tmr=0}if(view!=='bxq'&&bxTmr){clearInterval(bxTmr);bxTmr=0}if(view==='fm'||view==='fa')fmListen();if(view==='nb'&&nbTab==='shared')snListen();else if(snUn)snStop();$.innerHTML=({home,imp,setup,quiz,res,login,cfg,fc,sr,fm,ed,store,bt:btv,btr,cp:cpv,ss:ssv,ssr:ssrv,pv,fa,st:stv,bx:bxs,bxq,bxr,nb:nbv})[view]();padInit();{const sk=view+'|'+(view==='ss'?(bat&&bat.b?bat.b.idx:''):['quiz','setup','res'].includes(view)?(cur?cur.id:'')+'|'+i+'|'+grid:'');if(sk!==lastSk){if(lastSk.startsWith('home|'))homeY=y0;lastSk=sk;window.scrollTo(0,view==='home'?homeY:0)}}
+function render(){const y0=window.scrollY;if((view==='quiz'||view==='res')&&!(cur&&mine[cur.id]))view=cur?'setup':'home';if(view!=='quiz'&&tmr){clearInterval(tmr);tmr=0}if(view!=='bxq'&&bxTmr){clearInterval(bxTmr);bxTmr=0}if(view==='fm'||view==='fa')fmListen();if(view==='nb'&&nbTab==='shared')snListen();else if(snUn)snStop();$.innerHTML=({home,imp,setup,quiz,res,login,cfg,fc,sr,fm,ed,store,bt:btv,btr,cp:cpv,ss:ssv,ssr:ssrv,td:typeof tdv==='function'?tdv:()=>'',pv,fa,st:stv,bx:bxs,bxq,bxr,nb:nbv})[view]();padInit();{const sk=view+'|'+(view==='ss'?(bat&&bat.b?bat.b.idx:''):['quiz','setup','res'].includes(view)?(cur?cur.id:'')+'|'+i+'|'+grid:'');if(sk!==lastSk){if(lastSk.startsWith('home|'))homeY=y0;lastSk=sk;window.scrollTo(0,view==='home'?homeY:0)}}
 try{const nv=document.getElementById('nav'),nh=navHtml();nv.innerHTML=nh;nv.style.display=nh?'flex':'none';document.body.classList.toggle('hasnav',!!nh);
 if(lastV!==view){lastV=view;$.classList.remove('vin');void $.offsetWidth;$.classList.add('vin')}}catch(e){}}
 let lastV='';
-const NAV=[['home','🏠','Home'],['sr','🔍','Search'],['fm','∑','Formulas'],['st','📊','Stats'],['store','🛒','Store'],['cfg','⚙','Settings']];
+const NAV=[['home','🏠','Home'],['td','✅','To-Do'],['sr','🔍','Search'],['fm','∑','Formulas'],['st','📊','Stats'],['store','🛒','Store'],['cfg','⚙','Settings']];
 function navHtml(){return NAV.some(n=>n[0]===view)?NAV.map(([v,i,t])=>`<button class="${view===v?'on':''}" onclick="view='${v}';render()"><span>${i}</span><small>${t}</small></button>`).join(''):''}
 const Q=s=>{const k=s.id+'|'+(s.v||0)+'|'+s.ts;return cache[k]||(cache[k]=fixX(JSON.parse(s.data)))};
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -250,7 +250,7 @@ else{await giveFile(new Blob([text],{type:'application/json'}),'game_questions_x
 
 /* ===== Backup / restore ===== */
 async function bkExport(){const d={};LDB.d.forEach((v,k)=>{d[k]=v});let nb=[];try{nb=await nbAll()}catch(e){}
-const j={app:'reviewer-quiz',v:1,ts:Date.now(),docs:d,notebook:nb,ui:localStorage.getItem('rq_ui')||'',name:localStorage.getItem('rq_name_local')||''};
+const j={app:'reviewer-quiz',v:1,ts:Date.now(),docs:d,notebook:nb,ui:localStorage.getItem('rq_ui')||'',name:localStorage.getItem('rq_name_local')||'',todo:typeof tdExport==='function'?tdExport():null};
 await giveFile(new Blob([JSON.stringify(j)],{type:'application/json'}),'reviewer-quiz-backup-'+todayS()+'.json','application/json','Reviewer Quiz backup');toast('Backup ready')}
 function bkPick(){const e=document.getElementById('bkf');if(e)e.click()}
 async function bkImport(f){if(!f)return;let j;try{j=JSON.parse(await f.text());if(j.app!=='reviewer-quiz'||!j.docs)throw 0}catch(e){alert('That file isn’t a Reviewer Quiz backup.');return}
@@ -259,6 +259,7 @@ LDB.d.clear();if(LDB.h)await new Promise(ok=>{try{const t=LDB.h.transaction('d',
 await Promise.all(Object.keys(j.docs).map(k=>{LDB.d.set(k,j.docs[k]);return LDB.put(k,j.docs[k])}));
 for(const e of (j.notebook||[])){try{await nbPut(e)}catch(x){}}
 try{if(j.ui)localStorage.setItem('rq_ui',j.ui);if(j.name)localStorage.setItem('rq_name_local',j.name)}catch(x){}
+try{if(j.todo&&typeof tdImport==='function')tdImport(j.todo)}catch(x){}
 toast('Backup restored');setTimeout(()=>location.reload(),500)}
 const NATIVE=(()=>{const c=window.Capacitor;return !!(c&&((c.isNativePlatform&&c.isNativePlatform())||c.platform==='android'||c.platform==='ios'))})();
 
@@ -323,7 +324,7 @@ orgBusy=true;let n=0;for(const s of a){if(!await removeSet(s))break;n++}orgBusy=
 
 function home(){const lv=lvl(prof.xp),a=50*(lv-1)*(lv-1),b=50*lv*lv,pc=Math.max(0,Math.min(100,Math.round(100*(prof.xp-a)/(b-a))));
 const hero=`<div class="hero"><div class="row0"><div><small>Welcome back</small><h1>${esc(myName||'Player')}</h1></div><button class="ic" onclick="togSnd()">${snd?'🔊':'🔇'}</button></div><div class="lv"><span class="badge">Lv ${lv}</span><div class="xpb"><i style="width:${pc}%"></i></div><small>${prof.xp} / ${b} XP</small></div><div class="chips"><span class="chip">🪙 ${prof.cn}</span><span class="chip">🔥 ${prof.ds||0}-day streak</span><span class="chip">🏅 ${prof.bd.length} badges</span><span class="chip">🔁 ${prof.rt||0} retries</span></div></div>`;
-return hero+(USE_FB&&!navigator.onLine?'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>':'')+cdCard()+goalCard()+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+library()+`<p class="ver">Reviewer Quiz v37</p>`}
+return hero+(USE_FB&&!navigator.onLine?'<div class="note">Offline: your answers are saved on this phone and will sync when you’re back online.</div>':'')+cdCard()+goalCard()+(typeof tdCard==='function'?tdCard():'')+(isEd?`<button class="b p" onclick="view='imp';render()">＋ Add questions</button>`:'')+examCards()+nbCard()+bl()+library()+`<p class="ver">Reviewer Quiz v38</p>`}
 function imp(){return `<h2>Add questions</h2><div class="row"><label class="b fpick">📄 Upload PDF<br><small>Text PDFs only</small><input type="file" accept="application/pdf,.pdf" onchange="pickFile(this,pdfIn)"></label><label class="b fpick">📋 Upload JSON<br><small>.json quiz file</small><input type="file" accept=".json,application/json" onchange="pickFile(this,jsonIn)"></label></div><input id="n" placeholder="Set name (optional)" value="${esc(impN)}"><textarea id="t" placeholder="Or paste question text or JSON">${esc(impT)}</textarea><button class="b p" onclick="doPreview()">Preview before saving</button><button class="b" onclick="view='home';render()">Cancel</button>`}
 /* clears the input first so choosing the same file again still fires onchange */
 async function pickFile(el,fn){const f=el.files&&el.files[0];el.value='';if(f)await fn(f)}

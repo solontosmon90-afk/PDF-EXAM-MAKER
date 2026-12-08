@@ -1,5 +1,8 @@
 {
   "appId": "com.reviewer.quiz",
   "appName": "Reviewer Quiz",
-  "webDir": "docs"
+  "webDir": "docs",
+  "server": {
+    "androidScheme": "https"
+  }
 }
