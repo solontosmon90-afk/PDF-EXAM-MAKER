@@ -115,8 +115,19 @@ function wbRemoteDrop(prefix) { Object.keys(wbRem).forEach(k => { if (k.startsWi
 function wbAdopt(k, strokes) { if (!(wbEnsure(k).length) && strokes.length) { padSt[k] = strokes; wbMark(k, true); wbRefresh() } }   // restore own ink from the cloud
 
 function wbMark(k, quiet) {
-  wbDirty.add(k); clearTimeout(wbTimer); wbTimer = setTimeout(wbFlush, 500);
+  wbDirty.add(k); clearTimeout(wbTimer); wbTimer = setTimeout(wbFlush, 900);
   if (!quiet && wbHook && wbHook.change && wbShared(k)) wbHook.change(k);
+}
+/* Saved / shared ink is thinned first: points closer than 0.7 units to the previous kept one are dropped (invisible at pen size),
+   which cuts what lands in localStorage and what is sent to the server. The strokes on screen are left untouched. */
+function wbThin(list) {
+  return list.map(s => {
+    if (!s || !Array.isArray(s.p) || s.p.length < 12 || !(wbIsInk(s.t) || s.t === 'hl')) return s;
+    const o = [s.p[0]]; let l = s.p[0];
+    for (let i = 1; i < s.p.length - 1; i++) { const q = s.p[i]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= .7) { o.push(q); l = q } }
+    o.push(s.p[s.p.length - 1]);
+    return o.length < s.p.length ? { ...s, p: o } : s;
+  });
 }
 function wbFlush() {
   clearTimeout(wbTimer); wbTimer = 0;
@@ -125,8 +136,8 @@ function wbFlush() {
     const s = padSt[k] || [], key = WB_INK + wbUser + ':' + k;
     try {
       if (!s.length && !wbHts[k]) localStorage.removeItem(key);
-      else localStorage.setItem(key, JSON.stringify({ v: 2, s, h: wbHts[k] || undefined }));
-    } catch (e) { if (!wbWarned) { wbWarned = true; toast('Storage is full: new ink may not survive a reload') } }
+      else localStorage.setItem(key, JSON.stringify({ v: 2, s: wbThin(s), h: wbHts[k] || undefined }));
+    } catch (e) { if (!wbWarned) { wbWarned = true; toast('Storage is nearly full: open Settings › Storage to free space, or new ink may not survive a reload') } }
   });
   wbDirty.clear();
 }
@@ -925,7 +936,7 @@ function wbSurface(c, k, zoom) {
 const wbActive = () => (wbFull && wbFull.surf) || (wbInline && wbInline.c.isConnected ? wbInline : null);
 function wbRefresh() { if (wbInline && wbInline.c.isConnected) wbInline.refresh(); if (wbFull && wbFull.surf) wbFull.surf.refresh() }
 function wbRedraw() { if (wbInline && wbInline.c.isConnected) wbInline.redraw(); if (wbFull && wbFull.surf) wbFull.surf.redraw() }
-const wbFade = on => { if (wbFull) wbFull.o.classList.toggle('wbfade', on) };
+const wbFade = on => { };                                          // the toolbar / question no longer fade out while you draw: it was distracting
 
 /* ---------- 5. Toolbars ------------------------------------------------- */
 
@@ -992,7 +1003,7 @@ function wbBar() {
 }
 function wbCursor() {
   const c = wbFull && wbFull.surf && wbFull.surf.c; if (!c) return;
-  c.style.cursor = wbSpace || wbT() === 'hand' ? 'grab' : wbT() === 'lasso' ? 'cell' : 'crosshair';
+  c.style.cursor = wbSpace || wbT() === 'hand' ? 'grab' : wbT() === 'lasso' ? 'cell' : 'var(--wbdot)';
 }
 function wbTool(t) {
   if (t === 'er') t = WB.erMode === 'obj' ? 'obj' : 'er';
@@ -1049,7 +1060,7 @@ function wbOpen() {
   o.innerHTML = '<div class="wbstage"><canvas id="wbc"></canvas></div>' +
     '<div class="wbhud wbtl"><button class="wbchip" onclick="wbClose()" aria-label="Close full screen">✕ Close</button></div>' +
     '<div class="wbhud wbtr"><span id="wbtime"></span><button id="wbqb" class="wbchip" onclick="wbQToggle()"></button></div>' +
-    '<div id="wbdock"><div id="wbnav"></div><div id="wbq"></div></div><div id="wbbar"></div>';
+    '<div id="wbdock"><div id="wbnav"></div><div id="wbch"></div><div id="wbqr"></div><div id="wbq"></div></div><div id="wbbar"></div>';
   document.body.appendChild(o); document.body.classList.add('wbfs'); document.documentElement.style.overflow = 'hidden'; wbFull = { o, surf: null }; render();
   wbClock = setInterval(() => { const t = document.getElementById('tm') || document.getElementById('bxt'), d = document.getElementById('wbtime'); if (d) d.textContent = t ? t.textContent : '' }, 500);
 }
@@ -1063,12 +1074,14 @@ function wbClose() {
 function wbQToggle() { wbQShow = !wbQShow; wbHead() }
 /* question, choices, explanation and Prev / Next are copied from the page underneath, so they behave the same */
 function wbHead() {
-  const q = document.getElementById('wbq'), part = s => { const e = $.querySelector(s); return e ? e.outerHTML : '' };
+  const dock = document.getElementById('wbdock'), q = document.getElementById('wbq'), ch = document.getElementById('wbch'), qr = document.getElementById('wbqr'), part = sel => { const e = $.querySelector(sel); return e ? e.outerHTML : '' };
   document.getElementById('wbqb').textContent = wbQShow ? '▲ Hide question' : '▼ Show question';
-  const y = q.scrollTop;
-  q.innerHTML = wbQShow ? part('.ql h3') + part('.ql .hint') + part('.ql .cg') + part('.qr') : '';
+  const y = dock.scrollTop;
+  q.innerHTML = wbQShow ? part('.ql h3') + part('.ql .hint') : '';          // the question: one pill, bottom-left
+  ch.innerHTML = wbQShow ? part('.ql .cg') : '';                              // the choices: separate floating pills above it
+  qr.innerHTML = wbQShow ? part('.qr') : '';
   document.getElementById('wbnav').innerHTML = part('.qnav');
-  q.scrollTop = q.dataset.k === padM.k ? y : 0; q.dataset.k = padM.k;
+  dock.scrollTop = dock.dataset.k === padM.k ? y : dock.scrollHeight; dock.dataset.k = padM.k;      // a new question opens at the bottom, where the question pill is
 }
 function wbSync() {
   if (!wbFull) return;

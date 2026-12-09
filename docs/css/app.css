@@ -103,3 +103,132 @@ input,textarea,select{font-size:max(16px,1em)!important}html{touch-action:manipu
 
 /* 7 tabs in the bottom bar: tighter on phones so they all fit */
 @media (max-width:520px){#nav{gap:0;padding-left:2px;padding-right:2px}#nav button{flex:1;min-width:0;padding:5px 2px}#nav small{font-size:10px;white-space:nowrap}#nav span{font-size:19px}}
+
+#stor { display: flex; flex-direction: column; gap: 6px }
+.stbar { height: 8px; border-radius: 99px; background: rgba(127, 127, 127, .22); overflow: hidden }
+.stbar i { display: block; height: 100%; border-radius: 99px; background: var(--ac, #2563eb); transition: width .4s }
+
+/* =====================================================================================================
+   v44 design layer: soft, glassy, springy. Everything is built from the theme variables (--bg --fg --card --ac),
+   so every theme / custom colour / dark mode keeps working. Remove this block to get the old look back.
+   ===================================================================================================== */
+:root { --r: 20px; --line: color-mix(in srgb, var(--fg) 9%, transparent); --pink: #ff8ad4;
+  --sh1: 0 1px 2px rgba(0, 0, 0, .05), 0 4px 14px color-mix(in srgb, var(--ac) 9%, rgba(0, 0, 0, .07));
+  --sh2: 0 2px 4px rgba(0, 0, 0, .06), 0 14px 32px color-mix(in srgb, var(--ac) 16%, rgba(0, 0, 0, .12));
+  --glass: color-mix(in srgb, var(--bg) 74%, transparent);
+  --spring: cubic-bezier(.34, 1.56, .64, 1); --ease: cubic-bezier(.2, .8, .2, 1) }
+html { -webkit-tap-highlight-color: transparent }
+::selection { background: color-mix(in srgb, var(--ac) 30%, transparent) }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--fg) 25%, transparent) transparent }
+:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px }
+body { background-image: var(--bgi, none), radial-gradient(900px 520px at 105% -8%, color-mix(in srgb, var(--ac) 16%, transparent), transparent 62%), radial-gradient(760px 480px at -12% 108%, color-mix(in srgb, var(--pink) 14%, transparent), transparent 58%);
+  background-size: cover, 100% 100%, 100% 100%; background-repeat: no-repeat; background-attachment: fixed }
+h2 { font-weight: 800; letter-spacing: -.4px }
+
+/* buttons & cards: layered soft shadows, hairline ring, springy press */
+.b { border-radius: 18px; box-shadow: var(--sh1), inset 0 0 0 1px var(--line); transition: transform .24s var(--spring), box-shadow .2s var(--ease), border-color .15s, background-color .15s }
+.b:active, .tile:active, .card:active, .g button:active { transform: scale(.965); transition-duration: .1s }
+.p { box-shadow: 0 8px 22px color-mix(in srgb, var(--ac) 38%, transparent), inset 0 1px 0 rgba(255, 255, 255, .3) }
+.card, .tile { border-radius: 22px; border: 1px solid var(--line); box-shadow: var(--sh1) }
+@media (hover: hover) { .card:hover, .tile:hover { box-shadow: var(--sh2) } }
+@media (hover: none) { .b:hover, .card:hover, .tile:hover, .g button:hover { transform: none } }   /* phones: no "stuck" lifted button after a tap */
+.tile span { display: inline-block; transition: transform .3s var(--spring) }
+.tile:active span, .tile:hover span { transform: scale(1.18) rotate(-6deg) }
+
+/* answer choices */
+.cg .b { border-radius: 18px }
+.cg .b b { display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 50%; margin-right: 8px; font-size: .85em; background: color-mix(in srgb, var(--ac) 15%, transparent); color: var(--ac) }
+.cg .b.ok b { background: var(--ok); color: #fff } .cg .b.bad b { background: var(--bad); color: #fff } .cg .b.sel b { background: var(--ac); color: #fff }
+.ql h3 { border-radius: 22px; border: 1px solid var(--line); box-shadow: var(--sh1) }
+.ex { border-radius: 18px; border: 1px solid var(--line) }
+.note { border-radius: 16px }
+
+/* hero: a little sparkle and a soft glow */
+.hero { position: relative; overflow: hidden; border-radius: 28px; box-shadow: 0 18px 40px color-mix(in srgb, var(--ac) 36%, transparent) }
+.hero > * { position: relative; z-index: 1 }
+.hero::before { content: ""; position: absolute; z-index: 0; width: 240px; height: 240px; right: -80px; top: -100px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .38), transparent 66%); pointer-events: none }
+.hero::after { content: "✨"; position: absolute; z-index: 0; right: 124px; top: 18px; font-size: 20px; pointer-events: none; animation: twinkle 3.4s ease-in-out infinite }
+.chip { background: color-mix(in srgb, var(--ac) 12%, transparent); border: 1px solid color-mix(in srgb, var(--ac) 18%, transparent); font-weight: 600 }
+.hero .chip { background: rgba(255, 255, 255, .2); border-color: rgba(255, 255, 255, .22) }
+.sec { display: flex; align-items: center; gap: 8px }
+.sec::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: linear-gradient(135deg, var(--ac), var(--pink)) }
+.pbar, .bar { height: 9px; border-radius: 99px } .pbar i, .bar i, .xpb i { border-radius: 99px }
+
+/* floating pill nav */
+#nav { left: 50%; right: auto; transform: translateX(-50%); width: min(calc(100% - 20px), 560px); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 6px; gap: 2px; border-radius: 30px; border: 1px solid var(--line); background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); box-shadow: 0 14px 36px rgba(0, 0, 0, .2), 0 2px 6px rgba(0, 0, 0, .06) }
+#nav button { flex: 1; min-width: 0; padding: 6px 2px; border-radius: 22px; opacity: .62 }
+#nav button.on { opacity: 1; color: var(--ac); background: linear-gradient(135deg, color-mix(in srgb, var(--ac) 22%, transparent), color-mix(in srgb, var(--pink) 20%, transparent)) }
+#nav button.on span { animation: navpop .5s var(--spring) }
+#nav small { font-size: 10.5px; font-weight: 600 }
+@keyframes navpop { 0% { transform: scale(.55) translateY(5px) } 100% { transform: none } }
+body.hasnav { padding-bottom: 108px }
+
+/* inputs, switches, dialogs */
+input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select { border: 1.5px solid transparent; border-radius: 16px; transition: box-shadow .2s, border-color .2s }
+input:focus, textarea:focus, select:focus { outline: none; border-color: color-mix(in srgb, var(--ac) 55%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ac) 18%, transparent) }
+.sw:after { transition: transform .32s var(--spring) }
+.modal { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
+.modal form { border-radius: 26px; box-shadow: var(--sh2); animation: mpop .34s var(--spring) }
+@keyframes mpop { from { opacity: 0; transform: translateY(14px) scale(.94) } to { opacity: 1; transform: none } }
+
+/* screens glide in, their first cards rise one after another (only when the screen changes, never on a refresh) */
+.vin { animation: vin2 .22s ease backwards }
+@keyframes vin2 { from { opacity: 0 } to { opacity: 1 } }
+.vin > :nth-child(-n+8) { animation: rise .44s var(--ease) backwards }
+.vin > :nth-child(2) { animation-delay: .04s } .vin > :nth-child(3) { animation-delay: .08s } .vin > :nth-child(4) { animation-delay: .12s }
+.vin > :nth-child(5) { animation-delay: .16s } .vin > :nth-child(6) { animation-delay: .2s } .vin > :nth-child(n+7) { animation-delay: .24s }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+
+/* first-paint loader */
+.boot { min-height: 70vh; display: grid; place-content: center; justify-items: center; gap: 14px; opacity: .85 }
+.boot b { font-size: 46px; animation: bootbob 1.6s ease-in-out infinite }
+.boot div { display: flex; gap: 7px } .boot i { width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(135deg, var(--ac), var(--pink)); animation: bootdot 1s ease-in-out infinite }
+.boot i:nth-child(2) { animation-delay: .15s } .boot i:nth-child(3) { animation-delay: .3s }
+@keyframes bootdot { 0%, 80%, 100% { transform: scale(.55); opacity: .45 } 40% { transform: scale(1); opacity: 1 } }
+@keyframes bootbob { 0%, 100% { transform: translateY(0) rotate(-4deg) } 50% { transform: translateY(-8px) rotate(4deg) } }
+
+@media (prefers-reduced-motion: reduce) { .vin, .vin > *, #nav button.on span, .hero::after, .boot *, .modal form, .tile span { animation: none !important; transition: none !important } }
+
+
+/* ===== v45: home header redesign + the Gradients option (Settings) ===== */
+.hero { padding: 16px; margin: 12px 0 14px }
+.hrow { display: flex; align-items: center; gap: 12px }
+.hav { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 21px; font-weight: 800; background: rgba(255, 255, 255, .22); border: 2px solid rgba(255, 255, 255, .55); box-shadow: 0 4px 12px rgba(0, 0, 0, .18) }
+.hwho { flex: 1; min-width: 0 } .hwho small { display: block; opacity: .9; font-size: 12.5px }
+.hwho h1 { margin: 1px 0 0; font-size: 23px; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.hlv { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 10px 12px; border-radius: 20px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .18) }
+.hring { flex: none; position: relative; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#fff calc(var(--p) * 1%), rgba(255, 255, 255, .3) 0) }
+.hring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: color-mix(in srgb, var(--ac) 72%, #000) }
+.hring b { position: relative; font-size: 20px }
+.hxp { flex: 1; min-width: 0 } .hxp small { display: block; margin-top: 5px; opacity: .85; font-size: 11.5px }
+.hxt { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; margin-bottom: 6px } .hxt span:last-child { opacity: .85; font-weight: 600 }
+.hero .xpb { min-width: 0; height: 7px }
+.hstats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px }
+.hst { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px 7px; border-radius: 16px; background: rgba(255, 255, 255, .15); border: 1px solid rgba(255, 255, 255, .18) }
+.hst span { font-size: 18px; line-height: 1.2 } .hst b { font-size: 17px } .hst small { font-size: 10.5px; opacity: .88 }
+
+body.nograd { background-image: var(--bgi, none) }
+body.nograd .hero { background: var(--ac); box-shadow: 0 10px 24px color-mix(in srgb, var(--ac) 30%, transparent) }
+body.nograd .hero::before { display: none }
+body.nograd .hero[style*="gradient"] { background: #dc2626 !important }
+body.nograd .p, body.nograd .tile.primary { background: var(--ac); box-shadow: 0 6px 16px color-mix(in srgb, var(--ac) 28%, transparent) }
+body.nograd .pbar i, body.nograd .bar i { background: var(--ac) }
+body.nograd .fpr i { background: hsl(var(--h) 75% 55%) }
+body.nograd .fic { background: hsl(var(--h) 80% 55% / .22) }
+body.nograd .sec::before, body.nograd .boot i { background: var(--ac) }
+body.nograd #nav button.on { background: color-mix(in srgb, var(--ac) 18%, transparent) }
+
+/* ===== v46: background music ===== */
+.hbtns { display: flex; gap: 8px; flex: none }
+.ic.mus { min-width: 44px; display: inline-flex; align-items: center; justify-content: center }
+.ic.mus i { display: inline-block; width: 3px; height: 15px; margin: 0 1.5px; border-radius: 2px; background: #fff; transform-origin: bottom; animation: eq .9s ease-in-out infinite }
+.ic.mus i:nth-child(2) { animation-delay: .2s } .ic.mus i:nth-child(3) { animation-delay: .4s }
+@keyframes eq { 0%, 100% { transform: scaleY(.3) } 50% { transform: scaleY(1) } }
+#mus { display: flex; flex-direction: column; gap: 8px }
+#mus .row { margin: 0 } #mus .row .b { margin: 0 }
+.mvol { display: flex; align-items: center; gap: 10px } .mvol input { flex: 1; margin: 0; accent-color: var(--ac) } .mvol span:last-child { min-width: 40px; text-align: right; font-size: 13px; opacity: .8 }
+.mlist { display: flex; flex-direction: column; gap: 6px }
+.mrow { align-items: center; gap: 10px; padding: 4px 6px; border-radius: 16px } .mrow.cur { background: color-mix(in srgb, var(--ac) 12%, transparent) }
+.mrow > div { flex: 1; min-width: 0 } .mrow b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .mrow .b { flex: none; width: 40px; padding: 6px 0 }
+@media (prefers-reduced-motion: reduce) { .ic.mus i { animation: none } }

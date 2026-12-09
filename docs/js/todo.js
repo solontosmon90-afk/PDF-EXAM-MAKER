@@ -17,10 +17,13 @@
 
 /* ---------- 1. State & storage ---------- */
 const TD = {
-  tasks: [], cal: { ym: '', sel: '' }, loaded: null, open: new Set(), tag: '', ed: null, showSet: false, err: '', snack: null, synced: false,
+  tasks: [], cal: { ym: '', sel: '' }, add: { date: '', pri: 2 }, addMsg: null, loaded: null, open: new Set(), tag: '', ed: null, showSet: false, err: '', snack: null, synced: false,
   cfg: { auto: false, allDay: false, dur: 60, remind: 10, tab: 'today' }
 };
-const TD_TABS = [['today', 'Today'], ['upcoming', 'Upcoming'], ['calendar', 'Calendar'], ['matrix', 'Matrix'], ['backlog', 'Backlog'], ['done', 'Done']];
+const TD_TABS = [['add', 'Add'], ['today', 'Today'], ['upcoming', 'Upcoming'], ['calendar', 'Calendar'], ['matrix', 'Matrix'], ['backlog', 'Backlog'], ['done', 'Done']];
+const TD_ICO = { add: '✏️', today: '☀️', upcoming: '🌙', calendar: '📅', matrix: '🧮', backlog: '📥', done: '✅' };
+const TD_SUB = { add: 'Plan something new', today: 'Your day at a glance', upcoming: 'Coming up next', calendar: 'Everything in one place', matrix: 'What matters most', backlog: 'Someday pile', done: 'Nice work!' };
+const TD_PRIS = [[1, '🌱', 'Chill'], [2, '⭐', 'Normal'], [3, '🔥', 'High'], [4, '🚨', 'Urgent']];
 const TD_PRI = { 1: ['Low', '#94a3b8'], 2: ['Medium', '#3b82f6'], 3: ['High', '#f97316'], 4: ['Urgent', '#ef4444'] };
 const TD_REM = [[null, 'None'], [0, 'At start'], [5, '5 min before'], [10, '10 min before'], [15, '15 min before'], [30, '30 min before'], [60, '1 hour before'], [120, '2 hours before'], [1440, '1 day before']];
 const TD_DUR = [15, 30, 45, 60, 90, 120, 180, 240];
@@ -336,7 +339,7 @@ function tdBodyToday() {
   let h = hdr;
   if (over.length) h += `<div class="tdsec tdbad">Overdue · ${over.length}</div>` + over.map(t => tdItem(t, 'today')).join('');
   if (tod.length) h += `<div class="tdsec">Today · ${tod.length}</div>` + tod.map(t => tdItem(t, 'today')).join('');
-  if (!over.length && !tod.length) h += tdEmpty(doneT.length ? '🎉' : '☀️', doneT.length ? 'All done for today' : 'Nothing planned today', 'Type a task above, e.g. “Review thermo tomorrow 2pm for 90m”.');
+  if (!over.length && !tod.length) h += tdEmpty(doneT.length ? '🎉' : '☀️', doneT.length ? 'All done for today' : 'Nothing planned today', 'Tap the round button, then ✏️ Add, to plan something.');
   if (doneT.length) h += `<div class="tdsec">Done today · ${doneT.length}</div>` + doneT.map(t => tdItem(t, 'today')).join('');
   const back = open.filter(t => !t.due).length; if (back) h += `<button class="tdlink" onclick="tdTab('backlog')">${back} undated task${back > 1 ? 's' : ''} in Backlog ›</button>`;
   return h;
@@ -387,9 +390,10 @@ function tdCalAdd() {
   if (!due) { toast('Pick a date'); return }
   if (!title) { toast('Add a reason'); const r = document.getElementById('tcr'); if (r) r.focus(); return }
   const t = tdBlank();
-  Object.assign(t, { title: title.slice(0, 160), due, time: time || null, dur: time ? (TD.cfg.dur || 60) : null, remind: time ? (TD.cfg.remind == null ? null : TD.cfg.remind) : null });
-  TD.cal.sel = due; TD.cal.ym = due.slice(0, 7); tdCommit(t, true);
-  toast('Added · ' + tdLabel(due) + (time ? ' ' + tdFmtT(time) : ''));
+  Object.assign(t, { title: title.slice(0, 160), due, time: time || null, pri: TD.add.pri || 2, dur: time ? (TD.cfg.dur || 60) : null, remind: time ? (TD.cfg.remind == null ? null : TD.cfg.remind) : null });
+  TD.add.date = due; TD.cal.sel = due; TD.cal.ym = due.slice(0, 7);
+  TD.addMsg = { d: due, t: '“' + title + '” · ' + tdLabel(due) + (time ? ' · ' + tdFmtT(time) : '') };
+  tdCommit(t, true);
 }
 function tdBodyCalendar() {
   tdCalInit();
@@ -399,7 +403,7 @@ function tdBodyCalendar() {
   let cells = '';
   for (let i = 0; i < 42; i++) {
     const d = tdAdd(from, i), l = map[d] || [], dn = +d.slice(8), other = d.slice(0, 7) !== TD.cal.ym;
-    const chips = l.slice(0, 2).map(t => `<i class="tdev ${t.done ? 'd' : ''}" style="--pc:${(TD_PRI[t.pri] || TD_PRI[2])[1]}">${t.time ? short(t.time) + ' ' : ''}${tdE(t.title)}</i>`).join('') + (l.length > 2 ? `<i class="tdmore">+${l.length - 2} more</i>` : '');
+    const chips = l.slice(0, 3).map(t => `<i class="tdev ${t.done ? 'd' : ''}" style="--pc:${(TD_PRI[t.pri] || TD_PRI[2])[1]}">${t.time ? short(t.time) + ' ' : ''}${tdE(t.title)}</i>`).join('') + (l.length > 3 ? `<i class="tdmore">+${l.length - 3} more</i>` : '');
     const dots = l.slice(0, 4).map(t => `<i style="--pc:${(TD_PRI[t.pri] || TD_PRI[2])[1]}"></i>`).join('');
     cells += `<button class="tdcell ${other ? 'o' : ''} ${d === today ? 't' : ''} ${d === sel ? 's' : ''}" onclick="tdCalPick('${d}')" aria-label="${tdE(tdLabel(d))}, ${l.length} task${l.length === 1 ? '' : 's'}"><span class="tdn">${dn}</span><span class="tdce">${chips}</span><span class="tddots">${dots}</span></button>`;
   }
@@ -409,19 +413,42 @@ function tdBodyCalendar() {
 <div class="tdcdow">${dow}</div><div class="tdcgrid">${cells}</div>
 <div class="tdsec">${tdE(tdLabel(sel))}<small>${list.length} task${list.length === 1 ? '' : 's'}</small></div>
 ${list.length ? list.map(t => tdItem(t, 'today')).join('') : tdEmpty('🗓', 'Nothing on this day', 'Add something below and it lands on the calendar right away.')}
-<div class="card tdcadd"><b>Add to the calendar</b><div class="tdg2"><label class="tdl">Date<input type="date" id="tcd" value="${sel}"></label><label class="tdl">Time (optional)<input type="time" id="tct"></label></div>
-<div class="tdadd"><input id="tcr" placeholder="Reason, e.g. Thermo 2 exam review" maxlength="160" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();tdCalAdd()}"><button class="b p" onclick="tdCalAdd()" aria-label="Add">＋</button></div></div>`;
+<button class="tdlink" onclick="tdAddOn('${sel}')">＋ Add something on this day</button>`;
 }
-const TD_BODY = { today: tdBodyToday, upcoming: tdBodyUpcoming, calendar: tdBodyCalendar, matrix: tdBodyMatrix, backlog: tdBodyBacklog, done: tdBodyDone };
+
+/* ---------- 6c. Round menu: one ball that fans out into the tabs ---------- */
+let tdFabOpen = false;
+function tdFabHtml() {
+  const c = tdCounts(), n = { today: c.today + c.over, upcoming: c.up, backlog: c.back }, N = TD_TABS.length, R = 118;
+  return '<div id="tdfabbg" onclick="tdFab(false)"></div><div id="tdfabit">' + TD_TABS.map(([k, l], i) => {
+    const ang = Math.PI - i * Math.PI / (N - 1), x = Math.round(Math.cos(ang) * R), y = Math.round(Math.sin(ang) * R);
+    return `<button class="tdfi ${TD.cfg.tab === k ? 'on' : ''}" data-k="${k}" data-n="${n[k] || 0}" style="--x:${x}px;--y:${y}px;--d:${i * 40}ms" onclick="tdTab('${k}')" aria-label="${l}"><span>${TD_ICO[k]}</span><small>${l}</small></button>`;
+  }).join('') + `</div><button id="tdfabm" aria-label="Open menu" aria-expanded="false" onclick="tdFab()"><span class="tdfm1">${TD_ICO[TD.cfg.tab] || '✨'}</span><span class="tdfm2">✕</span></button>`;
+}
+function tdFabSync() {                                                // called after every render: shows the ball on this page only
+  let f = document.getElementById('tdfab');
+  if (typeof view === 'undefined' || view !== 'td') { if (f) f.remove(); tdFabOpen = false; return }
+  if (!f) { f = document.createElement('div'); f.id = 'tdfab'; document.body.appendChild(f); f.innerHTML = tdFabHtml(); return }
+  const c = tdCounts(), n = { today: c.today + c.over, upcoming: c.up, backlog: c.back };      // update in place so the open / close animation is never cut off
+  f.querySelectorAll('.tdfi').forEach(b => { b.classList.toggle('on', b.dataset.k === TD.cfg.tab); b.dataset.n = n[b.dataset.k] || 0 });
+  const m = f.querySelector('.tdfm1'); if (m) m.textContent = TD_ICO[TD.cfg.tab] || '✨';
+}
+function tdFab(on) {
+  tdFabOpen = on === undefined ? !tdFabOpen : !!on; const f = document.getElementById('tdfab'); if (!f) return;
+  f.classList.toggle('open', tdFabOpen); const m = document.getElementById('tdfabm'); if (m) m.setAttribute('aria-expanded', tdFabOpen);
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && tdFabOpen) tdFab(false) });
+const TD_BODY = { add: tdBodyAdd, today: tdBodyToday, upcoming: tdBodyUpcoming, calendar: tdBodyCalendar, matrix: tdBodyMatrix, backlog: tdBodyBacklog, done: tdBodyDone };
 function tdTabs() {
-  const c = tdCounts(), n = { today: c.today + c.over, upcoming: c.up, backlog: c.back, done: TD.tasks.filter(t => t.done).length };
-  return `<div class="seg tdseg" role="tablist">${TD_TABS.map(([k, t]) => `<button role="tab" class="${TD.cfg.tab === k ? 'on' : ''}" aria-selected="${TD.cfg.tab === k}" onclick="tdTab('${k}')">${t}${n[k] ? `<sup>${n[k]}</sup>` : ''}</button>`).join('')}</div>`;
+  const k = TD_TABS.some(x => x[0] === TD.cfg.tab) ? TD.cfg.tab : 'today', t = TD_TABS.find(x => x[0] === k), c = tdCounts();
+  const n = { today: c.today + c.over, upcoming: c.up, backlog: c.back, done: TD.tasks.filter(x => x.done).length }[k];
+  return `<div class="tdpt"><span class="tdpi">${TD_ICO[k]}</span><b>${t[1]}</b>${n ? `<em>${n}</em>` : ''}<small>${TD_SUB[k]}</small></div>`;
 }
 function tdTagBar() {
   const tags = [...new Set(TD.tasks.flatMap(t => t.tags || []))].sort(); if (!tags.length) return '';
   return `<div class="tdtags">${tags.map(t => `<button class="${TD.tag === t ? 'on' : ''}" onclick="tdSetTag('${tdE(t).replace(/'/g, '')}')">#${tdE(t)}</button>`).join('')}</div>`;
 }
-const tdTab = k => { TD.cfg.tab = k; tdSave(); tdRedraw() };
+const tdTab = k => { TD.cfg.tab = k; TD.addMsg = null; TD.enter = true; tdFab(false); tdSave(); tdRedraw(); window.scrollTo({ top: 0 }) };
 
 /* the page: header + settings + quick-add (rendered once) and the parts that redraw on every change */
 function tdv() {
@@ -429,13 +456,13 @@ function tdv() {
   const native = CalSync.hasPlugin();
   return `<div class="tdhead"><button class="b tdback" onclick="view='home';render()" aria-label="Back">←</button><h2>✅ To-Do</h2><button class="tdgear ${TD.showSet ? 'on' : ''}" aria-label="To-Do settings" aria-expanded="${TD.showSet}" onclick="tdSettings()">⚙</button></div>
 <div id="tdset">${tdSettingsHtml()}</div>
-<div class="tdadd"><input id="tdq" placeholder="Quick add: “Solve 50 Thermo problems tomorrow 2pm for 90m #MELE !high”" autocomplete="off" enterkeyhint="done" oninput="tdPreview(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();tdQuick()}"><button class="b p" onclick="tdQuick()" aria-label="Add task">＋</button></div>
-<div id="tdprev" class="tdprev"></div><div id="tdtabs">${tdTabs()}</div><div id="tdtagbar">${tdTagBar()}</div><div id="tdbody" class="tdbody">${(TD_BODY[TD.cfg.tab] || tdBodyToday)()}</div>`;
+<div id="tdtabs">${tdTabs()}</div><div id="tdtagbar">${tdTagBar()}</div><div id="tdbody" class="tdbody">${(TD_BODY[TD.cfg.tab] || tdBodyToday)()}</div>`;
 }
 function tdRedraw() {
   if (typeof view === 'undefined' || view !== 'td') return;
   const set = (id, h) => { const e = document.getElementById(id); if (e) e.innerHTML = h };
-  set('tdtabs', tdTabs()); set('tdtagbar', tdTagBar()); set('tdset', tdSettingsHtml()); set('tdbody', (TD_BODY[TD.cfg.tab] || tdBodyToday)());
+  tdFabSync(); set('tdtabs', tdTabs()); set('tdtagbar', tdTagBar()); set('tdset', tdSettingsHtml()); set('tdbody', (TD_BODY[TD.cfg.tab] || tdBodyToday)());
+  { const b = document.getElementById('tdbody'); if (b) { b.classList.remove('tdenter'); if (TD.enter) { void b.offsetWidth; b.classList.add('tdenter') } } TD.enter = false }
 }
 function tdPreview(v) {
   const el = document.getElementById('tdprev'); if (!el) return;
@@ -446,10 +473,25 @@ function tdPreview(v) {
 function tdQuick() {
   const inp = document.getElementById('tdq'); if (!inp) return; const v = inp.value.trim(); if (!v) return;
   const p = tdParse(v); if (!p.title) { toast('Add a title for the task'); return }
-  const t = tdFromParsed(p); inp.value = ''; tdPreview(''); TD.tag = ''; tdCommit(t, true);
-  const when = t.due ? (t.due === tdToday() ? 'today' : tdLabel(t.due)) : 'Backlog';
-  if (typeof toast === 'function') toast('Added to ' + when + (t.time ? ' at ' + tdFmtT(t.time) : ''));
-  inp.focus();
+  const t = tdFromParsed(p); TD.tag = '';
+  TD.addMsg = { d: t.due, t: '“' + t.title + '” · ' + (t.due ? tdLabel(t.due) + (t.time ? ' · ' + tdFmtT(t.time) : '') : 'saved to Backlog') };
+  tdCommit(t, true); const n = document.getElementById('tdq'); if (n) n.focus();
+}
+const tdAddPri = (v, b) => { TD.add.pri = v; if (b && b.parentNode) b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)) };
+function tdAddOn(d) { TD.add.date = d; tdTab('add') }
+function tdCalShowDate(d) { TD.cal.sel = d; TD.cal.ym = d.slice(0, 7); tdTab('calendar') }
+function tdBodyAdd() {
+  const a = TD.add, recent = TD.tasks.slice().sort((x, y) => y.created - x.created).slice(0, 4);
+  const msg = TD.addMsg ? `<div class="tdwin"><span>🎉</span><div><b>Added to your calendar!</b><small>${tdE(TD.addMsg.t)}</small></div>${TD.addMsg.d ? `<button onclick="tdCalShowDate('${TD.addMsg.d}')">See it ›</button>` : ''}</div>` : '';
+  return msg + `<div class="card tdform"><div class="tdhello">✨ What’s the plan?</div>
+<input id="tcr" placeholder="Reason, e.g. Thermo 2 exam review" maxlength="160" autocomplete="off" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();tdCalAdd()}">
+<div class="tdg2"><label class="tdl">📅 Date<input type="date" id="tcd" value="${a.date || tdToday()}"></label><label class="tdl">⏰ Time <small>(optional)</small><input type="time" id="tct"></label></div>
+<div class="tdpris">${TD_PRIS.map(([v, e, l]) => `<button type="button" class="${(a.pri || 2) === v ? 'on' : ''}" onclick="tdAddPri(${v},this)"><span>${e}</span><small>${l}</small></button>`).join('')}</div>
+<button class="b p tdgo" onclick="tdCalAdd()">✨ Add to calendar</button></div>
+<div class="tdor"><i></i><span>or just type it</span><i></i></div>
+<div class="tdadd"><input id="tdq" placeholder="Solve 50 thermo problems tomorrow 2pm for 90m #MELE !high" autocomplete="off" enterkeyhint="done" oninput="tdPreview(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();tdQuick()}"><button class="b p" onclick="tdQuick()" aria-label="Add task">＋</button></div>
+<div id="tdprev" class="tdprev"></div>
+${recent.length ? `<div class="tdsec">Recently added</div>` + recent.map(t => tdItem(t, 'up')).join('') : ''}`;
 }
 
 /* ---------- 7. Editor sheet ---------- */

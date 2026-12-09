@@ -141,3 +141,68 @@ body.tdlock { overflow: hidden }
 .tdcadd { margin: 16px 0 8px; display: flex; flex-direction: column; gap: 8px }
 .tdcadd .tdadd { margin: 0 }
 @media (max-width: 560px) { .tdcell { min-height: 52px; align-items: center } .tdce { display: none } .tddots { display: flex } }
+
+/* ===== cute pass: title strip instead of a tab block, Add form, big calendar, round menu ===== */
+.tdpt { display: flex; align-items: center; gap: 10px; margin: 12px 2px 8px }
+.tdpi { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: linear-gradient(135deg, color-mix(in srgb, var(--ac) 24%, var(--card)), color-mix(in srgb, #ff8ad4 34%, var(--card))); box-shadow: 0 4px 12px rgba(0, 0, 0, .14) }
+.tdpt b { font-size: 21px; letter-spacing: -.2px }
+.tdpt em { font-style: normal; background: var(--ac); color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px }
+.tdpt small { margin-left: auto; opacity: .6; font-size: 12px; text-align: right }
+.tdbody { padding-bottom: 140px }
+.tdbody.tdenter > * { animation: tdrise .38s cubic-bezier(.2, .8, .2, 1) both }
+.tdbody.tdenter > *:nth-child(2) { animation-delay: .04s } .tdbody.tdenter > *:nth-child(3) { animation-delay: .08s } .tdbody.tdenter > *:nth-child(4) { animation-delay: .12s } .tdbody.tdenter > *:nth-child(n+5) { animation-delay: .16s }
+@keyframes tdrise { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+
+/* Add tab */
+.tdform { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; background: linear-gradient(160deg, color-mix(in srgb, var(--ac) 10%, var(--card)), color-mix(in srgb, #ff8ad4 12%, var(--card))); border: 1px solid color-mix(in srgb, var(--ac) 28%, transparent); box-shadow: 0 8px 24px rgba(0, 0, 0, .08) }
+.tdhello { font-size: 18px; font-weight: 800 }
+.tdform #tcr { margin: 0; font-size: 17px; padding: 14px 16px; border-radius: 16px }
+.tdform .tdg2 { margin: 0 }
+.tdpris { display: flex; gap: 6px }
+.tdpris button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px; border: 2px solid transparent; border-radius: 16px; background: color-mix(in srgb, var(--card) 80%, var(--fg) 4%); color: inherit; cursor: pointer; transition: transform .15s cubic-bezier(.34, 1.56, .64, 1), border-color .15s, background-color .15s }
+.tdpris button span { font-size: 20px } .tdpris button small { font-size: 11px; opacity: .8 }
+.tdpris button.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 20%, var(--card)); transform: translateY(-2px) scale(1.04) }
+.tdgo { margin: 0; font-size: 16px; padding: 14px; border-radius: 18px }
+.tdor { display: flex; align-items: center; gap: 10px; margin: 16px 4px 10px; font-size: 12px; opacity: .6 }
+.tdor i { flex: 1; height: 1px; background: currentColor; opacity: .3 }
+.tdwin { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; padding: 12px 14px; border-radius: 20px; background: linear-gradient(135deg, color-mix(in srgb, var(--ok) 28%, var(--card)), color-mix(in srgb, var(--ok) 10%, var(--card))); border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent); animation: tdpop .5s cubic-bezier(.34, 1.56, .64, 1) both !important }
+.tdwin > span { font-size: 26px } .tdwin > div { flex: 1; min-width: 0; display: flex; flex-direction: column } .tdwin small { opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tdwin button { flex: none; border: 0; border-radius: 999px; padding: 8px 14px; background: var(--ac); color: #fff; font: inherit; font-size: 13px; cursor: pointer }
+@keyframes tdpop { from { opacity: 0; transform: scale(.85) translateY(-6px) } to { opacity: 1; transform: none } }
+
+/* the calendar tab: one big calendar */
+.tdcell { min-height: clamp(66px, 12.5vh, 118px); border-radius: 14px; padding: 5px }
+.tdcell.s { outline: 2px solid var(--ac); box-shadow: 0 4px 14px color-mix(in srgb, var(--ac) 35%, transparent) }
+.tdcell.t .tdn { background: linear-gradient(135deg, var(--ac), #ff8ad4) }
+.tdcgrid, .tdcdow { gap: 4px }
+.tdev { font-size: 11px }
+@media (max-width: 560px) { .tdcell { min-height: clamp(54px, 9vh, 84px) } }
+
+/* round menu */
+#tdfab { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); width: 0; height: 0; z-index: 8 }
+#tdfabbg { position: fixed; inset: 0; z-index: 0; background: radial-gradient(circle at 50% 80%, color-mix(in srgb, var(--ac) 30%, transparent), rgba(0, 0, 0, .42)); opacity: 0; pointer-events: none; transition: opacity .28s ease }
+#tdfab.open #tdfabbg { opacity: 1; pointer-events: auto }
+#tdfabm { position: absolute; left: -30px; bottom: -30px; width: 60px; height: 60px; border-radius: 50%; border: 0; padding: 0; z-index: 2; cursor: pointer; color: #fff; font-size: 26px; display: grid; place-items: center; background: linear-gradient(135deg, #ff8ad4, var(--ac) 62%, #7c9cff); box-shadow: 0 8px 22px rgba(0, 0, 0, .35), 0 0 0 4px rgba(255, 255, 255, .4); transition: transform .45s cubic-bezier(.34, 1.56, .64, 1) }
+#tdfabm::before { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: tdpulse 2.6s ease-out infinite; pointer-events: none }
+#tdfab.open #tdfabm::before { animation: none }
+@keyframes tdpulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ac) 55%, transparent) } 70%, 100% { box-shadow: 0 0 0 18px transparent } }
+#tdfabm:active { transform: scale(.9) }
+.tdfm1, .tdfm2 { grid-area: 1/1; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), opacity .2s }
+.tdfm2 { opacity: 0; transform: rotate(-90deg) scale(.3); font-size: 22px }
+#tdfab.open #tdfabm { transform: rotate(90deg) }
+#tdfab.open .tdfm1 { opacity: 0; transform: scale(.3) }
+#tdfab.open .tdfm2 { opacity: 1; transform: none }
+.tdfi { position: absolute; left: -29px; bottom: -29px; z-index: 1; width: 58px; height: 58px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .75); background: var(--card); color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; box-shadow: 0 6px 16px rgba(0, 0, 0, .3); transform: translate(0, 0) scale(.15) rotate(-120deg); opacity: 0; pointer-events: none; transition: transform .32s cubic-bezier(.4, 0, .6, 1), opacity .16s }
+#tdfab.open .tdfi { transform: translate(var(--x), calc(var(--y) * -1)) scale(1) rotate(0); opacity: 1; pointer-events: auto; transition: transform .5s cubic-bezier(.34, 1.56, .64, 1) var(--d), opacity .2s var(--d) }
+.tdfi span { font-size: 21px; line-height: 1 } .tdfi small { font-size: 9.5px; font-weight: 700; opacity: .85; margin-top: 1px }
+.tdfi:active { transform: translate(var(--x), calc(var(--y) * -1)) scale(.92) !important }
+.tdfi.on { background: linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 50%, #ff8ad4)); color: #fff; border-color: #fff }
+.tdfi::after { content: attr(data-n); position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; border-radius: 10px; padding: 0 5px; background: #ef4444; color: #fff; font-size: 10.5px; font-weight: 800; display: none; place-items: center; box-shadow: 0 0 0 2px var(--bg) }
+.tdfi:not([data-n="0"])::after { display: grid }
+@media (prefers-reduced-motion: reduce) { #tdfab *, .tdbody.tdenter > *, .tdwin { animation: none !important; transition: none !important } }
+
+/* Gradients option off */
+body.nograd .tdpi { background: color-mix(in srgb, var(--ac) 18%, var(--card)) }
+body.nograd .tdform { background: color-mix(in srgb, var(--ac) 7%, var(--card)) }
+body.nograd .tdcell.t .tdn, body.nograd .tdfi.on, body.nograd #tdfabm { background: var(--ac) }
+body.nograd .tdwin { background: color-mix(in srgb, var(--ok) 16%, var(--card)) }

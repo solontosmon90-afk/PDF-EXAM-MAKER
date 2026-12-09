@@ -179,3 +179,32 @@ body .pad canvas { -webkit-tap-highlight-color: transparent; width: 100%; backgr
 }
 @media (prefers-reduced-motion: reduce) { #wbbar, .wbpo, .wbball { animation: none; transition: none } }
 #wbdock #wbnav .qnav { background: none; border: 0; box-shadow: none; padding: 0; margin: 0; position: static; backdrop-filter: none }
+
+
+/* ---------- v3: question = one pill at the bottom-left, choices = separate floating pills stacked above it; no fading while drawing ---------- */
+#wbfull.wbfade #wbbar, #wbfull.wbfade #wbq, #wbfull.wbfade #wbnav .qnav button, #wbfull.wbfade .wbhud > * { opacity: 1; pointer-events: auto; transform: none }
+#wbdock { max-height: calc(100% - 70px - var(--sa-t) - var(--sa-b)); overflow-y: auto; overflow-x: hidden; scrollbar-width: none }
+#wbdock::-webkit-scrollbar { display: none }
+#wbdock > * { flex: none; max-width: 100% }
+#wbdock #wbq { width: auto; max-height: none; overflow: visible; padding: 9px 16px; border-radius: 22px; font-size: .9em; background: color-mix(in srgb, var(--bg) 94%, transparent) }
+#wbdock #wbq h3 { margin: 0; font-size: 1em }
+#wbdock #wbq .hint { margin-top: 6px }
+#wbch:empty, #wbqr:empty { display: none }
+#wbch { pointer-events: none }
+#wbch .cg { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; margin: 0 }
+#wbch .cg .b, #wbch .cg button { width: auto; max-width: 100%; margin: 0; padding: 7px 14px; border-radius: 999px; text-align: left; font-size: .88em; background: color-mix(in srgb, var(--bg) 94%, transparent); box-shadow: 0 3px 10px rgba(0, 0, 0, .22); pointer-events: auto }
+#wbch .cg .b *, #wbch .cg button * { pointer-events: none }
+#wbqr { pointer-events: auto; padding: 8px 12px; border-radius: 16px; font-size: .86em; background: color-mix(in srgb, var(--bg) 94%, transparent); box-shadow: 0 3px 10px rgba(0, 0, 0, .22); max-height: 30vh; overflow: auto }
+@media (max-width: 760px) { #wbdock { max-height: calc(100% - 64px - var(--sa-t) - var(--sa-b)) } #wbdock #wbq { max-height: none } }
+
+
+/* ---------- v4: the question stack scrolls on its own (never the page / canvas under it); round dot cursor ---------- */
+:root { --wbdot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Ccircle cx='8' cy='8' r='3.2' fill='%23111' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") 8 8, crosshair }
+#wbc, body .pad canvas, .wbcard canvas { cursor: var(--wbdot) }
+body.wbfs { overflow: hidden; overscroll-behavior: none }
+#wbdock { width: fit-content; max-width: min(440px, calc(100% - 84px - var(--sa-l) - var(--sa-r))); overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch }
+#wbdock, #wbdock * { pointer-events: auto }
+#wbq, #wbqr { overscroll-behavior: contain; touch-action: pan-y }
+@media (max-width: 760px) { #wbdock { max-width: calc(100% - 76px - var(--sa-l) - var(--sa-r)) } }
+#wbdock { justify-content: flex-start }   /* flex-end here pushes overflow ABOVE the top where it can't be scrolled to; the dock is already bottom-anchored */
+#wbdock #wbnav { position: sticky; top: 0; z-index: 2 }   /* Prev / Next stay reachable while the stack scrolls */

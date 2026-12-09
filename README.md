@@ -167,3 +167,28 @@ Things that made Safari drop frames, and what replaced them:
 Run **Actions → Build Offline Android APK** (or push a `v*` tag), then download `reviewer-quiz-offline-apk`.
 The workflow installs deps, syntax-checks, bundles KaTeX locally, syncs Capacitor and runs `assembleDebug`.
 Locally: `npm install && npx cap add android && npm run sync`.
+
+
+## Storage & data use (v43)
+
+- **Settings → Storage** shows how much the app keeps on the device (handwriting, notebook, offline copy), lists handwriting per set with a Clear button, and has a "Protect my data" button that asks the browser not to auto-clean it.
+- Handwriting is thinned before it is saved or shared (nearly-duplicate points are dropped), and writes to storage are batched.
+- The service worker keeps the Firebase SDK, fonts, KaTeX and pdf.js in a separate cache (`rq-ext-v1`) and serves them from it, so they are downloaded once instead of on every launch.
+- The Firestore offline cache is capped at 20 MB. Your own progress saving no longer redraws the screen.
+
+## Look & feel (v44)
+
+A design layer at the end of `docs/css/app.css` gives the app a softer, glassy look: floating pill navigation, layered shadows, springy button presses, staggered screen entrance, a sparkly home card and a cute loader. It is built from the theme variables, so every theme, custom colour and dark mode keeps working. Delete the block under "v44 design layer" to go back to the old look.
+
+## Header & Gradients option (v45)
+
+The home header now has an avatar, a time-of-day greeting, a level ring with XP-to-next, and four stat tiles. **Settings → ✨ Gradients** switches every gradient (header, buttons, progress bars, nav highlight, background glow) to flat accent colours; theme backgrounds are not affected.
+
+## Background music (v46)
+
+Tap 🎵 in the home header, or open **Settings → Background music**. Add tracks in two ways:
+
+- **Files:** drop audio files into `docs/music/` and list them in `docs/music/playlist.json` (see `docs/music/README.txt`). The included `soft-pad-sample.mp3` is a placeholder: delete it and its playlist line.
+- **Links:** paste a direct link to an .mp3 / .ogg / .m4a in Settings. YouTube / Spotify page links cannot be played (they are not audio files).
+
+Music is streamed only while it plays and is never copied into the offline cache, so it costs no extra storage. Volume, shuffle and "start by itself" are remembered.

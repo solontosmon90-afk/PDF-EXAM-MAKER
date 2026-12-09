@@ -1,10 +1,13 @@
-/* Service worker: network-first, falls back to the cache when offline.
+/* Service worker.
+   - the app's own files: network-first (so updates show up right away), cache as the offline fallback.
+   - Firebase SDK / fonts / KaTeX / pdf.js (versioned, they never change): cache-first in a separate cache, so they are
+     downloaded ONCE instead of on every launch. That cache survives app updates.
    Bump CACHE whenever the app shell changes. */
-const CACHE = 'rq-v41';
+const CACHE = 'rq-v46', EXT = 'rq-ext-v1';
 const SHELL = [
   './', 'index.html', 'manifest.json',
   'css/app.css', 'css/workarea.css', 'css/todo.css',
-  'js/config.js', 'js/workarea.js', 'js/calendarSync.js', 'js/todo.js', 'js/app.js',
+  'js/config.js', 'js/workarea.js', 'js/calendarSync.js', 'js/todo.js', 'js/music.js', 'js/app.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 const HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -14,14 +17,28 @@ self.addEventListener('install', e => {
   self.skipWaiting();
 });
 self.addEventListener('activate', e => e.waitUntil(
-  caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('rq-') && k !== CACHE).map(k => caches.delete(k))))
+  caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('rq-') && k !== CACHE && k !== EXT).map(k => caches.delete(k)))).then(() => self.clients.claim())
 ));
+
+const put = (name, req, res) => { if (res && res.ok) { const copy = res.clone(); caches.open(name).then(c => c.put(req, copy)).catch(() => { }) } return res };
+
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || !(u.origin === location.origin || HOSTS.includes(u.hostname))) return;
-  e.respondWith(
-    fetch(e.request, { cache: 'no-cache' })
-      .then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)) } return r })
-      .catch(() => caches.match(e.request))
-  );
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET') return;
+  if (u.origin === location.origin && u.pathname.includes('/music/') && !u.pathname.endsWith('.json')) return;   // audio streams straight from the network: never copied into the cache (saves storage)
+  if (u.origin === location.origin) {
+    e.respondWith(
+      fetch(r, { cache: 'no-cache' }).then(res => put(CACHE, r, res))
+        .catch(() => caches.match(r).then(hit => hit || (r.mode === 'navigate' ? caches.match('./') : undefined)))
+    );
+  } else if (HOSTS.includes(u.hostname)) {
+    if (u.hostname === 'fonts.googleapis.com') {                       // the font CSS can change: show the cached copy, refresh it in the background
+      e.respondWith(caches.open(EXT).then(c => c.match(r).then(hit => {
+        const net = fetch(r).then(res => put(EXT, r, res)).catch(() => hit);
+        return hit || net;
+      })));
+    } else {                                                           // versioned, immutable files: cache-first
+      e.respondWith(caches.open(EXT).then(c => c.match(r).then(hit => hit || fetch(r).then(res => put(EXT, r, res)))));
+    }
+  }
 });
