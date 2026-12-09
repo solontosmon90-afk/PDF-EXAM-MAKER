@@ -192,3 +192,14 @@ Tap 🎵 in the home header, or open **Settings → Background music**. Add trac
 - **Links:** paste a direct link to an .mp3 / .ogg / .m4a in Settings. YouTube / Spotify page links cannot be played (they are not audio files).
 
 Music is streamed only while it plays and is never copied into the offline cache, so it costs no extra storage. Volume, shuffle and "start by itself" are remembered.
+
+
+## Store 2.0 and floating books (v47)
+
+- **Store** (`js/shop.js`, `css/shop.css`): wallet header with level bar, tabs (Themes · Fonts · Effects · Buttons · Boost · Badges), All / Owned / Locked filter, and cards grouped into Free / Premium (Effects split into *On every answer* and *Backgrounds*). Tap any card and a **floating live preview** rises above the nav: a mini quiz in that theme, a font sample, the button style on every state, or a **Try it** button that plays the effect. Buy / Equip / Turn on lives in the panel.
+- **Button styles**: 4 free (Classic, Flat, Glass, Outline) and 10 premium (Pill, Sketch, Brutal, 3D keys, Soft clay, Candy, Jelly, Neon, Holo, Gold). Settings → Button style shows them too; locked ones open the Store preview. Inside the Store the page uses the base look so every preview is shown un-mixed.
+- **New effects**: Hearts, Lightning (wrong answers), Bounce, Sparkle trail, Fireflies and Leaves backgrounds. They appear in Settings → Effects automatically.
+- **Folders are now floating 3D books** that bob and rotate (pure CSS, transform-only). The cover shows the folder's first letter, colour comes from the folder name, an open folder gets a soft glow. `prefers-reduced-motion` freezes them.
+- Remove v47: delete `shop.js` / `shop.css` and their `<link>` / `<script>` / `SHELL` lines, and restore the old `store()` and folder badge markup.
+
+- **Mythic buttons**: Dragon 🐉, Phoenix 🔥, Unicorn 🦄, Mermaid 🐚, Thunder ⚡ (each with an animated emoji on the button). **Folder books restyle themselves to the equipped button style** (every style has a matching book cover); the Store preview shows the book too.
