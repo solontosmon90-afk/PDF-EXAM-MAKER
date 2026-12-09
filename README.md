@@ -197,9 +197,17 @@ Music is streamed only while it plays and is never copied into the offline cache
 ## Store 2.0 and floating books (v47)
 
 - **Store** (`js/shop.js`, `css/shop.css`): wallet header with level bar, tabs (Themes · Fonts · Effects · Buttons · Boost · Badges), All / Owned / Locked filter, and cards grouped into Free / Premium (Effects split into *On every answer* and *Backgrounds*). Tap any card and a **floating live preview** rises above the nav: a mini quiz in that theme, a font sample, the button style on every state, or a **Try it** button that plays the effect. Buy / Equip / Turn on lives in the panel.
-- **Button styles**: 4 free (Classic, Flat, Glass, Outline) and 10 premium (Pill, Sketch, Brutal, 3D keys, Soft clay, Candy, Jelly, Neon, Holo, Gold). Settings → Button style shows them too; locked ones open the Store preview. Inside the Store the page uses the base look so every preview is shown un-mixed.
+- **Button styles**: 4 free (Classic, Flat, Glass, Outline) and 10 premium (Pill, Sketch, Brutal, 3D keys, Soft clay, Candy, Jelly, Neon, Holo, Gold). Inside the Store the page uses the base look so every preview is shown un-mixed.
 - **New effects**: Hearts, Lightning (wrong answers), Bounce, Sparkle trail, Fireflies and Leaves backgrounds. They appear in Settings → Effects automatically.
 - **Folders are now floating 3D books** that bob and rotate (pure CSS, transform-only). The cover shows the folder's first letter, colour comes from the folder name, an open folder gets a soft glow. `prefers-reduced-motion` freezes them.
 - Remove v47: delete `shop.js` / `shop.css` and their `<link>` / `<script>` / `SHELL` lines, and restore the old `store()` and folder badge markup.
 
 - **Mythic buttons**: Dragon 🐉, Phoenix 🔥, Unicorn 🦄, Mermaid 🐚, Thunder ⚡ (each with an animated emoji on the button). **Folder books restyle themselves to the equipped button style** (every style has a matching book cover); the Store preview shows the book too.
+
+
+## Store clean-up, dragon and shaped buttons (v48)
+
+- **One place to equip.** Settings no longer repeats themes, fonts, per-effect switches or button styles. It has an *Open Store* card, the master *All effects on/off* switch, your own custom background / accent colour, text size, button size and the layout toggles. Everything you equip is chosen in the Store.
+- **New effects** (Store → Effects): 🐉 **Dragon** (a serpent dragon slithers across the screen breathing fire on every correct answer, drawn on one canvas that removes itself), 🚀 Rocket, ☄️ Comets, 🎈 Balloons, 👻 Ghost (wrong answers), 🏮 Lanterns (background). All respect *reduce motion* (a small burst instead).
+- **10 new button styles with their own shapes** (Store → Buttons): Hexagon, Ticket, Arrow, Slant, Sci-fi, Octagon, Ribbon, Blob, Leaf, Retro pixel. The A/B/C/D badge takes the same shape.
+- Service worker cache is now `rq-v48`.

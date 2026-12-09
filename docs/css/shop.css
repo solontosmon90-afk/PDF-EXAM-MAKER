@@ -212,3 +212,40 @@ body.nograd .bkf { background: hsl(var(--h) 70% 48%) } body.nograd .bkb { backgr
 .bs-mermaid .bkf { background: radial-gradient(circle at 6px 6px, rgba(255, 255, 255, .5) 1.5px, transparent 2.5px) 0 0 / 10px 10px, linear-gradient(145deg, #22d3ee, #2dd4bf 55%, #a78bfa) } .bs-mermaid .bkb { background: linear-gradient(145deg, #0e7490, #5b21b6) } .bs-mermaid .bks { background: linear-gradient(90deg, #0e7490, #5eead4, #0e7490) } .bs-mermaid .bkf em { color: #fff }
 .bs-thunder .bkf { background: linear-gradient(145deg, #4c1d95, #1e1b4b); box-shadow: inset 0 0 0 2px #facc15, inset 3px 0 0 rgba(0, 0, 0, .3) } .bs-thunder .bkb { background: #1e1b4b } .bs-thunder .bks { background: linear-gradient(90deg, #1e1b4b, #facc15 50%, #1e1b4b) } .bs-thunder .bkf em { color: #fde047 }
 @media (prefers-reduced-motion: reduce) { .bs-dragon .b::after, .bs-phoenix .b::after, .bs-unicorn .b::after, .bs-mermaid .b::after, .bs-thunder .b::after, .bs-phoenix .b, .bs-unicorn .b, .bs-thunder .b.p, .bs-holo .bkf, .bs-unicorn .bkf, .bs-phoenix .bkf { animation: none } }
+
+/* ---------- v48: shaped buttons (every .b, and the A/B/C/D badge, follow the shape) ---------- */
+.bs-hex .b, .bs-ticket .b, .bs-arrow .b, .bs-slant .b, .bs-cut .b, .bs-octagon .b, .bs-ribbon .b, .bs-retro .b { border: 0; box-shadow: none; filter: none; border-radius: 0 }
+.bs-hex .b:not(.p):not(.ok):not(.bad):not(.sel), .bs-ticket .b:not(.p):not(.ok):not(.bad):not(.sel), .bs-arrow .b:not(.p):not(.ok):not(.bad):not(.sel), .bs-slant .b:not(.p):not(.ok):not(.bad):not(.sel),
+.bs-cut .b:not(.p):not(.ok):not(.bad):not(.sel), .bs-octagon .b:not(.p):not(.ok):not(.bad):not(.sel), .bs-ribbon .b:not(.p):not(.ok):not(.bad):not(.sel), .bs-retro .b:not(.p):not(.ok):not(.bad):not(.sel) { background: color-mix(in srgb, var(--ac) 13%, var(--card)) }
+.bs-hex .b.sel, .bs-ticket .b.sel, .bs-arrow .b.sel, .bs-slant .b.sel, .bs-cut .b.sel, .bs-octagon .b.sel, .bs-ribbon .b.sel, .bs-retro .b.sel { background: color-mix(in srgb, var(--ac) 40%, var(--card)); font-weight: 700 }
+.bs-hex .b.ok, .bs-ticket .b.ok, .bs-arrow .b.ok, .bs-slant .b.ok, .bs-cut .b.ok, .bs-octagon .b.ok, .bs-ribbon .b.ok, .bs-retro .b.ok { background: color-mix(in srgb, var(--ok) 48%, var(--card)); font-weight: 700 }
+.bs-hex .b.bad, .bs-ticket .b.bad, .bs-arrow .b.bad, .bs-slant .b.bad, .bs-cut .b.bad, .bs-octagon .b.bad, .bs-ribbon .b.bad, .bs-retro .b.bad { background: color-mix(in srgb, var(--bad) 48%, var(--card)) }
+.bs-hex .b:hover, .bs-ticket .b:hover, .bs-arrow .b:hover, .bs-slant .b:hover, .bs-cut .b:hover, .bs-octagon .b:hover, .bs-ribbon .b:hover, .bs-retro .b:hover { filter: brightness(1.12) }
+
+.bs-hex .b { clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%); padding-left: 28px; padding-right: 28px }
+.bs-ticket .b { padding-left: 24px; padding-right: 24px; -webkit-mask: radial-gradient(circle 10px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 10px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat; border-radius: 6px }
+.bs-ticket .b:not(.p) { background-image: linear-gradient(90deg, transparent calc(100% - 44px), rgba(127,127,127,.35) calc(100% - 44px) calc(100% - 43px), transparent calc(100% - 43px)) }
+.bs-arrow .b { clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%); padding-right: 34px }
+.bs-slant .b { clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); padding-left: 28px; padding-right: 28px; text-align: center }
+.bs-cut .b { clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); border-left: 4px solid var(--ac); padding-left: 16px }
+.bs-octagon .b { clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px); padding-left: 22px; padding-right: 22px }
+.bs-ribbon .b { clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%); padding-left: 28px; padding-right: 28px }
+.bs-retro .b { clip-path: polygon(0 6px, 4px 6px, 4px 3px, 8px 3px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 3px, calc(100% - 4px) 3px, calc(100% - 4px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 4px) calc(100% - 6px), calc(100% - 4px) calc(100% - 3px), calc(100% - 8px) calc(100% - 3px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 3px), 4px calc(100% - 3px), 4px calc(100% - 6px), 0 calc(100% - 6px)); letter-spacing: .4px; padding-left: 18px; padding-right: 18px }
+.bs-retro .b.p { background: var(--ac); text-transform: uppercase; font-size: .92em }
+.bs-blob .b { border: 0; padding: 12px 24px; border-radius: 30px 12px 28px 14px; box-shadow: 0 5px 12px rgba(0, 0, 0, .22), inset 0 -4px 8px rgba(0, 0, 0, .12), inset 0 3px 6px rgba(255, 255, 255, .22) }
+.bs-blob .cg .b:nth-child(2n), .bs-blob .row .b:nth-child(2n) { border-radius: 12px 30px 14px 28px }
+.bs-blob .cg .b:nth-child(3n) { border-radius: 22px 22px 10px 30px }
+.bs-blob .b.sel { box-shadow: 0 0 0 3px var(--ac), 0 5px 12px rgba(0, 0, 0, .22) } .bs-blob .b.ok { box-shadow: 0 0 0 3px var(--ok) } .bs-blob .b.bad { box-shadow: 0 0 0 3px var(--bad) }
+.bs-leaf .b { border-radius: 26px 4px 26px 4px; border: 2px solid color-mix(in srgb, var(--ac) 40%, transparent); padding-left: 18px; padding-right: 18px }
+.bs-leaf .b.sel { border-color: var(--ac) } .bs-leaf .b.ok { border-color: var(--ok) } .bs-leaf .b.bad { border-color: var(--bad) }
+.bs-leaf .cg .b:nth-child(2n) { border-radius: 4px 26px 4px 26px }
+/* the A/B/C/D badge takes the shape too */
+.bs-hex .cg .b > b:first-child { border-radius: 0; clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%) }
+.bs-octagon .cg .b > b:first-child { border-radius: 0; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%) }
+.bs-cut .cg .b > b:first-child, .bs-retro .cg .b > b:first-child { border-radius: 0; clip-path: polygon(28% 0, 100% 0, 100% 72%, 72% 100%, 0 100%, 0 28%) }
+.bs-slant .cg .b > b:first-child { border-radius: 0; clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%) }
+.bs-ribbon .cg .b > b:first-child, .bs-arrow .cg .b > b:first-child { border-radius: 0; clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%) }
+.bs-ticket .cg .b > b:first-child, .bs-leaf .cg .b > b:first-child { border-radius: 8px 2px 8px 2px }
+.bs-blob .cg .b > b:first-child { border-radius: 60% 40% 55% 45% / 50% 60% 40% 50% }
+/* shaped buttons in the Store grid / book swatches keep a visible size */
+.swb.bs-hex .b, .swb.bs-ticket .b, .swb.bs-arrow .b, .swb.bs-slant .b, .swb.bs-cut .b, .swb.bs-octagon .b, .swb.bs-ribbon .b, .swb.bs-retro .b, .swb.bs-blob .b, .swb.bs-leaf .b { text-align: center; white-space: nowrap }

@@ -14,7 +14,13 @@ window.SHOP_BS = [
   ['holo', 'Holo', 'Colour-shifting border', 220], ['gold', 'Gold', 'Shiny with a light sweep', 250],
   ['mermaid', 'Mermaid 🐚', 'Pearl and sea-glass shimmer', 300], ['thunder', 'Thunder ⚡', 'Storm purple, lightning edge', 320],
   ['unicorn', 'Unicorn 🦄', 'Pastel rainbow sparkle', 360], ['dragon', 'Dragon 🐉', 'Scaled, glowing with fire', 400],
-  ['phoenix', 'Phoenix 🔥', 'Living flames that rise', 450]
+  ['phoenix', 'Phoenix 🔥', 'Living flames that rise', 450],
+  /* v48: buttons with their own shapes, so they are not all rounded rectangles */
+  ['hex', 'Hexagon ⬡', 'Pointed left and right', 200], ['ticket', 'Ticket 🎫', 'Notches like a cinema ticket', 180],
+  ['arrow', 'Arrow ➤', 'Points to the next thing', 170], ['slant', 'Slant', 'Leaning parallelogram', 150],
+  ['cut', 'Sci-fi', 'Cut corners, flat panel', 190], ['octagon', 'Octagon', 'Stop-sign corners', 180],
+  ['ribbon', 'Ribbon 🎀', 'Swallow-tail ends', 200], ['blob', 'Blob', 'Wobbly organic shapes', 160],
+  ['leaf', 'Leaf 🍃', 'Two sharp corners, two round', 170], ['retro', 'Retro pixel', 'Stepped 8-bit corners', 170]
 ];
 /* ---- new effects (they join the old ones in STORE, Settings → Effects picks them up automatically) ---- */
 window.SHOP_EXTRA = [
@@ -23,13 +29,19 @@ window.SHOP_EXTRA = [
   ['e:bounce', 'Effect: right answer bounces', 120],
   ['e:trail', 'Effect: sparkle trail that follows your finger', 200],
   ['e:fireflies', 'Background: glowing fireflies', 180],
-  ['e:leaves', 'Background: drifting leaves', 150]
+  ['e:leaves', 'Background: drifting leaves', 150],
+  ['e:dragon', 'Effect: a dragon slithers across the screen breathing fire on correct answers', 300],
+  ['e:rocket', 'Effect: rocket blasts off on correct answers', 220],
+  ['e:comet', 'Effect: shooting comets on correct answers', 200],
+  ['e:balloons', 'Effect: balloons float up on correct answers', 160],
+  ['e:ghost', 'Effect: friendly ghost drifts by on wrong answers', 140],
+  ['e:lanterns', 'Background: floating lanterns', 170]
 ].concat(SHOP_BS.filter(b => b[3]).map(b => ['b:' + b[0], 'Button style: ' + b[1], b[3]]));
-window.SHOP_AMB = { fireflies: ['●', 16, 'twinkle ease-in-out', '#d9f99d', 6, 11], leaves: ['🍃', 12, 'ambfall linear', '', 14, 22] };
+window.SHOP_AMB = { fireflies: ['●', 16, 'twinkle ease-in-out', '#d9f99d', 6, 11], leaves: ['🍃', 12, 'ambfall linear', '', 14, 22], lanterns: ['🏮', 10, 'ambrise linear', '', 18, 28] };
 
 const SH = { tab: 't', f: 'all', sel: null, an: true };
 const SHT = [['t', '🎨', 'Themes'], ['f', '🔤', 'Fonts'], ['e', '✨', 'Effects'], ['b', '🔘', 'Buttons'], ['u', '⚡', 'Boost'], ['g', '🏅', 'Badges']];
-const SHFX = { confetti: ['Confetti', '🎉'], shake: ['Screen shake', '📳'], glow: ['Glow', '💡'], fire: ['Streak fire', '🔥'], sparkle: ['Sparkles', '✨'], coins: ['Coin shower', '🪙'], flash: ['Flash', '🚨'], ripple: ['Ripples', '💧'], rainbow: ['Rainbow bars', '🌈'], fireworks: ['Fireworks', '🎆'], snow: ['Snow', '❄️'], stars: ['Stars', '⭐'], bubbles: ['Bubbles', '🫧'], petals: ['Petals', '🌸'], embers: ['Embers', '🔥'], hearts: ['Hearts', '💖'], zap: ['Lightning', '🌩️'], bounce: ['Bounce', '🏀'], trail: ['Sparkle trail', '🌟'], fireflies: ['Fireflies', '✨'], leaves: ['Leaves', '🍃'] };
+const SHFX = { confetti: ['Confetti', '🎉'], shake: ['Screen shake', '📳'], glow: ['Glow', '💡'], fire: ['Streak fire', '🔥'], sparkle: ['Sparkles', '✨'], coins: ['Coin shower', '🪙'], flash: ['Flash', '🚨'], ripple: ['Ripples', '💧'], rainbow: ['Rainbow bars', '🌈'], fireworks: ['Fireworks', '🎆'], snow: ['Snow', '❄️'], stars: ['Stars', '⭐'], bubbles: ['Bubbles', '🫧'], petals: ['Petals', '🌸'], embers: ['Embers', '🔥'], hearts: ['Hearts', '💖'], zap: ['Lightning', '🌩️'], bounce: ['Bounce', '🏀'], trail: ['Sparkle trail', '🌟'], fireflies: ['Fireflies', '✨'], leaves: ['Leaves', '🍃'], dragon: ['Dragon', '🐉'], rocket: ['Rocket', '🚀'], comet: ['Comets', '☄️'], balloons: ['Balloons', '🎈'], ghost: ['Ghost', '👻'], lanterns: ['Lanterns', '🏮'] };
 const shCap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const shPrice = id => { const s = STORE.find(x => x[0] === id); return s ? s[2] : 0 };
 const shTxt = id => { const s = STORE.find(x => x[0] === id); return s ? s[1].replace(/^(Effect|Background|Button style): /, '') : '' };
@@ -207,7 +219,8 @@ function shopTry(k) {
     fire: () => { if (fire) { fire.classList.add('on'); setTimeout(() => fire.classList.remove('on'), 2200) } },
     sparkle: () => burst(x, y, ['✨', '⭐', '💫'], 10, 70), hearts: () => burst(x, y, ['💖', '💗', '💕', '💝'], 12, 80),
     flash: () => { flash(true); setTimeout(() => flash(false), 700) }, ripple: () => shRipple(x, y),
-    bounce: () => { if (okb) { okb.classList.remove('bnc'); void okb.offsetWidth; okb.classList.add('bnc') } }
+    bounce: () => { if (okb) { okb.classList.remove('bnc'); void okb.offsetWidth; okb.classList.add('bnc') } },
+    dragon: () => dragonFly(), rocket: () => rocketFly(), comet: () => cometShower(), balloons: () => balloonsUp(), ghost: () => ghostFloat()
   };
   if (f[k]) f[k](); else if (AMB[k]) ambDemo(k);
 }
@@ -225,7 +238,127 @@ addEventListener('pointermove', e => { try { if (!on('trail') || e.target.id ===
 function shopFx(ok) {
   if (ok && on('hearts')) burst(lastTap.x, lastTap.y, ['💖', '💗', '💕', '💝'], 12, 80);
   if (!ok && on('zap')) zap();
+  if (ok && on('dragon')) dragonFly();
+  if (ok && on('rocket')) rocketFly();
+  if (ok && on('comet')) cometShower();
+  if (ok && on('balloons')) balloonsUp();
+  if (!ok && on('ghost')) ghostFloat();
   if (ok && on('bounce') && window.lastTapEl && lastTapEl.closest) { const b = lastTapEl.closest('.b'); if (b) { b.classList.remove('bnc'); void b.offsetWidth; b.classList.add('bnc') } }
+}
+
+/* ===== serpent dragon: slithers across the screen and breathes fire (one canvas, drawn each frame) ===== */
+function dragonFly() {
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) { burst(innerWidth / 2, innerHeight / 3, ['🐉', '🔥', '✨'], 9, 90); return }
+  const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  const cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9';
+  document.body.appendChild(cv);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const S = Math.max(.7, Math.min(1.25, W / 520)), DUR = 3000, N = 46, GAP = 26, LEN = N * 11 * S;
+  const baseY = H * (.22 + Math.random() * .16), amp = 46 * S + Math.random() * 20, fq = 2.4 + Math.random() * .6, dirR = Math.random() < .85;
+  const x0 = -LEN * .3 - 120, x1 = W + 160;
+  const P = t => { const u = Math.max(0, Math.min(1, t / DUR)), e = u < .5 ? 2 * u * u : 1 - 2 * (1 - u) * (1 - u), mix = .55 * u + .45 * e;
+    const x = x0 + (x1 - x0) * mix; return [dirR ? x : W - x, baseY + Math.sin(mix * fq * Math.PI * 2) * amp + Math.sin(mix * 9) * 6 * S] };
+  const fire = []; let t0 = 0, last = 0;
+  function body(t) {                                   // head first, then every segment a little further back along the same path
+    const pts = []; for (let i = 0; i <= N; i++) { const p = P(t - i * GAP); pts.push(p) } return pts;
+  }
+  function frame(now) {
+    if (!t0) { t0 = now; last = now }
+    const t = now - t0, dt = Math.min(50, now - last) / 1000; last = now;
+    g.clearRect(0, 0, W, H);
+    const pts = body(t), hd = pts[0], nk = pts[3], ang = Math.atan2(hd[1] - nk[1], hd[0] - nk[0]), dx = Math.cos(ang), dy = Math.sin(ang);
+    const mouth = [hd[0] + dx * 30 * S, hd[1] + dy * 30 * S];
+    if (t > 120 && t < DUR + 200 && pts[0][0] > -60 && pts[0][0] < W + 60) for (let k = 0; k < 5; k++) {
+      const a = ang + (Math.random() - .5) * .38, v = (380 + Math.random() * 260) * S;
+      fire.push({ x: mouth[0], y: mouth[1], vx: Math.cos(a) * v, vy: Math.sin(a) * v - 26, r: (7 + Math.random() * 7) * S, life: 0, ttl: .5 + Math.random() * .4 });
+    }
+    /* fire */
+    g.globalCompositeOperation = 'lighter';
+    for (let i = fire.length - 1; i >= 0; i--) {
+      const f = fire[i]; f.life += dt; if (f.life > f.ttl) { fire.splice(i, 1); continue }
+      f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= .97; f.vy -= 40 * dt;
+      const u = f.life / f.ttl, r = f.r * (1 + u * 3.2), c = u < .25 ? '255,245,160' : u < .55 ? '255,170,40' : '230,70,20';
+      const gr = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, r); gr.addColorStop(0, 'rgba(' + c + ',' + (.85 * (1 - u)) + ')'); gr.addColorStop(1, 'rgba(' + c + ',0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(f.x, f.y, r, 0, 7); g.fill();
+    }
+    g.globalCompositeOperation = 'source-over';
+    /* body, tail first so the head ends up on top */
+    for (let i = N; i >= 1; i--) {
+      const p = pts[i], q = pts[i - 1], a = Math.atan2(q[1] - p[1], q[0] - p[0]), u = i / N;
+      const w = (20 * (1 - u * .84) + 3) * S, nx = -Math.sin(a), ny = Math.cos(a);
+      /* back spines */
+      if (i % 2 === 0 && i > 2) { g.fillStyle = u > .6 ? '#7f1d1d' : '#fbbf24'; g.beginPath(); g.moveTo(p[0] + nx * w * .5 - Math.cos(a) * 4 * S, p[1] + ny * w * .5 - Math.sin(a) * 4 * S); g.lineTo(p[0] - nx * (w + 8 * S * (1 - u * .6)) , p[1] - ny * (w + 8 * S * (1 - u * .6))); g.lineTo(p[0] + nx * w * .5 + Math.cos(a) * 4 * S, p[1] + ny * w * .5 + Math.sin(a) * 4 * S); g.fill() }
+      /* little legs on two segments */
+      if (i === 10 || i === 24) { g.strokeStyle = '#991b1b'; g.lineWidth = 4 * S; g.lineCap = 'round'; g.beginPath(); g.moveTo(p[0] + nx * w * .6, p[1] + ny * w * .6); g.lineTo(p[0] + nx * (w + 11 * S) - Math.cos(a) * 6 * S, p[1] + ny * (w + 11 * S) - Math.sin(a) * 6 * S); g.stroke(); g.strokeStyle = '#fde68a'; g.lineWidth = 2 * S; g.beginPath(); g.moveTo(p[0] + nx * (w + 11 * S) - Math.cos(a) * 6 * S, p[1] + ny * (w + 11 * S) - Math.sin(a) * 6 * S); g.lineTo(p[0] + nx * (w + 15 * S) - Math.cos(a) * 11 * S, p[1] + ny * (w + 15 * S) - Math.sin(a) * 11 * S); g.stroke() }
+      const gr = g.createLinearGradient(p[0] - nx * w, p[1] - ny * w, p[0] + nx * w, p[1] + ny * w);
+      gr.addColorStop(0, '#7f1d1d'); gr.addColorStop(.45, i % 2 ? '#dc2626' : '#ef4444'); gr.addColorStop(1, '#fcd34d');
+      g.fillStyle = gr; g.beginPath(); g.arc(p[0], p[1], w, 0, 7); g.fill();
+    }
+    /* tail tuft */
+    const tp = pts[N], tq = pts[N - 3], ta = Math.atan2(tp[1] - tq[1], tp[0] - tq[0]);
+    g.fillStyle = '#f97316'; g.beginPath(); g.moveTo(tp[0], tp[1]); g.lineTo(tp[0] + Math.cos(ta + .5) * 26 * S, tp[1] + Math.sin(ta + .5) * 26 * S); g.lineTo(tp[0] + Math.cos(ta) * 14 * S, tp[1] + Math.sin(ta) * 14 * S); g.lineTo(tp[0] + Math.cos(ta - .5) * 26 * S, tp[1] + Math.sin(ta - .5) * 26 * S); g.fill();
+    /* head */
+    g.save(); g.translate(hd[0], hd[1]); g.rotate(ang); g.scale(S, S);
+    const flip = Math.abs(ang) > Math.PI / 2; if (flip) g.scale(1, -1);          // keep the head right-side up when it flies leftwards
+    g.strokeStyle = '#fbbf24'; g.lineWidth = 2.2; g.lineCap = 'round';         // whiskers
+    const wv = Math.sin(t / 120) * 5;
+    [[-1, 1], [1, 1]].forEach(([s]) => { g.beginPath(); g.moveTo(22, s * 8); g.bezierCurveTo(10, s * (24 + wv), -14, s * (22 - wv), -34, s * (34 + wv)); g.stroke() });
+    g.fillStyle = '#f97316'; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(-6 - k * 9, -15 + k * 1.5); g.quadraticCurveTo(-18 - k * 9, -34 - wv - k * 2, -34 - k * 9, -22 - wv); g.quadraticCurveTo(-20 - k * 9, -22, -6 - k * 9 - 6, -12); g.fill() }   // flame mane
+    g.fillStyle = '#b91c1c'; g.beginPath(); g.moveTo(-14, -15); g.bezierCurveTo(0, -22, 18, -20, 34, -12); g.lineTo(46, -8); g.lineTo(44, 3); g.lineTo(34, 5); g.bezierCurveTo(20, 16, -2, 18, -14, 15); g.closePath(); g.fill();   // skull + snout
+    g.fillStyle = '#7f1d1d'; g.beginPath(); g.moveTo(30, 4); g.lineTo(44, 4); g.lineTo(40, 12); g.lineTo(26, 14); g.closePath(); g.fill();   // jaw
+    g.fillStyle = '#fef3c7'; [[36, 4], [41, 4]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x - 2, y); g.lineTo(x + 2, y); g.lineTo(x, y + 5); g.fill() });   // fangs
+    g.fillStyle = '#fde68a'; g.beginPath(); g.moveTo(-2, -17); g.quadraticCurveTo(10, -38, 28, -32); g.quadraticCurveTo(14, -26, 6, -15); g.fill();   // horn
+    g.beginPath(); g.moveTo(-8, -15); g.quadraticCurveTo(0, -30, 10, -34); g.quadraticCurveTo(2, -24, 0, -15); g.fill();
+    g.fillStyle = '#fef08a'; g.beginPath(); g.arc(22, -6, 5.5, 0, 7); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.ellipse(23, -6, 1.8, 4.2, 0, 0, 7); g.fill();   // eye
+    g.fillStyle = '#450a0a'; g.beginPath(); g.arc(42, -3, 1.6, 0, 7); g.fill();   // nostril
+    g.restore();
+    if (t < DUR + 1500 && (fire.length || t < DUR + 300)) requestAnimationFrame(frame); else cv.remove();
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ===== small fly-by effects (Web Animations; they remove themselves) ===== */
+const shCalm = () => window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+function shFly(ch, size, frames, ms, delay, css) {
+  const e = document.createElement('span'); e.textContent = ch;
+  e.style.cssText = 'position:fixed;left:0;top:0;font-size:' + size + 'px;z-index:9;pointer-events:none;will-change:transform,opacity;' + (css || '');
+  document.body.appendChild(e);
+  const a = e.animate(frames, { duration: ms, delay: delay || 0, easing: 'ease-in', fill: 'both' });
+  a.onfinish = () => e.remove(); return e;
+}
+function rocketFly() {
+  if (shCalm()) { burst(innerWidth / 2, innerHeight * .6, ['🚀', '✨'], 6, 70); return }
+  const W = innerWidth, H = innerHeight, x = W * (.15 + Math.random() * .6), r = shFly('🚀', 56, [{ transform: 'translate(' + x + 'px,' + (H + 40) + 'px)' }, { transform: 'translate(' + (x + W * .22) + 'px,' + (-H * .15) + 'px)' }], 1400, 0);
+  const iv = setInterval(() => {
+    if (!r.isConnected) { clearInterval(iv); return }
+    const b = r.getBoundingClientRect(), f = document.createElement('span'); f.textContent = Math.random() < .5 ? '🔥' : '💨';
+    f.style.cssText = 'position:fixed;left:' + (b.left + 6) + 'px;top:' + (b.bottom - 14) + 'px;font-size:' + (16 + Math.random() * 12) + 'px;z-index:8;pointer-events:none';
+    document.body.appendChild(f); f.animate([{ transform: 'scale(1)', opacity: .9 }, { transform: 'translate(-12px,26px) scale(.2)', opacity: 0 }], { duration: 520 }).onfinish = () => f.remove();
+  }, 50);
+  setTimeout(() => clearInterval(iv), 1500);
+}
+function cometShower() {
+  if (shCalm()) { burst(innerWidth / 2, innerHeight * .3, ['☄️', '✨'], 6, 70); return }
+  for (let i = 0; i < 5; i++) {
+    const e = document.createElement('i'), y = Math.random() * innerHeight * .5, x = innerWidth * (.3 + Math.random() * .7);
+    e.style.cssText = 'position:fixed;left:0;top:0;width:150px;height:3px;border-radius:3px;z-index:9;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95));box-shadow:0 0 10px 2px rgba(186,230,253,.8);transform-origin:100% 50%';
+    document.body.appendChild(e);
+    e.animate([{ transform: 'translate(' + x + 'px,' + y + 'px) rotate(28deg)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'translate(' + (x - innerWidth * .8) + 'px,' + (y + innerWidth * .8 * .53) + 'px) rotate(28deg)', opacity: 0 }], { duration: 900 + Math.random() * 400, delay: i * 140, easing: 'ease-out', fill: 'both' }).onfinish = () => e.remove();
+  }
+}
+function balloonsUp() {
+  if (shCalm()) { burst(innerWidth / 2, innerHeight * .6, ['🎈', '🎉'], 6, 70); return }
+  for (let i = 0; i < 9; i++) {
+    const x = Math.random() * (innerWidth - 40), sw = (Math.random() * 60 - 30) | 0;
+    shFly('🎈', 34 + Math.random() * 20, [{ transform: 'translate(' + x + 'px,' + (innerHeight + 30) + 'px)' }, { transform: 'translate(' + (x + sw) + 'px,' + (innerHeight * .5) + 'px) rotate(8deg)', offset: .5 }, { transform: 'translate(' + (x - sw / 2) + 'px,-80px) rotate(-6deg)' }], 2200 + Math.random() * 900, i * 110, 'filter:hue-rotate(' + ((Math.random() * 360) | 0) + 'deg)');
+  }
+}
+function ghostFloat() {
+  if (shCalm()) { burst(innerWidth / 2, innerHeight * .4, ['👻'], 3, 60); return }
+  const y = innerHeight * (.25 + Math.random() * .4), W = innerWidth, f = [];
+  for (let k = 0; k <= 10; k++) f.push({ transform: 'translate(' + (-80 + (W + 160) * k / 10) + 'px,' + (y + Math.sin(k * 1.3) * 34) + 'px) rotate(' + Math.sin(k * 1.3) * 10 + 'deg)', opacity: k === 0 || k === 10 ? 0 : .8 });
+  shFly('👻', 54, f, 2200, 0);
 }
 
 /* ===== button styles ===== */
