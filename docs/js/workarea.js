@@ -76,13 +76,14 @@ function wbSetCol(c) {
    = { v:2, s:[strokes], h:<inline height> }                              */
 
 const WB_INK = 'rq_ink2:', WB_LEGACY = 'rq_ink_';
+const WB_MAXH = 3200, WB_PIXELS = 6e6;                 // inline pad: tallest window (world units) and max backing pixels per layer
 let wbUser = null, wbTimer = 0, wbWarned = false;
 const wbDirty = new Set();
 
 function wbLoad() {
   if (wbUser === me) return;
   wbFlush();
-  wbUser = me; padSt = {}; padU = {}; padR = {}; wbHts = {}; wbViews = {};
+  wbUser = me; padSt = {}; padU = {}; padR = {}; wbHts = {}; wbViews = {}; wbRecent.length = 0;
   try {                                            // one-off: split the old single blob
     const old = localStorage.getItem(WB_LEGACY + me);
     if (old) {
@@ -92,12 +93,22 @@ function wbLoad() {
     }
   } catch (e) { }
 }
+const wbRecent = [];
+function wbTouch(k) {
+  const i = wbRecent.indexOf(k); if (i >= 0) wbRecent.splice(i, 1); wbRecent.push(k);
+  for (let n = 0; wbRecent.length > 12 && n < wbRecent.length; n++) {
+    const o = wbRecent[n];
+    if (o === k || wbDirty.has(o) || wbShared(o) || (padM && padM.k === o)) continue;
+    wbRecent.splice(n, 1); n--; delete padSt[o]; delete padU[o]; delete padR[o]; delete wbViews[o]; delete wbHts[o];
+  }
+}
 function wbEnsure(k) {
-  if (padSt[k]) return padSt[k];
+  if (padSt[k]) { wbTouch(k); return padSt[k] }
   let r = null;
   try { r = JSON.parse(localStorage.getItem(WB_INK + wbUser + ':' + k) || 'null') } catch (e) { }
   padSt[k] = r && Array.isArray(r.s) ? r.s : [];
   if (r && r.h) wbHts[k] = r.h;
+  wbTouch(k);
   return padSt[k];
 }
 /* Shared solve: app.js installs wbHook = { change(k), live(k, stroke|null) } and feeds partner ink in
@@ -120,11 +131,11 @@ function wbMark(k, quiet) {
 }
 /* Saved / shared ink is thinned first: points closer than 0.7 units to the previous kept one are dropped (invisible at pen size),
    which cuts what lands in localStorage and what is sent to the server. The strokes on screen are left untouched. */
-function wbThin(list) {
+function wbThin(list, eps = .7) {
   return list.map(s => {
     if (!s || !Array.isArray(s.p) || s.p.length < 12 || !(wbIsInk(s.t) || s.t === 'hl')) return s;
     const o = [s.p[0]]; let l = s.p[0];
-    for (let i = 1; i < s.p.length - 1; i++) { const q = s.p[i]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= .7) { o.push(q); l = q } }
+    for (let i = 1; i < s.p.length - 1; i++) { const q = s.p[i]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) >= eps) { o.push(q); l = q } }
     o.push(s.p[s.p.length - 1]);
     return o.length < s.p.length ? { ...s, p: o } : s;
   });
@@ -132,18 +143,29 @@ function wbThin(list) {
 function wbFlush() {
   clearTimeout(wbTimer); wbTimer = 0;
   if (wbUser === null) return;
-  wbDirty.forEach(k => {
+  let failed = false;
+  [...wbDirty].forEach(k => {
     const s = padSt[k] || [], key = WB_INK + wbUser + ':' + k;
     try {
       if (!s.length && !wbHts[k]) localStorage.removeItem(key);
       else localStorage.setItem(key, JSON.stringify({ v: 2, s: wbThin(s), h: wbHts[k] || undefined }));
-    } catch (e) { if (!wbWarned) { wbWarned = true; toast('Storage is nearly full: open Settings › Storage to free space, or new ink may not survive a reload') } }
+      wbDirty.delete(k);
+    } catch (e) {
+      try { localStorage.setItem(key, JSON.stringify({ v: 2, s: wbThin(s, 2), h: wbHts[k] || undefined })); wbDirty.delete(k) }   // second try: coarser thinning (still looks the same at pen size)
+      catch (e2) { failed = true; if (!wbWarned) { wbWarned = true; toast('Storage is nearly full: open Settings › Storage to free space. Your latest ink is kept and will be saved once there is room.') } }
+    }
   });
-  wbDirty.clear();
+  if (failed) { clearTimeout(wbTimer); wbTimer = setTimeout(wbFlush, 20000) }   // keep trying: nothing is dropped silently
 }
 addEventListener('pagehide', wbFlush);
 document.addEventListener('visibilitychange', () => { if (document.hidden) wbFlush() });
 
+function wbLogout() {                           // called on sign-out: flush, then forget the previous account's ink, undo stacks and partner ink
+  try { wbFlush() } catch (e) { }
+  try { if (wbFull) wbClose() } catch (e) { }
+  wbUser = null; padSt = {}; padU = {}; padR = {}; wbHts = {}; wbViews = {}; wbRecent.length = 0; wbDirty.clear();
+  Object.keys(wbRem).forEach(k => { delete wbRem[k]; delete wbRemV[k] });
+}
 function wbForget(prefix) {                        // a quiz / exam was reset or deleted
   wbLoad();
   for (const k of Object.keys(padSt)) if (k.startsWith(prefix)) { delete padSt[k]; delete padU[k]; delete padR[k]; delete wbViews[k]; delete wbHts[k]; wbDirty.delete(k) }
@@ -482,7 +504,7 @@ function wbSurface(c, k, zoom) {
   const tool = () => { const t = wbT(); return !zoom && t === 'hand' ? (WB.penT || 'pen') : t };
   const wpp = () => zoom ? 1 / V.s : OW / R().width;                               // world units per CSS pixel
   /* Full screen = infinite paper (H stays 0). Inline = a window onto the world that grows to hold every stroke. */
-  const calcH = () => { if (zoom) return 0; const w = wbWindow(k, PADH, 10, wbHts[k], true); OX = w[0]; OY = w[1]; OW = w[2]; return w[3] };
+  const calcH = () => { if (zoom) return 0; const w = wbWindow(k, PADH, 10, wbHts[k], true); OX = w[0]; OY = w[1]; OW = w[2]; return Math.min(w[3], WB_MAXH) };
   const winKey = () => { if (zoom) return 'z'; const h = calcH(); return OX + '|' + OY + '|' + OW + '|' + h };   // compare the NEW height (it used to compare the stale H, so the pad never grew)
 
   function size() {
@@ -493,7 +515,7 @@ function wbSurface(c, k, zoom) {
       V = V || wbViews[k] || { s: Math.min(r.width / PADW, 2), x: Math.max(0, (r.width - PADW * Math.min(r.width / PADW, 2)) / 2), y: 0 };
       wbViews[k] = V;
     } else {
-      const W = PADW * 2, S = W / OW, hh = Math.round(H * S);
+      const W = Math.max(600, Math.min(PADW * 2, Math.floor(Math.sqrt(WB_PIXELS * OW / H)))), S = W / OW, hh = Math.round(H * S);   // stays under the pixel budget however tall the pad grows
       if (c.width !== W || c.height !== hh) { c.width = W; c.height = hh }
       c.style.aspectRatio = OW + '/' + H; V = { s: S, x: -OX * S, y: -OY * S };
     }

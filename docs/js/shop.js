@@ -41,13 +41,36 @@ window.SHOP_EXTRA = [
   ['e:comet', 'Effect: shooting comets on correct answers', 200],
   ['e:balloons', 'Effect: balloons float up on correct answers', 160],
   ['e:ghost', 'Effect: friendly ghost drifts by on wrong answers', 140],
-  ['e:lanterns', 'Background: floating lanterns', 170]
+  ['e:lanterns', 'Background: floating lanterns', 170],
+  /* v49: answer effects (right) */
+  ['e:portal', 'Effect: a magic portal opens where you tap a right answer', 220], ['e:shockwave', 'Effect: shockwave rings on correct answers', 180],
+  ['e:gust', 'Effect: a gust of petals sweeps across on correct answers', 200], ['e:aquarium', 'Effect: a school of fish swims across on correct answers', 240],
+  ['e:butterflies', 'Effect: butterflies flutter out of right answers', 260], ['e:ufo', 'Effect: a UFO beams across the screen on correct answers', 280],
+  ['e:paint', 'Effect: colourful paint splashes on correct answers', 180], ['e:cannons', 'Effect: party cannons fire on correct answers', 220],
+  /* v49: answer effects (wrong) */
+  ['e:raincloud', 'Effect: a little rain cloud follows wrong answers', 140], ['e:glitch', 'Effect: the screen glitches on wrong answers', 160],
+  ['e:bonk', 'Effect: a hammer bonks wrong answers', 140], ['e:tumbleweed', 'Effect: a tumbleweed rolls by on wrong answers', 130],
+  /* v49: pointer trails */
+  ['e:trailfire', 'Effect: fire trail that follows your finger', 220], ['e:trailbubbles', 'Effect: bubble trail that follows your finger', 200],
+  ['e:trailhearts', 'Effect: heart trail that follows your finger', 220], ['e:trailpaws', 'Effect: paw prints that follow your finger', 200],
+  /* v49: backgrounds */
+  ['e:rain', 'Background: gentle rain', 150], ['e:autumn', 'Background: swaying autumn leaves', 160], ['e:deepsea', 'Background: drifting deep-sea octopuses', 200],
+  ['e:planets', 'Background: planets drifting past', 220], ['e:clouds', 'Background: slow clouds', 150], ['e:notes', 'Background: rising music notes', 160],
+  ['e:matrix', 'Background: digital rain', 220], ['e:floathearts', 'Background: floating hearts', 160], ['e:fishtank', 'Background: swimming fish', 200]
 ].concat(SHOP_BS.filter(b => b[3]).map(b => ['b:' + b[0], 'Button style: ' + b[1], b[3]]));
-window.SHOP_AMB = { fireflies: ['●', 16, 'twinkle ease-in-out', '#d9f99d', 6, 11], leaves: ['🍃', 12, 'ambfall linear', '', 14, 22], lanterns: ['🏮', 10, 'ambrise linear', '', 18, 28] };
+window.SHOP_AMB = { fireflies: ['●', 16, 'twinkle ease-in-out', '#d9f99d', 6, 11], leaves: ['🍃', 12, 'ambfall linear', '', 14, 22], lanterns: ['🏮', 10, 'ambrise linear', '', 18, 28],
+  /* v49: [char, count, animation, colour, min px, max px, speed multiplier] */
+  rain: ['💧', 40, 'ambfall linear', '', 9, 15, .12], autumn: ['🍁', 14, 'ambsway linear', '', 14, 24], deepsea: ['🐙', 7, 'ambrise ease-in-out', '', 24, 44, 1.5],
+  planets: ['🪐', 4, 'ambdrift linear', '', 30, 56], clouds: ['☁️', 6, 'ambdrift linear', '', 50, 90, .8], notes: ['🎵', 16, 'ambrise linear', '', 16, 28, .9],
+  matrix: ['ｱ', 36, 'ambfall linear', '#22c55e', 12, 18, .3], floathearts: ['💗', 14, 'ambrise linear', '', 14, 26], fishtank: ['🐟', 8, 'ambdrift linear', '', 22, 34, .6] };
 
 const SH = { tab: 't', f: 'all', sel: null, an: true };
 const SHT = [['t', '🎨', 'Themes'], ['f', '🔤', 'Fonts'], ['e', '✨', 'Effects'], ['b', '🔘', 'Buttons'], ['u', '⚡', 'Boost'], ['g', '🏅', 'Badges']];
 const SHFX = { confetti: ['Confetti', '🎉'], shake: ['Screen shake', '📳'], glow: ['Glow', '💡'], fire: ['Streak fire', '🔥'], sparkle: ['Sparkles', '✨'], coins: ['Coin shower', '🪙'], flash: ['Flash', '🚨'], ripple: ['Ripples', '💧'], rainbow: ['Rainbow bars', '🌈'], fireworks: ['Fireworks', '🎆'], snow: ['Snow', '❄️'], stars: ['Stars', '⭐'], bubbles: ['Bubbles', '🫧'], petals: ['Petals', '🌸'], embers: ['Embers', '🔥'], hearts: ['Hearts', '💖'], zap: ['Lightning', '🌩️'], bounce: ['Bounce', '🏀'], trail: ['Sparkle trail', '🌟'], fireflies: ['Fireflies', '✨'], leaves: ['Leaves', '🍃'], dragon: ['Dragon', '🐉'], rocket: ['Rocket', '🚀'], comet: ['Comets', '☄️'], balloons: ['Balloons', '🎈'], ghost: ['Ghost', '👻'], lanterns: ['Lanterns', '🏮'] };
+Object.assign(SHFX, { portal: ['Magic portal', '🌀'], shockwave: ['Shockwave', '💥'], gust: ['Petal gust', '🌺'], aquarium: ['Aquarium', '🐠'], butterflies: ['Butterflies', '🦋'], ufo: ['UFO', '🛸'], paint: ['Paint splash', '🎨'], cannons: ['Party cannons', '🎊'],
+  raincloud: ['Rain cloud', '🌧️'], glitch: ['Glitch', '📺'], bonk: ['Bonk', '🔨'], tumbleweed: ['Tumbleweed', '🌾'],
+  trailfire: ['Fire trail', '🔥'], trailbubbles: ['Bubble trail', '🫧'], trailhearts: ['Heart trail', '💞'], trailpaws: ['Paw prints', '🐾'],
+  rain: ['Rain', '🌧'], autumn: ['Autumn leaves', '🍁'], deepsea: ['Deep sea', '🐙'], planets: ['Planets', '🪐'], clouds: ['Clouds', '☁️'], notes: ['Music notes', '🎵'], matrix: ['Digital rain', '🟩'], floathearts: ['Floating hearts', '💗'], fishtank: ['Fish tank', '🐟'] });
 const shCap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const shPrice = id => { const s = STORE.find(x => x[0] === id); return s ? s[2] : 0 };
 const shTxt = id => { const s = STORE.find(x => x[0] === id); return s ? s[1].replace(/^(Effect|Background|Button style): /, '') : '' };
@@ -164,7 +187,8 @@ function shopPrevBody(it) {
     return `<div class="pvmock plain bs-${k}"><div class="pvbk">${bookHtml('📁', 150, 1, 'Book')}<small>Your folder books follow this style too</small></div><button class="b">A &nbsp;Choice one</button><button class="b sel">B &nbsp;Selected</button><button class="b ok">C &nbsp;✔ Correct</button><button class="b bad">D &nbsp;✖ Wrong</button><button class="b p">Next →</button></div>`;
   }
   if (t === 'e') {
-    return `<div class="pvmock plain pvplay" ${k === 'trail' ? 'style="touch-action:none" onpointermove="shopTrail(event)"' : ''}><div class="pvfire hd-ok">🔥 5 in a row!</div><div class="pbar"><i style="width:68%"></i></div><button class="b ok">B &nbsp;96 ✔</button>${k === 'trail' ? '<small class="pvhint">Drag your finger or mouse across this box ✨</small>' : ''}</div>`;
+    const tr = k === 'trail' || !!SH_TRAILS[k];
+    return `<div class="pvmock plain pvplay" ${tr ? `style="touch-action:none" onpointermove="${k === 'trail' ? 'shopTrail(event)' : `shopTrail2(event,'${k}')`}"` : ''}><div class="pvfire hd-ok">🔥 5 in a row!</div><div class="pbar"><i style="width:68%"></i></div><button class="b ok">B &nbsp;96 ✔</button>${tr ? '<small class="pvhint">Drag your finger or mouse across this box ✨</small>' : ''}</div>`;
   }
   return `<div class="pvmock plain"><div class="pvq">⚡ 2× XP boost</div><small>Every answer for the next 50 gives double XP and coins${prof.bo ? '. You already have ' + prof.bo + ' left; buying adds 50 more.' : '.'}</small></div>`;
 }
@@ -176,7 +200,7 @@ function shopPrevInner() {
   else if (!it.own) main = `<button class="b p" ${afford ? '' : 'disabled'} onclick="shopAct('${it.id}')">${afford ? 'Buy · 🪙 ' + it.c : 'Need 🪙 ' + (it.c - prof.cn) + ' more'}</button>`;
   else if (t === 'e') main = `<button class="b ${it.eq ? '' : 'p'}" onclick="shopAct('${it.id}')">${it.eq ? '✔ On · tap to turn off' : 'Turn on'}</button>`;
   else main = it.eq ? `<button class="b" disabled>✔ Equipped</button>` : `<button class="b p" onclick="shopAct('${it.id}')">Equip</button>`;
-  const tryB = t === 'e' && it.k !== 'trail' ? `<button class="b" onclick="shopTry('${it.k}')">▶ Try it</button>` : '';
+  const tryB = t === 'e' && it.k !== 'trail' && !SH_TRAILS[it.k] ? `<button class="b" onclick="shopTry('${it.k}')">▶ Try it</button>` : '';
   const warn = t === 'e' && ui.fxAll === false && it.own ? `<small class="pvwarn">All effects are switched off in Settings.</small>` : '';
   return `<div class="pvh"><div><b>${esc(it.n)}</b><small>${esc(shCap(it.d || '') || (t === 't' ? (it.c ? 'Premium theme' : 'Free theme') : t === 'f' ? (it.c ? 'Premium font' : 'Free font') : ''))}</small></div><button class="pvx" aria-label="Close preview" onclick="shopClose()">✕</button></div><div class="pvbody"><div class="pvfl">${shopPrevBody(it)}</div></div>${warn}<div class="pvact">${tryB}${main}</div>`;
 }
@@ -228,7 +252,7 @@ function shopTry(k) {
     bounce: () => { if (okb) { okb.classList.remove('bnc'); void okb.offsetWidth; okb.classList.add('bnc') } },
     dragon: () => dragonFly(), rocket: () => rocketFly(), comet: () => cometShower(), balloons: () => balloonsUp(), ghost: () => ghostFloat()
   };
-  if (f[k]) f[k](); else if (AMB[k]) ambDemo(k);
+  if (f[k]) f[k](); else if (SH_ANS[k]) (SH_ANS[k].ok || SH_ANS[k].bad)(x, y); else if (AMB[k]) ambDemo(k);
 }
 let shTrT = 0;
 function shopTrail(ev) {
@@ -249,6 +273,7 @@ function shopFx(ok) {
   if (ok && on('comet')) cometShower();
   if (ok && on('balloons')) balloonsUp();
   if (!ok && on('ghost')) ghostFloat();
+  for (const k in SH_ANS) { const fn = SH_ANS[k][ok ? 'ok' : 'bad']; if (fn && on(k)) { const p = shXY(); fn(p.x, p.y) } }
   if (ok && on('bounce') && window.lastTapEl && lastTapEl.closest) { const b = lastTapEl.closest('.b'); if (b) { b.classList.remove('bnc'); void b.offsetWidth; b.classList.add('bnc') } }
 }
 
@@ -385,3 +410,140 @@ function bookHtml(icon, hue, small, label) {
   const L = icon === '📁' && label && /^[^&<\s]/.test(label) ? label[0].toUpperCase() : icon;
   return `<span class="bkw${small ? ' sm' : ''}" style="--h:${hue}"><span class="bkfl"><span class="bk"><span class="bkf"><em>${L}</em><u></u></span><span class="bkb"></span><span class="bks"></span><span class="bkp"></span><span class="bkt"></span><span class="bkm"></span></span></span><span class="bksh"></span></span>`;
 }
+
+
+/* =====================================================================================================
+   v49: creative effects. Every one is a short-lived DOM / Web-Animations effect that removes itself,
+   respects "reduce motion" (a small emoji burst instead) and never blocks taps (pointer-events:none).
+   To add one: write fxName(x, y), list it in SH_ANS (ok = right answer, bad = wrong answer) or SH_TRAILS,
+   then add it to SHOP_EXTRA / SHFX at the top of this file.
+   ===================================================================================================== */
+const shXY = () => ({ x: (typeof lastTap !== 'undefined' && lastTap.x) || innerWidth / 2, y: (typeof lastTap !== 'undefined' && lastTap.y) || innerHeight / 2 });
+const shRnd = (a, b) => a + Math.random() * (b - a);
+const shDot = (css, ms, frames, opt) => {                                    // a tiny positioned <i> that animates once and goes away
+  const e = document.createElement('i'); e.style.cssText = 'position:fixed;pointer-events:none;z-index:9;' + css; document.body.appendChild(e);
+  e.animate(frames, Object.assign({ duration: ms, fill: 'both' }, opt || {})).onfinish = () => e.remove(); return e;
+};
+const shPulse = () => { try { $.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.014)' }, { transform: 'scale(1)' }], { duration: 280 }) } catch (e) { } };
+
+function fxPortal(x, y) {
+  if (shCalm()) { burst(x, y, ['🌀', '✨'], 6, 60); return }
+  const ring = 'background:conic-gradient(from 0deg,#8b5cf6,#22d3ee,#f0abfc,#8b5cf6);-webkit-mask:radial-gradient(circle,transparent 36%,#000 38%,#000 62%,transparent 64%);mask:radial-gradient(circle,transparent 36%,#000 38%,#000 62%,transparent 64%);border-radius:50%;filter:drop-shadow(0 0 10px #a78bfa)';
+  shDot('left:' + x + 'px;top:' + y + 'px;width:150px;height:150px;margin:-75px 0 0 -75px;' + ring, 1600,
+    [{ transform: 'scale(.1) rotate(0)', opacity: 0 }, { transform: 'scale(1) rotate(200deg)', opacity: 1, offset: .3 }, { transform: 'scale(1.1) rotate(520deg)', opacity: 1, offset: .75 }, { transform: 'scale(.05) rotate(760deg)', opacity: 0 }], { easing: 'ease-in-out' });
+  shDot('left:' + x + 'px;top:' + y + 'px;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:radial-gradient(circle,rgba(15,10,46,.95),rgba(76,29,149,.6) 60%,transparent 72%)', 1600,
+    [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: .3 }, { transform: 'scale(1)', opacity: 1, offset: .75 }, { transform: 'scale(0)', opacity: 0 }]);
+  setTimeout(() => burst(x, y, ['✨', '⭐', '💫'], 10, 100), 500);
+}
+function fxShock(x, y) {
+  if (shCalm()) { burst(x, y, ['💥'], 4, 50); return }
+  for (let i = 0; i < 3; i++) shDot('left:' + x + 'px;top:' + y + 'px;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:' + (5 - i) + 'px solid rgba(147,197,253,.9);box-shadow:0 0 18px rgba(96,165,250,.7)', 900 + i * 200,
+    [{ transform: 'scale(.2)', opacity: .95 }, { transform: 'scale(' + (14 + i * 5) + ')', opacity: 0 }], { delay: i * 130, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'backwards' });
+  shPulse();
+}
+function fxGust() {
+  if (shCalm()) { burst(innerWidth / 2, innerHeight * .4, ['🌸'], 6, 70); return }
+  for (let i = 0; i < 26; i++) {
+    const y = Math.random() * innerHeight * .8, fr = [];
+    for (let k = 0; k <= 6; k++) fr.push({ transform: 'translate(' + (-40 + (innerWidth + 120) * k / 6) + 'px,' + (y + Math.sin(k * 1.4 + i) * 60 + k * 18) + 'px) rotate(' + (k * 120 + i * 20) + 'deg)', opacity: k === 0 || k === 6 ? 0 : .95 });
+    shFly(['🌸', '🌺', '💮'][i % 3], shRnd(16, 32), fr, shRnd(1700, 2600), Math.random() * 500);
+  }
+}
+function fxAquarium() {
+  if (shCalm()) { burst(innerWidth / 2, innerHeight * .5, ['🐠', '🫧'], 6, 70); return }
+  const kinds = ['🐠', '🐟', '🐡', '🦈', '🐬'], W = innerWidth;
+  for (let i = 0; i < 9; i++) {
+    const y = innerHeight * (.1 + Math.random() * .75), dir = Math.random() < .5 ? 1 : -1, fr = [];
+    for (let k = 0; k <= 8; k++) fr.push({ transform: 'translate(' + (dir > 0 ? -70 + (W + 140) * k / 8 : W + 70 - (W + 140) * k / 8) + 'px,' + (y + Math.sin(k * 1.2 + i) * 22) + 'px) scaleX(' + (dir > 0 ? -1 : 1) + ')', opacity: k === 0 || k === 8 ? 0 : 1 });
+    shFly(kinds[i % kinds.length], shRnd(28, 52), fr, shRnd(2200, 3400), i * 140);
+  }
+  for (let i = 0; i < 10; i++) shFly('🫧', shRnd(12, 26), [{ transform: 'translate(' + shRnd(0, W) + 'px,' + (innerHeight + 20) + 'px)', opacity: .8 }, { transform: 'translate(' + shRnd(0, W) + 'px,-40px)', opacity: 0 }], shRnd(1800, 2800), i * 160);
+}
+function fxButterflies(x, y) {
+  if (shCalm()) { burst(x, y, ['🦋'], 5, 60); return }
+  for (let i = 0; i < 8; i++) {
+    let cx = x, cy = y; const fr = [{ transform: 'translate(' + cx + 'px,' + cy + 'px) scale(.4)', opacity: 0 }];
+    for (let k = 1; k <= 7; k++) { cx += (Math.random() - .35) * 120; cy -= 25 + Math.random() * 55; fr.push({ transform: 'translate(' + cx + 'px,' + cy + 'px) rotate(' + (Math.random() * 40 - 20) + 'deg) scale(' + shRnd(.8, 1.2) + ')', opacity: k >= 6 ? 0 : 1 }) }
+    shFly('🦋', shRnd(22, 34), fr, shRnd(2400, 3200), i * 110);
+  }
+}
+function fxUfo() {
+  if (shCalm()) { burst(innerWidth / 2, innerHeight * .2, ['🛸', '✨'], 5, 60); return }
+  const y = innerHeight * shRnd(.1, .2), W = innerWidth, dir = Math.random() < .5 ? 1 : -1, a = dir > 0 ? -90 : W + 90, b = dir > 0 ? W + 90 : -90;
+  const u = shFly('🛸', 60, [{ transform: 'translate(' + a + 'px,' + y + 'px)' }, { transform: 'translate(' + (a + (b - a) * .45) + 'px,' + y + 'px)', offset: .4 }, { transform: 'translate(' + (a + (b - a) * .55) + 'px,' + (y + 6) + 'px)', offset: .6 }, { transform: 'translate(' + b + 'px,' + y + 'px)' }], 2600, 0);
+  const beam = document.createElement('i');
+  beam.style.cssText = 'position:absolute;left:50%;top:80%;width:120px;height:' + Math.round(innerHeight * .55) + 'px;margin-left:-60px;pointer-events:none;background:linear-gradient(rgba(190,255,200,.8),rgba(190,255,200,0));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);opacity:0';
+  u.appendChild(beam); beam.animate([{ opacity: 0 }, { opacity: 0, offset: .38 }, { opacity: .9, offset: .46 }, { opacity: .9, offset: .56 }, { opacity: 0, offset: .64 }, { opacity: 0 }], { duration: 2600, fill: 'both' });
+}
+function fxPaint(x, y) {
+  if (shCalm()) { burst(x, y, ['🎨'], 4, 50); return }
+  for (let i = 0; i < 7; i++) {
+    const a = Math.random() * 6.283, d = shRnd(10, 90), sz = shRnd(26, 70), cx = x + Math.cos(a) * d, cy = y + Math.sin(a) * d, h = Math.random() * 360 | 0;
+    shDot('left:' + cx + 'px;top:' + cy + 'px;width:' + sz + 'px;height:' + sz + 'px;margin:' + (-sz / 2) + 'px 0 0 ' + (-sz / 2) + 'px;border-radius:' + [50, 42, 58, 46].map(n => n + '%').join(' ') + ';background:radial-gradient(circle at 35% 30%,hsl(' + h + ' 95% 72%),hsl(' + h + ' 85% 52%));opacity:.9', 1700,
+      [{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.25)', opacity: .95, offset: .12 }, { transform: 'scale(1)', opacity: .9, offset: .2 }, { transform: 'scale(1)', opacity: .85, offset: .7 }, { transform: 'scale(1.05) translateY(14px)', opacity: 0 }], { delay: i * 50, easing: 'cubic-bezier(.2,1.4,.4,1)' });
+  }
+}
+function fxCannons() {
+  if (shCalm()) { burst(innerWidth / 2, innerHeight * .6, ['🎊', '🎉'], 6, 70); return }
+  const W = innerWidth, H = innerHeight;
+  [[0, 1], [W, -1]].forEach(([x0, dir]) => {
+    shFly('🎉', 40, [{ transform: 'translate(' + (x0 - (dir > 0 ? 0 : 40)) + 'px,' + (H - 44) + 'px) scaleX(' + dir + ')', opacity: 1 }, { transform: 'translate(' + (x0 - (dir > 0 ? 0 : 40)) + 'px,' + (H - 44) + 'px) scaleX(' + dir + ')', opacity: 1, offset: .8 }, { opacity: 0 }], 700, 0);
+    for (let i = 0; i < 22; i++) {
+      const vx = dir * shRnd(220, 560), vy = -shRnd(520, 980), g = 1500, fr = [], T = shRnd(1.5, 2.3), h = Math.random() * 360 | 0;
+      for (let k = 0; k <= 8; k++) { const t = T * k / 8; fr.push({ transform: 'translate(' + (x0 + vx * t * .7) + 'px,' + (H + vy * t + g * t * t / 2) + 'px) rotate(' + (t * 540 * dir) + 'deg)', opacity: k >= 7 ? 0 : 1 }) }
+      const e = document.createElement('i'); e.style.cssText = 'position:fixed;left:0;top:0;width:7px;height:12px;z-index:9;pointer-events:none;background:hsl(' + h + ' 90% 60%);border-radius:1px';
+      document.body.appendChild(e); e.animate(fr, { duration: T * 1000, delay: 80 + i * 12, easing: 'linear', fill: 'both' }).onfinish = () => e.remove();
+    }
+  });
+}
+function fxRainCloud(x) {
+  if (shCalm()) { burst(innerWidth / 2, innerHeight * .2, ['🌧️'], 3, 40); return }
+  const cx = Math.min(Math.max(x - 40, 10), innerWidth - 90), c = shFly('🌧️', 64, [{ transform: 'translate(' + (cx - 160) + 'px,-30px)', opacity: 0 }, { transform: 'translate(' + cx + 'px,6px)', opacity: 1, offset: .2 }, { transform: 'translate(' + cx + 'px,6px)', opacity: 1, offset: .8 }, { transform: 'translate(' + (cx + 160) + 'px,-30px)', opacity: 0 }], 2600, 0);
+  const iv = setInterval(() => {
+    if (!c.isConnected) { clearInterval(iv); return }
+    const b = c.getBoundingClientRect(), d = document.createElement('span'); d.textContent = '💧';
+    d.style.cssText = 'position:fixed;left:' + (b.left + 12 + Math.random() * (b.width - 24)) + 'px;top:' + (b.bottom - 14) + 'px;font-size:' + shRnd(10, 16) + 'px;z-index:8;pointer-events:none';
+    document.body.appendChild(d); d.animate([{ transform: 'translateY(0)', opacity: .9 }, { transform: 'translateY(' + shRnd(140, 320) + 'px)', opacity: 0 }], { duration: shRnd(600, 900), easing: 'ease-in' }).onfinish = () => d.remove();
+  }, 60);
+  setTimeout(() => clearInterval(iv), 2600);
+}
+function fxGlitch() { if (shCalm()) { flash(false); setTimeout(() => flash(false), 600); return } shTmp('shglitch', 650) }
+function fxBonk(x, y) {
+  if (shCalm()) { burst(x, y, ['💥'], 4, 50); return }
+  shFly('🔨', 58, [{ transform: 'translate(' + (x - 10) + 'px,' + (y - 120) + 'px) rotate(-70deg)', opacity: 0 }, { transform: 'translate(' + (x - 10) + 'px,' + (y - 120) + 'px) rotate(-70deg)', opacity: 1, offset: .22 }, { transform: 'translate(' + (x - 10) + 'px,' + (y - 34) + 'px) rotate(24deg)', opacity: 1, offset: .46 }, { transform: 'translate(' + (x - 10) + 'px,' + (y - 34) + 'px) rotate(24deg)', opacity: 1, offset: .75 }, { opacity: 0 }], 950, 0);
+  setTimeout(() => { burst(x, y, ['💥', '⭐', '💫'], 8, 70); $.classList.remove('shk', 'vin'); void $.offsetWidth; $.classList.add('shk') }, 440);
+}
+function fxTumble() {
+  if (shCalm()) { burst(innerWidth / 2, innerHeight * .8, ['🌾'], 3, 40); return }
+  const W = innerWidth, y = innerHeight * .84, fr = [];
+  for (let k = 0; k <= 10; k++) fr.push({ transform: 'translate(' + (-60 + (W + 120) * k / 10) + 'px,' + (y - Math.abs(Math.sin(k * 1.6)) * 26) + 'px) rotate(' + (k * 130) + 'deg)', opacity: k === 0 || k === 10 ? 0 : 1 });
+  shFly('🌾', 46, fr, 3000, 0);
+}
+const SH_ANS = {
+  portal: { ok: fxPortal }, shockwave: { ok: fxShock }, gust: { ok: fxGust }, aquarium: { ok: fxAquarium }, butterflies: { ok: fxButterflies }, ufo: { ok: fxUfo }, paint: { ok: fxPaint }, cannons: { ok: fxCannons },
+  raincloud: { bad: fxRainCloud }, glitch: { bad: fxGlitch }, bonk: { bad: fxBonk }, tumbleweed: { bad: fxTumble }
+};
+
+/* ---- pointer trails (only one runs at a time; paused while you write) ---- */
+const SH_TRAILS = {
+  trailfire: { ch: ['🔥', '✨', '🔥'], dy: -36, size: [12, 22], glow: '#f97316' },
+  trailbubbles: { ch: ['🫧', '○', '🫧'], dy: -44, size: [10, 24], glow: '#7dd3fc' },
+  trailhearts: { ch: ['💖', '💕', '💗', '💞'], dy: -30, size: [12, 22], glow: '#f472b6' },
+  trailpaws: { ch: ['🐾'], dy: 0, size: [16, 22], glow: '', still: true }
+};
+let shTr2 = 0;
+function shopTrail2(ev, kind) {
+  const T = SH_TRAILS[kind]; if (!T) return;
+  const n = Date.now(); if (n - shTr2 < (T.still ? 110 : 50)) return; shTr2 = n;
+  const e = document.createElement('span'); e.textContent = T.ch[Math.random() * T.ch.length | 0];
+  const rot = T.still ? (Math.random() * 50 - 25) | 0 : 0;
+  e.style.cssText = 'position:fixed;left:' + ev.clientX + 'px;top:' + ev.clientY + 'px;font-size:' + shRnd(T.size[0], T.size[1]) + 'px;z-index:9;pointer-events:none;transform:translate(-50%,-50%) rotate(' + rot + 'deg)' + (T.glow ? ';text-shadow:0 0 8px ' + T.glow : '');
+  document.body.appendChild(e);
+  e.animate(T.still ? [{ opacity: .9 }, { opacity: .9, offset: .5 }, { opacity: 0 }] : [{ transform: 'translate(-50%,-50%) scale(1)', opacity: .95 }, { transform: 'translate(calc(-50% + ' + (Math.random() * 30 - 15) + 'px),calc(-50% + ' + T.dy + 'px)) scale(.3)', opacity: 0 }], { duration: T.still ? 1300 : 800, easing: 'ease-out' }).onfinish = () => e.remove();
+}
+addEventListener('pointermove', e => {
+  try {
+    if (e.target.id === 'pc' || e.target.id === 'wbc' || document.body.classList.contains('wbfs') || (typeof padDown !== 'undefined' && padDown)) return;
+    for (const k in SH_TRAILS) if (on(k)) { shopTrail2(e, k); break }
+  } catch (x) { }
+}, { passive: true });

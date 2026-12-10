@@ -223,3 +223,21 @@ Music is streamed only while it plays and is never copied into the offline cache
 * **Mythic buttons have their own shapes:** Dragon (fanged plate), Phoenix (flame top), Unicorn (scalloped), Mermaid (fish tail), Thunder (lightning cut).
 * **10 new button styles:** Lava, Frost, Galaxy, Glitch, Sakura, Circuit, Rainbow, Wood, Comic pop, Aqua (add more in `SHOP_BS` + `css/shop.css`).
 * **12 new themes:** Sakura, Nord, Dracula, Solarized, Desert, Bubblegum, Cherry, Nebula, Arctic, Jungle, Royal, Deep sea (`TH` + `STORE` in `app.js`).
+
+### v49 – performance, storage and data separation
+
+* **Pad canvas size is capped** (3200 world units tall, 6 M pixels per layer). Since the pad now grows as you write, an unbounded canvas could exceed the iOS canvas limit and go blank.
+* **Ink is never dropped silently:** a failed save (storage full) is retried with coarser point thinning, then kept in memory and retried every 20 s.
+* **Memory:** only the 12 most recent questions' ink and undo history stay in RAM (it reloads from storage on demand); the question cache drops the old copy when a set is edited; the Notebook reuses one IndexedDB connection instead of opening a new one on every call.
+* **Fewer renders:** snapshot listeners that fire together now cause one render (`draw()` is coalesced); off-screen library rows use `content-visibility`; decorative animations pause while you write.
+* **Service worker:** the font/library cache is trimmed to 250 files.
+* **Accounts on one device no longer share:** the in-progress board exam (`rq_bx:<uid>`), library layout (`rq_org:<uid>`), a paid theme/font equipped by another account, and in-memory ink / undo / partner ink (cleared on sign-out). The old shared `rq_bx` moves to the first account that signs in.
+* A warning appears when the cloud progress document nears the 1 MB Firestore limit.
+
+### v49 – 25 new effects (Store → Effects)
+
+Right answers: Magic portal, Shockwave, Petal gust, Aquarium, Butterflies, UFO, Paint splash, Party cannons.
+Wrong answers: Rain cloud, Glitch, Bonk, Tumbleweed.
+Finger trails: Fire, Bubble, Heart, Paw prints.
+Backgrounds: Rain, Autumn leaves, Deep sea, Planets, Clouds, Music notes, Digital rain, Floating hearts, Fish tank.
+

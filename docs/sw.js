@@ -20,7 +20,8 @@ self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('rq-') && k !== CACHE && k !== EXT).map(k => caches.delete(k)))).then(() => self.clients.claim())
 ));
 
-const put = (name, req, res) => { if (res && res.ok) { const copy = res.clone(); caches.open(name).then(c => c.put(req, copy)).catch(() => { }) } return res };
+const trim = (c, max) => c.keys().then(k => k.length > max ? Promise.all(k.slice(0, k.length - max).map(r => c.delete(r))) : 0);   // the font / library cache never grows past ~250 files
+const put = (name, req, res) => { if (res && res.ok) { const copy = res.clone(); caches.open(name).then(c => c.put(req, copy).then(() => name === EXT ? trim(c, 250) : 0)).catch(() => { }) } return res };
 
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);

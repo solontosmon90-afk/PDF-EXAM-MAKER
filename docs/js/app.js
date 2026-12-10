@@ -15,9 +15,10 @@ const FF={orbitron:'Orbitron,system-ui,sans-serif',pixel:'"Press Start 2P",monos
 const lum=h=>{const n=parseInt(h.slice(1),16);return(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255};
 const mix=(h,t,a)=>{const n=parseInt(h.slice(1),16),m=parseInt(t.slice(1),16),c=s=>Math.round((n>>s&255)*(1-a)+(m>>s&255)*a);return'#'+[16,8,0].map(s=>c(s).toString(16).padStart(2,'0')).join('')};
 function applyUI(){document.body.classList.toggle('nograd',ui.grad===false);const r=document.documentElement.style;['--bg','--fg','--card','--ac','--okt','--badt','--fs','--ff','--bgi','--bpy','--bmy','--bfs'].forEach(k=>r.removeProperty(k));r.removeProperty('color-scheme');
-let t=ui.th==='custom'?(()=>{const d=lum(ui.bg)<.5;return[ui.bg,d?'#eeeeee':'#111111',mix(ui.bg,d?'#ffffff':'#000000',.1)]})():TH[ui.th];
+const owns=id=>!resOk||typeof shPrice!=='function'||!shPrice(id)||prof.ow.includes(id);   // a second account on this device does not get the first one's paid theme / font
+let t=ui.th==='custom'?(()=>{const d=lum(ui.bg)<.5;return[ui.bg,d?'#eeeeee':'#111111',mix(ui.bg,d?'#ffffff':'#000000',.1)]})():(owns('t:'+ui.th)?TH[ui.th]:null);
 if(t){r.setProperty('--bg',t[0]);r.setProperty('--bgi',t[3]||'none');r.setProperty('--fg',t[1]);r.setProperty('--card',t[2]);const d=lum(t[0])<.5;r.setProperty('--okt',d?'#4ade80':'#15803d');r.setProperty('--badt',d?'#f87171':'#b91c1c');r.setProperty('color-scheme',d?'dark':'light')}
-if(ui.ac)r.setProperty('--ac',ui.ac);r.setProperty('--fs',ui.fs+'px');{const Z={s:['6px','3px','.9em'],m:['9px','5px','1em'],l:['13px','8px','1.05em']}[ui.bsz||'m'];r.setProperty('--bpy',Z[0]);r.setProperty('--bmy',Z[1]);r.setProperty('--bfs',Z[2])}if(FF[ui.font])r.setProperty('--ff',FF[ui.font]);document.body.classList.toggle('grid',!!ui.grid);document.body.classList.toggle('glow',on('glow'));document.body.classList.toggle('nowide',ui.wide===false);['flat','glass','outline'].forEach(k=>document.body.classList.toggle('bs-'+k,ui.bs===k));document.body.classList.toggle('rb',on('rainbow'));if(typeof shopBsApply==='function')shopBsApply();ambient()}
+if(ui.ac)r.setProperty('--ac',ui.ac);r.setProperty('--fs',ui.fs+'px');{const Z={s:['6px','3px','.9em'],m:['9px','5px','1em'],l:['13px','8px','1.05em']}[ui.bsz||'m'];r.setProperty('--bpy',Z[0]);r.setProperty('--bmy',Z[1]);r.setProperty('--bfs',Z[2])}if(FF[ui.font]&&owns('f:'+ui.font))r.setProperty('--ff',FF[ui.font]);document.body.classList.toggle('grid',!!ui.grid);document.body.classList.toggle('glow',on('glow'));document.body.classList.toggle('nowide',ui.wide===false);['flat','glass','outline'].forEach(k=>document.body.classList.toggle('bs-'+k,ui.bs===k));document.body.classList.toggle('rb',on('rainbow'));if(typeof shopBsApply==='function')shopBsApply();ambient()}
 function setUI(k,v){ui[k]=v;try{localStorage.setItem('rq_ui',JSON.stringify(ui))}catch(e){}applyUI();render()}
 function setFs(v){ui.fs=+v;try{localStorage.setItem('rq_ui',JSON.stringify(ui))}catch(e){}applyUI();const e=document.getElementById('fsv');if(e)e.textContent=ui.fs+'px'}
 function setCustom(v){ui.bg=v;setUI('th','custom')}
@@ -78,10 +79,11 @@ const V='10.14.1',U='https://www.gstatic.com/firebasejs/'+V+'/';
 const err=e=>{alert('Couldn’t save: '+(e&&e.message||e)+(USE_FB?'\nCheck your internet and the Firestore rules.':''))};
 async function init(){
 if(!USE_FB){await LDB.open();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-user={uid:'local',email:'',isAnonymous:true};me='local';myName=localStorage.getItem('rq_name_local')||'Me';asked=true;view='home';listen();render();return}
+user={uid:'local',email:'',isAnonymous:true};me='local';myName=localStorage.getItem('rq_name_local')||'Me';asked=true;bx=bxLoad();orgLoad();view='home';listen();render();return}
 try{const A=await import(U+'firebase-app.js');fs=await import(U+'firebase-firestore.js');const app=A.initializeApp(FIREBASE_CONFIG);AU=await import(U+'firebase-auth.js');AUTH=AU.getAuth(app);try{DB=fs.initializeFirestore(app,{localCache:fs.persistentLocalCache({tabManager:fs.persistentSingleTabManager(),cacheSizeBytes:20*1048576})})}catch(e){DB=fs.getFirestore(app)}}catch(e){$.textContent='Couldn’t load Firebase. Check your internet.';return}
-AU.onAuthStateChanged(AUTH,u=>{user=u;if(pDirty)flushP();pDirty=false;pLast='';clearTimeout(pTimer);pTimer=0;fmOn=false;un.forEach(f=>f());un=[];resOk=false;ssStop();if(btUn){btUn();btUn=null}if(snUn){snUn();snUn=null}snList=[];bat=null;btMine=null;cur=null;profs={};nbN=null;nbLd=0;prof=JSON.parse(JSON.stringify(defP));if(!u){sets=[];results={};mine={};view='login';render();return}
-me=u.uid;myName=localStorage.getItem('rq_name_'+me)||'';asked=false;
+AU.onAuthStateChanged(AUTH,u=>{user=u;if(pDirty)flushP();pDirty=false;pLast='';clearTimeout(pTimer);pTimer=0;fmOn=false;un.forEach(f=>f());un=[];resOk=false;ssStop();if(btUn){btUn();btUn=null}if(snUn){snUn();snUn=null}snList=[];bat=null;btMine=null;cur=null;profs={};nbN=null;nbLd=0;prof=JSON.parse(JSON.stringify(defP));bx=null;nbList=[];nbSel=new Set();if(typeof wbLogout==='function')wbLogout();   /* nothing of the previous account stays in memory */
+if(!u){sets=[];results={};mine={};view='login';render();return}
+me=u.uid;myName=localStorage.getItem('rq_name_'+me)||'';asked=false;bx=bxLoad();orgLoad();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if(['login','setup','quiz','res','fc','ed','bt','btr','cp','nb'].includes(view))view='home';listen();render()})}
 const perm=e=>{if(USE_FB&&e&&e.code==='permission-denied'){$.innerHTML='<h2>Not allowed</h2><p>This account isn’t on the allowed list.</p><button class="b" onclick="logout()">Sign out</button>';return}err(e)};
 function listen(){un.push(fs.onSnapshot(fs.collection(DB,'sets'),s=>{sets=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.ts||0)-(b.ts||0));if(cur){const f=sets.find(x=>x.id===cur.id);if(f)cur=f;else if(['setup','quiz','res','fc','ed'].includes(view)){cur=null;view='home';render();return}}draw()},perm));
@@ -108,7 +110,9 @@ async function putSet(title,qs,ts){const data=JSON.stringify(qs);if(new Blob([da
 const t=ts||Date.now();try{await net(fs.setDoc(fs.doc(DB,'sets',String(t)),{title,ts:t,n:qs.length,data}));return true}catch(e){err(e);return false}}
 async function loadStarter(){let t=Date.now();for(const f of ['data/terms_all.json','data/set8_terms.json']){try{const j=await (await fetch(f)).json();await putSet(j.title,j.questions,t++)}catch(e){err(e)}}}
 addEventListener('online',()=>draw());addEventListener('offline',()=>draw());
-function draw(){if(padDown){padLater=true;return}const a=document.activeElement;if(view==='home'&&a&&a.id==='hq'){orgRedraw();return}if(!['imp','login','sr','fm','ed','pv','fa','bx','ss','td'].includes(view))render()}
+let drawT=0;
+function draw(){if(padDown){padLater=true;return}if(drawT)return;   /* several listeners can fire within a few ms: render once for all of them */
+drawT=setTimeout(()=>{drawT=0;if(padDown){padLater=true;return}const a=document.activeElement;if(view==='home'&&a&&a.id==='hq'){orgRedraw();return}if(!['imp','login','sr','fm','ed','pv','fa','bx','ss','td'].includes(view))render()},50)}
 let lastSk='',homeY=0;
 function render(){const y0=window.scrollY;if((view==='quiz'||view==='res')&&!(cur&&mine[cur.id]))view=cur?'setup':'home';if(view!=='quiz'&&tmr){clearInterval(tmr);tmr=0}if(view!=='bxq'&&bxTmr){clearInterval(bxTmr);bxTmr=0}if(view==='fm'||view==='fa')fmListen();if(view==='nb'&&nbTab==='shared')snListen();else if(snUn)snStop();$.innerHTML=({home,imp,setup,quiz,res,login,cfg,fc,sr,fm,ed,store,bt:btv,btr,cp:cpv,ss:ssv,ssr:ssrv,td:typeof tdv==='function'?tdv:()=>'',pv,fa,st:stv,bx:bxs,bxq,bxr,nb:nbv})[view]();padInit();if(typeof tdFabSync==='function')tdFabSync();{const sk=view+'|'+(view==='ss'?(bat&&bat.b?bat.b.idx:''):['quiz','setup','res'].includes(view)?(cur?cur.id:'')+'|'+i+'|'+grid:'');if(sk!==lastSk){if(lastSk.startsWith('home|'))homeY=y0;lastSk=sk;window.scrollTo(0,view==='home'?homeY:0)}}
 try{if(typeof shopBsApply==='function')shopBsApply();const nv=document.getElementById('nav'),nh=navHtml();nv.innerHTML=nh;nv.style.display=nh?'flex':'none';document.body.classList.toggle('hasnav',!!nh);
@@ -116,7 +120,8 @@ if(lastV!==view){lastV=view;$.classList.remove('vin');void $.offsetWidth;$.class
 let lastV='';
 const NAV=[['home','🏠','Home'],['td','✅','To-Do'],['sr','🔍','Search'],['fm','∑','Formulas'],['st','📊','Stats'],['store','🛒','Store'],['cfg','⚙','Settings']];
 function navHtml(){return NAV.some(n=>n[0]===view)?NAV.map(([v,i,t])=>`<button class="${view===v?'on':''}" onclick="view='${v}';render()"><span>${i}</span><small>${t}</small></button>`).join(''):''}
-const Q=s=>{const k=s.id+'|'+(s.v||0)+'|'+s.ts;return cache[k]||(cache[k]=fixX(JSON.parse(s.data)))};
+const cacheK={};
+const Q=s=>{const k=s.id+'|'+(s.v||0)+'|'+s.ts;if(cache[k])return cache[k];const o=cacheK[s.id];if(o&&o!==k)delete cache[o];cacheK[s.id]=k;return cache[k]=fixX(JSON.parse(s.data))};
 const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 function shuf(a,r){for(let k=a.length-1;k>0;k--){const j=Math.floor(r()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
 /* the shuffle only depends on these inputs, so keep the last few results instead of redoing it on every render */
@@ -132,6 +137,7 @@ let pTimer=0,pDirty=false,pLast='';
 function saveP(now){if(!resOk)return;pDirty=true;if(now===1){flushP();return}if(!pTimer)pTimer=setTimeout(flushP,30000)}
 async function flushP(){clearTimeout(pTimer);pTimer=0;if(!pDirty||!resOk)return;
 const body={name:myName,p:mine,pf:prof},j=JSON.stringify(body);if(j===pLast){pDirty=false;return}
+if(j.length>900000&&!window.pBig){window.pBig=1;toast('Your progress data is almost at the 1 MB cloud limit. Delete sets you no longer use.')}
 pLast=j;pDirty=false;try{await fs.setDoc(fs.doc(DB,'results',me),body)}catch(e){pLast='';pDirty=true;err(e)}}
 addEventListener('pagehide',()=>{if(pDirty)flushP()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&pDirty)flushP()});
 function parse(t){const qs=[];let q=null,mode='q',last=0;
@@ -161,7 +167,9 @@ return `<div class="card" style="cursor:default"><div class="sh" style="display:
 
 /* ===== Notebook (stored on this device) ===== */
 let nbList=[],nbSel=new Set(),nbN=null,nbLd=0,nbTab='mine',nbQ='',snList=[],snUn=null,snSel=new Set(),snErr=false;
-const nbDB=()=>new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('no idb'));const r=indexedDB.open('rq_nb_'+(me||'x'),1);r.onupgradeneeded=()=>r.result.createObjectStore('e',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+let nbDbP=null,nbDbU=null;
+const nbDB=()=>{const u=me||'x';if(nbDbP&&nbDbU===u)return nbDbP;if(nbDbP)nbDbP.then(d=>d.close()).catch(()=>{});nbDbU=u;
+return nbDbP=new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('no idb'));const r=indexedDB.open('rq_nb_'+u,1);r.onupgradeneeded=()=>r.result.createObjectStore('e',{keyPath:'id'});r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();nbDbP=null};d.onclose=()=>{nbDbP=null};ok(d)};r.onerror=()=>no(r.error)}).catch(e=>{nbDbP=null;throw e})};
 async function nbAll(){const d=await nbDB();return new Promise((ok,no)=>{const q=d.transaction('e').objectStore('e').getAll();q.onsuccess=()=>ok(q.result.sort((a,b)=>b.ts-a.ts));q.onerror=()=>no(q.error)})}
 async function nbPut(e){const d=await nbDB();return new Promise((ok,no)=>{const t=d.transaction('e','readwrite');t.objectStore('e').put(e);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
 async function nbRm(id){const d=await nbDB();return new Promise((ok,no)=>{const t=d.transaction('e','readwrite');t.objectStore('e').delete(id);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
@@ -304,7 +312,9 @@ items.map(([id,n])=>{const k=id.slice(2),own=prof.ow.includes(id),isOn=own&&!(ui
 return `<button class="b ${isOn&&all?'sel':''}" style="${all?'':'opacity:.5'}" onclick="${own?`fxTog('${k}')`:`view='store';render()`}">${own?(isOn?'☑':'☐'):'🔒'} ${esc(nm(n))}${own?'':' <small>(Store)</small>'}</button>`}).join('')}
 /* ===== Quiz library: folders, sorting, filters, pins, multi-select ===== */
 const ORG=Object.assign({sort:'new',group:'folder',show:'all',closed:[],pins:[]},(()=>{try{return JSON.parse(localStorage.getItem('rq_org')||'{}')}catch(e){return {}}})());
-const orgSave=()=>{try{localStorage.setItem('rq_org',JSON.stringify(ORG))}catch(e){}};
+const orgKey=()=>'rq_org'+(me?':'+me:'');
+const orgSave=()=>{try{localStorage.setItem(orgKey(),JSON.stringify(ORG))}catch(e){}};
+function orgLoad(){let o={};try{o=JSON.parse(localStorage.getItem(orgKey())||localStorage.getItem('rq_org')||'{}')||{}}catch(e){}Object.assign(ORG,{sort:'new',group:'folder',show:'all',closed:[],pins:[]},o)}
 let orgQ='',orgSel=null,orgBusy=false;
 const byName=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'});
 function orgStat(s){const p=mine[s.id],tot=p&&p.sub?p.sub.length:s.n,done=p?Object.keys(p.a||{}).length:0;return{pc:Math.min(100,Math.round(100*done/Math.max(1,tot))),st:p&&(p.fin||done>=tot)?'done':done?'doing':'new',u:p&&p.u||0}}
@@ -392,7 +402,7 @@ async function del(){const s=cur;if(!s||!confirm('Delete "'+s.title+'" ('+s.n+' 
 if(!await removeSet(s))return;cur=null;view='home';render();toast('Set deleted')}
 async function removeSet(s){try{await net(fs.deleteDoc(fs.doc(DB,'sets',s.id)))}catch(e){alert('Couldn’t delete: '+(e&&e.message||e)+(USE_FB?'\nCheck that your Firestore rules allow delete on "sets".':''));return false}
 wbForget(s.id+'|');delete mine[s.id];delete prof.h[s.id];delete prof.fl[s.id];saveP(1);
-if(bx&&!bx.fin&&bx.items.some(x=>x.sid===s.id)){bx=null;try{localStorage.removeItem('rq_bx')}catch(e){}}
+if(bx&&!bx.fin&&bx.items.some(x=>x.sid===s.id)){bx=null;try{localStorage.removeItem(bxKey())}catch(e){}}
 bats.filter(b=>b.sid===s.id).forEach(b=>fs.deleteDoc(fs.doc(DB,'battles',b.id)).catch(()=>{}));
 sets=sets.filter(x=>x.id!==s.id);ORG.pins=ORG.pins.filter(x=>x!==s.id);orgSave();return true}
 const tog=(k,t)=>`<button class="b ${opt[k]?'sel':''}" onclick="opt.${k}=!opt.${k};render()">${opt[k]?'☑':'☐'} ${t}</button>`;
@@ -469,8 +479,10 @@ sets.forEach(s=>Q(s).forEach((q,K)=>{if(isHard(s.id,K)){const[a,c]=hist(s.id,K);
 return `<h2>Stats</h2><div class="sec">Accuracy by subject (you)</div>`+(rows.length?rows.map((r,i)=>`<div class="card" style="cursor:default"><div class="sh"><b>${esc(r.n)}</b><small>${r.c}/${r.a} correct · ${r.q} questions</small></div><div class="pbar"><i style="width:${r.p}%;${r.p<50?'background:var(--bad)':''}"></i></div><small>${r.p}%${i===0&&rows.length>1?' · weakest, study this next':''}</small></div>`).join(''):'<p><small>Answer some questions and your subject breakdown shows up here.</small></p>')+
 `<div class="sec">🔥 Hard questions</div><small>Answered at least twice with under 50% right, counting both of you.</small>`+(hard.length?hard.slice(0,25).map(x=>`<div class="card" style="cursor:default"><b>${esc(x.q)}</b><br><small>${esc(x.t)} · ${x.p}% right over ${x.a} tries</small></div>`).join(''):'<p><small>None yet.</small></p>')}
 async function setSubject(){const s=cur,t=await ask('Subject for this set (used in Stats and the exam simulator):',s.subject||'');if(t==null)return;const {id,...rest}=s;try{await net(fs.setDoc(fs.doc(DB,'sets',id),{...rest,subject:t.trim().slice(0,60)}))}catch(e){err(e)}}
-let bx=null,bxTmr=0;try{bx=JSON.parse(localStorage.getItem('rq_bx')||'null')}catch(e){}
-const bxSave=()=>{try{localStorage.setItem('rq_bx',JSON.stringify(bx))}catch(e){}};
+let bx=null,bxTmr=0;
+const bxKey=()=>'rq_bx:'+me;
+function bxLoad(){let o=null;try{o=localStorage.getItem(bxKey());if(o===null){const old=localStorage.getItem('rq_bx');if(old!==null){localStorage.setItem(bxKey(),old);localStorage.removeItem('rq_bx');o=old}}o=JSON.parse(o||'null')}catch(e){o=null}return o}   /* the old shared key moves to the first account that signs in */
+const bxSave=()=>{try{localStorage.setItem(bxKey(),JSON.stringify(bx))}catch(e){}};
 const fmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+c:m+':'+c};
 function bxSubj(){const subj={};sets.forEach(s=>Q(s).forEach(q=>{if(q.a){const n=subjOf(s,q);subj[n]=(subj[n]||0)+1}}));const names=Object.keys(subj);return{subj,names,tot:names.reduce((a,n)=>a+subj[n],0)}}
 function examCards(){return `<button class="card" onclick="view='bx';render()"><b>🎓 Board exam simulator</b><small style="display:block;opacity:.75">Mixed subjects · timed · passing mark you choose</small></button>`+(bx&&!bx.fin?`<button class="card" onclick="view='bxq';render()"><b>⏱ Resume exam</b><small style="display:block;opacity:.75">${bx.items.filter(x=>x.a).length}/${bx.items.length} answered</small></button>`:'')+(bx&&bx.fin&&bx.res?`<button class="card" onclick="view='bxr';render()"><b>📋 Last exam: ${bx.res.p}%</b><small style="display:block;opacity:.75">Tap to see the review</small></button>`:'')}
@@ -589,7 +601,7 @@ function flash(ok){const e=document.createElement('div');e.style.cssText='positi
 function fireworks(){for(let k=0;k<4;k++)setTimeout(()=>burst(innerWidth*(.2+Math.random()*.6),innerHeight*(.15+Math.random()*.35),['✨','🎆','🎇','⭐','💫'],14,110),k*260)}
 const AMB={snow:['❄',16,'ambfall linear','#dbeafe',10,22],stars:['✦',28,'twinkle ease-in-out','#fde68a',6,14],bubbles:['○',14,'ambrise linear','#7dd3fc',14,40],petals:['🌸',14,'ambfall linear','',12,22],embers:['•',22,'ambrise linear','#fb923c',8,18]};
 Object.assign(AMB,window.SHOP_AMB||{});
-function ambHTML(ks){return ks.map(k=>{const[ch,n,an,col,s0,s1]=AMB[k];return Array.from({length:n},()=>{const d=8+Math.random()*10,tw=an.startsWith('twinkle');return '<span style="left:'+(Math.random()*100)+'%;'+(tw?'top:'+(Math.random()*100)+'%;':'')+'font-size:'+(s0+Math.random()*(s1-s0))+'px;'+(col?'color:'+col+';':'')+(k==='embers'?'text-shadow:0 0 6px #f97316;':k==='fireflies'?'text-shadow:0 0 8px #d9f99d,0 0 14px #84cc16;':'')+'animation:'+an+' '+(tw?(2+Math.random()*3):d)+'s '+(-Math.random()*d)+'s infinite;--dx:'+(Math.random()*80-40)+'px">'+ch+'</span>'}).join('')}).join('')}
+function ambHTML(ks){return ks.map(k=>{const[ch,n,an,col,s0,s1,sp]=AMB[k];return Array.from({length:n},()=>{const hz=an.startsWith('ambdrift'),d=(hz?28+Math.random()*30:8+Math.random()*10)*(sp||1),tw=an.startsWith('twinkle');return '<span style="left:'+(hz?0:Math.random()*100)+'%;'+(tw||hz?'top:'+(Math.random()*(hz?88:100))+'%;':'')+'--fx:'+(k==='fishtank'?-1:1)+';font-size:'+(s0+Math.random()*(s1-s0))+'px;'+(col?'color:'+col+';':'')+(k==='embers'?'text-shadow:0 0 6px #f97316;':k==='fireflies'?'text-shadow:0 0 8px #d9f99d,0 0 14px #84cc16;':k==='matrix'?'text-shadow:0 0 8px #22c55e;font-weight:700;':k==='clouds'?'filter:grayscale(.3);':'')+'animation:'+an+' '+(tw?(2+Math.random()*3):d)+'s '+(-Math.random()*d)+'s infinite;--dx:'+(Math.random()*80-40)+'px">'+ch+'</span>'}).join('')}).join('')}
 function ambient(){let a=document.getElementById('amb');const ks=Object.keys(AMB).filter(k=>on(k));if(a&&a.dataset.k===ks.join())return;if(a)a.remove();if(!ks.length||(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches))return;
 a=document.createElement('div');a.id='amb';a.className='amb';a.dataset.k=ks.join();
 a.innerHTML=ambHTML(ks);

@@ -402,3 +402,17 @@ body.nograd .bkf { background: hsl(var(--h) 70% 48%) } body.nograd .bkb { backgr
 @media (prefers-reduced-motion: reduce) { .bs-lava .b, .bs-frost .b, .bs-galaxy .b, .bs-glitch .b.p, .bs-circuit .b, .bs-rainbow .b, .bs-aqua .b, .bs-thunder .b.p { animation: none } }
 /* small inline buttons (Show / Hide ...) are too narrow for the corner emoji */
 .bs-dragon .b[style*="padding"]::after, .bs-phoenix .b[style*="padding"]::after, .bs-unicorn .b[style*="padding"]::after, .bs-mermaid .b[style*="padding"]::after, .bs-thunder .b[style*="padding"]::after { display: none }
+
+/* ---------- v49: less work for the GPU ---------- */
+body.padon .bk, body.padon .bkfl, body.padon .bkw, body.padon .swe, body.padon .shcn, body.padon #amb span { animation-play-state: paused }   /* nothing decorative animates while you write */
+.fold .card { content-visibility: auto; contain-intrinsic-size: auto 84px }                                                                     /* off-screen library rows are not laid out or painted */
+@media (prefers-reduced-motion: reduce) { .bkfl, .swe, .shcn { animation: none } }
+
+/* ---------- v49: keyframes for the new backgrounds + glitch ---------- */
+@keyframes ambsway { 0% { transform: translate3d(0, -8vh, 0) rotate(0); opacity: 0 } 8% { opacity: .9 } 25% { transform: translate3d(calc(var(--dx, 20px) * 1.6), 22vh, 0) rotate(90deg) }
+  50% { transform: translate3d(calc(var(--dx, 20px) * -1), 50vh, 0) rotate(200deg) } 75% { transform: translate3d(calc(var(--dx, 20px) * 1.4), 80vh, 0) rotate(290deg) } 92% { opacity: .9 } 100% { transform: translate3d(0, 108vh, 0) rotate(380deg); opacity: 0 } }
+@keyframes ambdrift { 0% { transform: translate3d(-14vw, 0, 0) scaleX(var(--fx, 1)); opacity: 0 } 8% { opacity: .55 } 92% { opacity: .55 } 100% { transform: translate3d(112vw, 0, 0) scaleX(var(--fx, 1)); opacity: 0 } }
+body.shglitch #app { animation: glx .65s steps(2, end) 1; filter: drop-shadow(4px 0 rgba(255, 0, 200, .75)) drop-shadow(-4px 0 rgba(0, 229, 255, .75)) }
+@keyframes glx { 0% { transform: translate(0) skewX(0) } 12% { transform: translate(-6px, 2px) skewX(-4deg); clip-path: inset(10% 0 55% 0) } 24% { transform: translate(7px, -2px) skewX(5deg); clip-path: inset(50% 0 12% 0) }
+  36% { transform: translate(-3px, 0); clip-path: none } 52% { transform: translate(5px, 1px) skewX(-3deg) } 70% { transform: translate(-4px, -1px) skewX(2deg); clip-path: inset(0 0 40% 0) } 100% { transform: none; clip-path: none } }
+@media (prefers-reduced-motion: reduce) { body.shglitch #app { animation: none; filter: none } }
