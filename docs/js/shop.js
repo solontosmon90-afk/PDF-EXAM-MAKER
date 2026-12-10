@@ -236,7 +236,7 @@ function zap() {
 }
 function ambDemo(k) {
   const o = document.getElementById('ambd'); if (o) o.remove();
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) { toast('Animations are reduced on this device.'); return }
+  if (shCalm()) { toast('Animations are reduced on this device.'); return }
   const a = document.createElement('div'); a.id = 'ambd'; a.className = 'amb'; a.style.zIndex = '4'; a.innerHTML = ambHTML([k]); document.body.appendChild(a); setTimeout(() => a.remove(), 6000);
 }
 function shopTry(k) {
@@ -279,7 +279,7 @@ function shopFx(ok) {
 
 /* ===== serpent dragon: slithers across the screen and breathes fire (one canvas, drawn each frame) ===== */
 function dragonFly() {
-  if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) { burst(innerWidth / 2, innerHeight / 3, ['🐉', '🔥', '✨'], 9, 90); return }
+  if (shCalm()) { burst(innerWidth / 2, innerHeight / 3, ['🐉', '🔥', '✨'], 9, 90); return }
   const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
   const cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr;
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9';
@@ -350,7 +350,8 @@ function dragonFly() {
 }
 
 /* ===== small fly-by effects (Web Animations; they remove themselves) ===== */
-const shCalm = () => window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* reduce motion: effects play by default; they only go quiet if the player turns on Settings -> "Follow my phone's Reduce Motion" (iPhones often have it on without the owner knowing) */
+const shCalm = () => { try { return ui.fxCalm === true && !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) } catch (e) { return false } };
 function shFly(ch, size, frames, ms, delay, css) {
   const e = document.createElement('span'); e.textContent = ch;
   e.style.cssText = 'position:fixed;left:0;top:0;font-size:' + size + 'px;z-index:9;pointer-events:none;will-change:transform,opacity;' + (css || '');

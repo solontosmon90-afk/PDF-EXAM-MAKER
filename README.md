@@ -241,3 +241,20 @@ Wrong answers: Rain cloud, Glitch, Bonk, Tumbleweed.
 Finger trails: Fire, Bubble, Heart, Paw prints.
 Backgrounds: Rain, Autumn leaves, Deep sea, Planets, Clouds, Music notes, Digital rain, Floating hearts, Fish tank.
 
+
+## v50 – more creative effects, button emotions, text outline, mobile fix
+
+**New effects (Store → Effects, `js/fx.js` + `css/fx.css`)**
+Right answers: 🛸 **UFO abduction** (a UFO hovers, sucks every button up its beam, overloads, explodes, and all the buttons fly back), 🦅 **Phoenix flight** (flapping flaming phoenix, ring of fire), 🐲 **Dragon roar** (giant head rises, throbs, glares, roars fire, shakes the screen), 💨 **Dust snap**, 🛰️ **Zero gravity**, 🕺 **Disco party**, 🏺 **Golden cracks**, 🎅 **Santa drop**.
+Wrong answers: 🕳️ **Black hole** (swallows the tapped button and spits it back dizzy), ☄️ **Meteor crash**.
+Backgrounds: 🦇 Bats, 🛸 UFOs.
+
+**Button emotions (`js/fxhover.js`)**: hover (mouse) or press (touch) a Dragon, Phoenix, Unicorn, Mermaid, Thunder, Lava, Frost, Galaxy or Glitch button and it reacts. Dragon throbs while slit eyes glare at your cursor; Phoenix flames and wings go wild; Thunder shakes with lightning; and so on. Only one button reacts at a time.
+
+**Client only.** Nothing touches the network, Firebase or saved progress. Animations use transform/opacity, one takeover effect and one canvas effect at a time, nothing plays while the tab is hidden, weak phones get ~half the particles, and a tap anywhere ends a button takeover instantly.
+
+**Text outline** (Settings → Text outline, on by default): a thin dark + light halo so text never disappears into a similar colour.
+
+**iPhone / mobile fix.** Effects were silently turning into a tiny emoji burst whenever the phone had *Reduce Motion* on (common on iPhones). Effects now play regardless; Settings → Effects has *Follow my phone's Reduce Motion setting* if you want the old behaviour. Also: the hover reaction no longer animates the whole button on old iOS that lacks `pseudoElement` support.
+
+Remove v50: delete `js/fx.js`, `js/fxhover.js`, `css/fx.css` and their `<script>`/`<link>`/SHELL lines. Service worker cache is `rq-v50`.
