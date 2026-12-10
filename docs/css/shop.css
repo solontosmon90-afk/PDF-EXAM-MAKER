@@ -1,0 +1,418 @@
+/* ===== v47: Store 2.0, premium button styles, floating books =====
+   Built from the theme variables (--bg --fg --card --ac), so every theme and dark mode works.
+   Delete this file (and its <link> / SHELL entry) to go back to v46. ===== */
+
+/* ---------- Store ---------- */
+.shop { padding-bottom: 24px }
+.shop.pv { padding-bottom: 330px }
+.shwal { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 24px; margin: 8px 0 12px; color: #fff; position: relative; overflow: hidden;
+  background: var(--ac); background: linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 40%, #7c3aed)); box-shadow: 0 12px 28px color-mix(in srgb, var(--ac) 32%, transparent) }
+.shwal::after { content: ""; position: absolute; right: -30px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(rgba(255, 255, 255, .28), transparent 70%); pointer-events: none }
+.shcn { flex: none; width: 52px; height: 52px; perspective: 300px }
+.shcn span { display: grid; place-items: center; width: 100%; height: 100%; font-size: 30px; border-radius: 50%; background: radial-gradient(circle at 30% 28%, #fff4b8, #fbbf24 55%, #b45309); box-shadow: 0 4px 10px rgba(0, 0, 0, .3), inset 0 -3px 6px rgba(0, 0, 0, .25); animation: shcoin 3.6s linear infinite }
+@keyframes shcoin { to { transform: rotateY(360deg) } }
+.shwi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px } .shwi b { font-size: 20px } .shwi small { opacity: .9 }
+.shxp { height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .28); overflow: hidden; margin-top: 4px } .shxp i { display: block; height: 100%; border-radius: 4px; background: #fff; transition: width .5s ease }
+
+.shtabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 8px; margin: 0 -2px; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 4; scrollbar-width: none;
+  background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px) }
+.shtabs::-webkit-scrollbar { display: none }
+.shtab { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 62px; padding: 7px 10px 6px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--card) 70%, transparent); color: inherit; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: transform .22s var(--spring), background-color .18s, color .18s }
+.shtab span { font-size: 20px; line-height: 1.15 } .shtab small { font-size: 10.5px; opacity: .65; font-weight: 500 }
+.shtab:active { transform: scale(.93) }
+.shtab.on { background: var(--ac); color: #fff; box-shadow: 0 6px 16px color-mix(in srgb, var(--ac) 40%, transparent) } .shtab.on small { opacity: .85 }
+.shseg { margin: 4px 0 2px }
+.shhint { margin: 8px 2px 0; font-size: 13px; opacity: .75; animation: shtip 2.4s ease-in-out infinite } @keyframes shtip { 50% { transform: translateY(-2px) } }
+.shh { margin: 16px 4px 8px; font-size: 12px; font-weight: 800; letter-spacing: .7px; text-transform: uppercase; opacity: .6; display: flex; align-items: center; gap: 8px }
+.shh::after { content: ""; flex: 1; height: 1px; background: var(--line) }
+
+.shgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+@media (min-width: 560px) { .shgrid { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+.shc { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 8px 10px; border-radius: 22px; border: 2px solid transparent; background: color-mix(in srgb, var(--card) 78%, transparent); box-shadow: var(--sh1); color: inherit; font: inherit; text-align: left; cursor: pointer; min-width: 0;
+  transition: transform .26s var(--spring), box-shadow .2s var(--ease), border-color .15s }
+.shc:active { transform: scale(.96) }
+.shc.sel { border-color: var(--ac); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 24%, transparent), var(--sh2); transform: translateY(-3px) }
+.shgrid.an .shc { animation: shin .42s var(--ease) both; animation-delay: calc(var(--i, 0) * 30ms) }
+@keyframes shin { from { opacity: 0; transform: translateY(14px) scale(.96) } }
+.shn { font-size: 14px; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100% }
+.shtag { margin: 0 4px; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(127, 127, 127, .18) }
+.shtag.eq { background: var(--ac); color: #fff }
+.shtag.pr { background: linear-gradient(135deg, #fde68a, #f59e0b); color: #5b3a00 } .shtag.pr.no { opacity: .55; filter: grayscale(.5) }
+.shlk { position: absolute; top: 12px; right: 14px; font-size: 13px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)) }
+
+.shsw { width: 100%; height: 78px; border-radius: 15px; overflow: hidden; position: relative; display: grid; place-items: center; background: color-mix(in srgb, var(--fg) 5%, transparent) }
+.shsw.dk { background: linear-gradient(160deg, #0b1b33, #1e1b4b) }
+.swt { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; padding: 9px }
+.swt i { display: block; border-radius: 6px }
+.swt i:nth-child(1) { height: 7px; width: 52%; background: currentColor; opacity: .65 } .swt i:nth-child(2) { flex: 1; border-radius: 9px } .swt i:nth-child(3) { height: 11px; width: 44%; border-radius: 8px }
+.swf { font-size: 34px; line-height: 1; display: flex; align-items: baseline; gap: 4px } .swf small { font-size: 13px; opacity: .6 }
+.swe { font-size: 36px; line-height: 1; animation: shfloat 3s ease-in-out infinite } @keyframes shfloat { 50% { transform: translateY(-5px) rotate(5deg) } }
+.swb { width: 100%; padding: 0 12px } .swb .b { text-align: center; margin: 0; padding: 9px 10px; font-size: 13.5px; pointer-events: none }
+
+.shbd { display: flex; flex-direction: column; gap: 8px; margin-top: 10px }
+.shb { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 18px; background: color-mix(in srgb, var(--card) 70%, transparent); border: 1px solid var(--line); opacity: .6 }
+.shb.on { opacity: 1; border-color: color-mix(in srgb, #f59e0b 55%, transparent) } .shb span { font-size: 26px } .shb small { display: block; opacity: .7 }
+
+/* floating live preview */
+.shpv { position: fixed; left: 10px; right: 10px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 6; max-width: 560px; margin: 0 auto; max-height: 56vh; overflow: auto; padding: 12px; border-radius: 26px;
+  background: color-mix(in srgb, var(--bg) 95%, var(--ac) 5%); border: 1px solid color-mix(in srgb, var(--ac) 38%, transparent); box-shadow: 0 20px 48px rgba(0, 0, 0, .4), 0 0 0 1px var(--line) }
+.shpv[hidden] { display: none }
+.shpv.up { animation: shup .4s var(--spring) } @keyframes shup { from { opacity: 0; transform: translateY(40px) scale(.96) } }
+.pvh { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px } .pvh > div { min-width: 0 } .pvh b { font-size: 16px; display: block } .pvh small { opacity: .7 }
+.pvx { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(127, 127, 127, .2); color: inherit; cursor: pointer; font-size: 14px }
+.pvbody { margin: 10px 0 8px; perspective: 700px }
+.pvfl { animation: pvfl 5s ease-in-out infinite; transform-origin: 50% 60%; will-change: transform } @keyframes pvfl { 0%, 100% { transform: translateY(0) rotateX(3deg) rotateY(-5deg) } 50% { transform: translateY(-5px) rotateX(-2deg) rotateY(5deg) } }
+.pvmock { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 18px; border: 1px solid rgba(127, 127, 127, .3); box-shadow: 0 12px 26px rgba(0, 0, 0, .28); overflow: hidden; font-size: 13.5px }
+.pvmock.plain { background: color-mix(in srgb, var(--card) 70%, var(--bg)) }
+.pvmock .b { margin: 0; padding: 8px 12px; font-size: 13.5px; pointer-events: none } .pvmock .p { text-align: center } .pvmock .pbar { margin: 4px 0 }
+.pvbar { display: flex; justify-content: space-between; align-items: center; font-size: 12px; opacity: .9 } .pvq { font-weight: 700; margin: 2px 0 }
+.pvfont { padding: 12px 14px; border-radius: 18px; background: color-mix(in srgb, var(--card) 75%, var(--bg)); border: 1px solid var(--line); box-shadow: 0 12px 26px rgba(0, 0, 0, .2) }
+.pvf1 { font-size: 26px; font-weight: 700; line-height: 1.15 } .pvf2 { font-size: 16px; margin: 6px 0 } .pvf3 { font-size: 14px; opacity: .8 }
+.pvfire { visibility: hidden; font-weight: 700 } .pvfire.on { visibility: visible; animation: pop .4s ease }
+.pvplay { min-height: 96px; justify-content: center } .pvhint { text-align: center; opacity: .75; margin-top: 4px }
+.pvwarn { display: block; margin: 0 0 6px; color: var(--badt) }
+.pvact { display: flex; gap: 8px } .pvact .b { margin: 0; text-align: center; flex: 1; white-space: nowrap }
+.bnc { animation: bnc .55s var(--spring) } @keyframes bnc { 0% { transform: scale(1) } 30% { transform: scale(1.12) translateY(-8px) rotate(-1.5deg) } 60% { transform: scale(.96) translateY(0) } 100% { transform: scale(1) } }
+
+/* ---------- Premium button styles (descendant of body.bs-* or a preview wrapper) ---------- */
+.bs-pill .b { border-radius: 30px; padding-left: 20px; padding-right: 20px }
+
+.bs-sketch .b { border: 2px dashed var(--fg); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px; box-shadow: 2px 3px 0 rgba(127, 127, 127, .45) }
+.bs-sketch .b:not(.p):not(.ok):not(.bad):not(.sel) { background: transparent }
+.bs-sketch .b.p { background: var(--ac); border-color: var(--fg) } .bs-sketch .b.ok { border-style: dashed } .bs-sketch .b.sel { border-color: var(--ac) }
+
+.bs-brutal .b { border: 3px solid var(--fg); border-radius: 6px; box-shadow: 4px 4px 0 var(--fg); transition: transform .08s, box-shadow .08s }
+.bs-brutal .b:not(.p):not(.ok):not(.bad):not(.sel) { background: color-mix(in srgb, var(--ac) 14%, var(--card)) }
+.bs-brutal .b.p { background: var(--ac); font-weight: 800 } .bs-brutal .b.ok { border-color: var(--fg); background: color-mix(in srgb, var(--ok) 45%, var(--card)) } .bs-brutal .b.bad { border-color: var(--fg); background: color-mix(in srgb, var(--bad) 45%, var(--card)) } .bs-brutal .b.sel { border-color: var(--fg); background: color-mix(in srgb, var(--ac) 35%, var(--card)) }
+.bs-brutal .b:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--fg) }
+
+.bs-3d .b { border: 0; border-radius: 14px; margin-bottom: calc(var(--bmy, 5px) + 5px); box-shadow: 0 5px 0 color-mix(in srgb, var(--card) 50%, #000), 0 9px 14px rgba(0, 0, 0, .22); transition: transform .08s, box-shadow .08s }
+.bs-3d .b.p { box-shadow: 0 5px 0 color-mix(in srgb, var(--ac) 55%, #000), 0 9px 14px rgba(0, 0, 0, .22) }
+.bs-3d .b.ok { box-shadow: 0 5px 0 var(--ok), 0 9px 14px rgba(0, 0, 0, .2) } .bs-3d .b.bad { box-shadow: 0 5px 0 var(--bad), 0 9px 14px rgba(0, 0, 0, .2) } .bs-3d .b.sel { box-shadow: 0 5px 0 var(--ac), 0 9px 14px rgba(0, 0, 0, .2) }
+.bs-3d .b:active { transform: translateY(4px); box-shadow: 0 1px 0 color-mix(in srgb, var(--card) 50%, #000) } .bs-3d .b.p:active { box-shadow: 0 1px 0 color-mix(in srgb, var(--ac) 55%, #000) }
+
+.bs-soft .b { border: 0; border-radius: 20px; box-shadow: 6px 6px 14px rgba(0, 0, 0, .28), -5px -5px 12px rgba(255, 255, 255, .09); transition: box-shadow .15s, transform .15s }
+.bs-soft .b:active { transform: none; box-shadow: inset 4px 4px 9px rgba(0, 0, 0, .32), inset -4px -4px 8px rgba(255, 255, 255, .08) }
+.bs-soft .b.ok { box-shadow: 6px 6px 14px rgba(0, 0, 0, .28), -5px -5px 12px rgba(255, 255, 255, .09), 0 0 0 2px var(--ok) } .bs-soft .b.bad { box-shadow: 6px 6px 14px rgba(0, 0, 0, .28), 0 0 0 2px var(--bad) } .bs-soft .b.sel { box-shadow: 6px 6px 14px rgba(0, 0, 0, .28), 0 0 0 2px var(--ac) }
+
+.bs-candy .b:not(.ok):not(.bad) { border: 2px solid color-mix(in srgb, var(--ac) 65%, #fff); border-radius: 16px; background-size: 28px 28px; animation: candy 1.8s linear infinite;
+  background-image: linear-gradient(-45deg, var(--card) 25%, color-mix(in srgb, var(--ac) 22%, var(--card)) 25% 50%, var(--card) 50% 75%, color-mix(in srgb, var(--ac) 22%, var(--card)) 75%) }
+.bs-candy .b.p { background-image: linear-gradient(-45deg, var(--ac) 25%, color-mix(in srgb, var(--ac) 72%, #fff) 25% 50%, var(--ac) 50% 75%, color-mix(in srgb, var(--ac) 72%, #fff) 75%) }
+.bs-candy .b.sel { border-color: var(--ac) } @keyframes candy { to { background-position: 28px 0 } }
+
+.bs-jelly .b { position: relative; border: 0; border-radius: 22px; box-shadow: inset 0 -7px 11px rgba(0, 0, 0, .2), inset 0 4px 8px rgba(255, 255, 255, .32), 0 7px 14px rgba(0, 0, 0, .22) }
+.bs-jelly .b:not(.p):not(.ok):not(.bad) { background: linear-gradient(180deg, color-mix(in srgb, var(--card) 76%, #fff), var(--card)) }
+.bs-jelly .b::before { content: ""; position: absolute; left: 12%; right: 12%; top: 3px; height: 34%; border-radius: 20px; background: linear-gradient(rgba(255, 255, 255, .42), transparent); pointer-events: none }
+.bs-jelly .b.ok { box-shadow: inset 0 -7px 11px rgba(0, 0, 0, .2), 0 0 0 2px var(--ok), 0 7px 14px rgba(0, 0, 0, .2) } .bs-jelly .b.bad { box-shadow: inset 0 -7px 11px rgba(0, 0, 0, .2), 0 0 0 2px var(--bad) } .bs-jelly .b.sel { box-shadow: inset 0 -7px 11px rgba(0, 0, 0, .2), 0 0 0 2px var(--ac) }
+.bs-jelly .b:active { animation: jelly .5s var(--ease) } @keyframes jelly { 25% { transform: scale(1.07, .86) } 55% { transform: scale(.95, 1.07) } 80% { transform: scale(1.02, .98) } }
+
+.bs-neon .b:not(.ok):not(.bad) { background: transparent; border: 2px solid var(--ac); color: var(--ac); font-weight: 600; text-shadow: 0 0 8px color-mix(in srgb, var(--ac) 80%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--ac) 55%, transparent), inset 0 0 10px color-mix(in srgb, var(--ac) 22%, transparent) }
+.bs-neon .b.p { animation: neonp 1.8s ease-in-out infinite alternate; box-shadow: 0 0 16px var(--ac), inset 0 0 14px color-mix(in srgb, var(--ac) 40%, transparent) }
+.bs-neon .b.sel { background: color-mix(in srgb, var(--ac) 20%, transparent) }
+.bs-neon .b.ok { box-shadow: 0 0 12px var(--ok) } .bs-neon .b.bad { box-shadow: 0 0 12px var(--bad) }
+@keyframes neonp { to { box-shadow: 0 0 26px var(--ac), inset 0 0 20px color-mix(in srgb, var(--ac) 55%, transparent) } }
+
+.bs-holo .b:not(.p):not(.ok):not(.bad):not(.sel) { border: 2px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(120deg, #ff6ec4, #7873f5, #4ade80, #facc15, #ff6ec4) border-box; background-size: 100% 100%, 300% 300%; animation: holo 5s linear infinite }
+.bs-holo .b.p { border: 2px solid transparent; background: linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 60%, #000)) padding-box, linear-gradient(120deg, #ff6ec4, #7873f5, #4ade80, #facc15, #ff6ec4) border-box; background-size: 100% 100%, 300% 300%; animation: holo 5s linear infinite }
+@keyframes holo { to { background-position: 0 0, 300% 0 } }
+
+.bs-gold .b { position: relative; overflow: hidden }
+.bs-gold .b:not(.ok):not(.bad) { color: #3b2a00; font-weight: 700; border-color: #f5d76e; background: linear-gradient(135deg, #fff1a8, #f4c542 45%, #c9951b 72%, #ffe58a); box-shadow: 0 4px 12px rgba(201, 149, 27, .45), inset 0 1px 0 rgba(255, 255, 255, .7) }
+.bs-gold .b.sel { border-color: var(--ac) }
+.bs-gold .b:not(.ok):not(.bad)::after { content: ""; position: absolute; top: 0; bottom: 0; width: 38%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .7), transparent); transform: skewX(-20deg); animation: gsh 3.4s ease-in-out infinite; pointer-events: none }
+@keyframes gsh { 0%, 55% { left: -60% } 100% { left: 130% } }
+
+/* ---------- Floating, rotating 3D books (library folders) ---------- */
+.bkw { --bw: 33px; --bh: 46px; --bd: 14px; flex: none; position: relative; width: 56px; height: 66px; display: grid; place-items: center; perspective: 460px; contain: layout style }
+.bkw.sm { --bw: 23px; --bh: 32px; --bd: 10px; width: 42px; height: 48px }
+.fold:not(.closed) .bkw::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: radial-gradient(hsl(var(--h) 90% 62% / .38), transparent 68%); pointer-events: none }
+.bkfl { display: block; transform-style: preserve-3d; animation: bkfl 3.4s ease-in-out infinite; animation-delay: calc(var(--h) * -23ms) }
+.bk { display: block; position: relative; width: var(--bw); height: var(--bh); transform-style: preserve-3d; animation: bkspin 9s linear infinite; animation-delay: calc(var(--h) * -31ms); will-change: transform }
+@keyframes bkfl { 0%, 100% { transform: translateY(-1px) } 50% { transform: translateY(-6px) } }
+@keyframes bkspin { from { transform: rotateX(-14deg) rotateY(-30deg) } to { transform: rotateX(-14deg) rotateY(330deg) } }
+.bk > span { position: absolute; display: block; backface-visibility: hidden; -webkit-backface-visibility: hidden }
+.bkf { inset: 0; transform: translateZ(calc(var(--bd) / 2)); border-radius: 2px 5px 5px 2px; display: grid !important; place-items: center;
+  background: linear-gradient(145deg, hsl(var(--h) 78% 60%), hsl(var(--h) 70% 36%)); box-shadow: inset 3px 0 0 rgba(0, 0, 0, .28), inset 4px 0 0 rgba(255, 255, 255, .14), inset -1px 0 0 rgba(255, 255, 255, .25) }
+.bkf::before { content: ""; position: absolute; left: 22%; right: 12%; top: 18%; bottom: 18%; border-radius: 3px; border: 1px solid rgba(255, 224, 138, .75); pointer-events: none }
+.bkf em { font-style: normal; font-weight: 800; font-size: calc(var(--bw) * .52); line-height: 1; color: #ffe9a3; text-shadow: 0 1px 0 rgba(0, 0, 0, .45); margin-left: 4px }
+.bkf u { position: absolute; top: -1px; right: 18%; width: 5px; height: 40%; background: hsl(350 80% 55%); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); text-decoration: none }
+.bkb { inset: 0; transform: rotateY(180deg) translateZ(calc(var(--bd) / 2)); border-radius: 5px 2px 2px 5px; background: linear-gradient(145deg, hsl(var(--h) 65% 34%), hsl(var(--h) 65% 24%)) }
+.bks { top: 0; left: calc(var(--bw) / 2 - var(--bd) / 2); width: var(--bd); height: 100%; transform: rotateY(-90deg) translateZ(calc(var(--bw) / 2)); background: linear-gradient(90deg, hsl(var(--h) 70% 30%), hsl(var(--h) 72% 42%) 50%, hsl(var(--h) 70% 30%)) }
+.bks::after { content: ""; position: absolute; left: 0; right: 0; top: 14%; height: 72%; background: repeating-linear-gradient(180deg, transparent 0 7px, rgba(255, 224, 138, .7) 7px 8px) }
+.bkp { top: 1px; left: calc(var(--bw) / 2 - var(--bd) / 2); width: var(--bd); height: calc(100% - 2px); transform: rotateY(90deg) translateZ(calc(var(--bw) / 2 - 1px)); background: repeating-linear-gradient(90deg, #fffdf6 0 1px, #e6dfcc 1px 2px) }
+.bkt, .bkm { left: 1px; width: calc(100% - 2px); height: var(--bd); top: calc(var(--bh) / 2 - var(--bd) / 2); background: repeating-linear-gradient(0deg, #fffdf6 0 1px, #e3dbc6 1px 2px) }
+.bkt { transform: rotateX(90deg) translateZ(calc(var(--bh) / 2 - 1px)) } .bkm { transform: rotateX(-90deg) translateZ(calc(var(--bh) / 2 - 1px)) }
+.bksh { position: absolute; bottom: 1px; left: 50%; width: 30px; height: 7px; margin-left: -15px; border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .38), transparent 70%); animation: bksh 3.4s ease-in-out infinite; animation-delay: calc(var(--h) * -23ms) }
+@keyframes bksh { 0%, 100% { transform: scale(1); opacity: .9 } 50% { transform: scale(.7); opacity: .5 } }
+.frow .bkw { margin: -4px 0 }
+body.nograd .bkf { background: hsl(var(--h) 70% 48%) } body.nograd .bkb { background: hsl(var(--h) 60% 30%) }
+
+@media (prefers-reduced-motion: reduce) {
+  .bkfl, .bksh, .swe, .pvfl, .shcn span, .shhint, .shgrid.an .shc { animation: none }
+  .bk { animation: none; transform: rotateX(-14deg) rotateY(-30deg) }
+  .bs-candy .b, .bs-holo .b, .bs-neon .b.p, .bs-gold .b::after { animation: none }
+}
+
+/* ---------- Mythic button styles: Dragon, Phoenix, Unicorn, Mermaid, Thunder ---------- */
+.bs-dragon .b, .bs-phoenix .b, .bs-unicorn .b, .bs-mermaid .b, .bs-thunder .b { position: relative; padding-right: 44px }
+.bs-dragon .b.p, .bs-phoenix .b.p, .bs-unicorn .b.p, .bs-mermaid .b.p, .bs-thunder .b.p { padding-left: 44px }
+.bs-dragon .b::after, .bs-phoenix .b::after, .bs-unicorn .b::after, .bs-mermaid .b::after, .bs-thunder .b::after { position: absolute; right: 12px; top: 50%; margin-top: -.62em; font-size: 1.2em; line-height: 1.25; animation: mythb 2.6s ease-in-out infinite; pointer-events: none; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .4)) }
+.bs-dragon .b::after { content: "🐉" } .bs-phoenix .b::after { content: "🔥" } .bs-unicorn .b::after { content: "🦄" } .bs-mermaid .b::after { content: "🐚" } .bs-thunder .b::after { content: "⚡" }
+@keyframes mythb { 50% { transform: translateY(-3px) rotate(9deg) } }
+
+.bs-dragon .b { border: 2px solid #f59e0b; box-shadow: 0 0 12px rgba(239, 68, 68, .45), inset 0 0 12px rgba(0, 0, 0, .35) }
+.bs-dragon .b:not(.p):not(.ok):not(.bad):not(.sel) { color: #ffe9c7; background: radial-gradient(circle at 8px 0, transparent 6px, rgba(0, 0, 0, .28) 7px 8px, transparent 9px) 0 0 / 16px 10px, linear-gradient(135deg, #14532d, #7f1d1d) }
+.bs-dragon .b.p { background: radial-gradient(circle at 8px 0, transparent 6px, rgba(0, 0, 0, .25) 7px 8px, transparent 9px) 0 0 / 16px 10px, linear-gradient(135deg, #b91c1c, #f97316); box-shadow: 0 0 18px rgba(249, 115, 22, .7) }
+.bs-dragon .b.sel { border-color: #fde047 }
+
+.bs-phoenix .b { border: 2px solid #fbbf24; box-shadow: 0 0 14px rgba(251, 146, 60, .6) }
+.bs-phoenix .b:not(.p):not(.ok):not(.bad):not(.sel) { color: #fff7ed; background: linear-gradient(135deg, #7c2d12, #dc2626 45%, #f59e0b, #dc2626 75%, #7c2d12) 0 0 / 250% 250%; animation: flame 3.5s ease-in-out infinite alternate }
+.bs-phoenix .b.p { background: linear-gradient(135deg, #f59e0b, #ef4444, #f59e0b) 0 0 / 250% 250%; animation: flame 2.4s ease-in-out infinite alternate; box-shadow: 0 0 20px rgba(245, 158, 11, .8) }
+.bs-phoenix .b.sel { border-color: #fff }
+@keyframes flame { to { background-position: 100% 100% } }
+
+.bs-unicorn .b { border: 2px solid #f9a8d4; box-shadow: 0 0 14px rgba(244, 114, 182, .45) }
+.bs-unicorn .b:not(.p):not(.ok):not(.bad):not(.sel) { color: #5b2a86; background: linear-gradient(120deg, #ffd1f0, #d7c5ff, #bfe9ff, #d4ffe4, #ffd1f0) 0 0 / 300% 300%; animation: unic 7s linear infinite }
+.bs-unicorn .b.p { color: #fff; background: linear-gradient(120deg, #f472b6, #a78bfa, #38bdf8, #34d399, #f472b6) 0 0 / 300% 300%; animation: unic 5s linear infinite; text-shadow: 0 1px 2px rgba(0, 0, 0, .3) }
+.bs-unicorn .b.sel { border-color: #a78bfa }
+@keyframes unic { to { background-position: 300% 0 } }
+
+.bs-mermaid .b { border: 2px solid #99f6e4; box-shadow: 0 0 12px rgba(45, 212, 191, .45), inset 0 1px 0 rgba(255, 255, 255, .6) }
+.bs-mermaid .b:not(.p):not(.ok):not(.bad):not(.sel) { color: #052e2b; background: radial-gradient(circle at 8px 8px, rgba(255, 255, 255, .55) 2px, transparent 3px) 0 0 / 14px 14px, linear-gradient(135deg, #22d3ee, #5eead4 55%, #c4b5fd) }
+.bs-mermaid .b.p { color: #fff; background: radial-gradient(circle at 8px 8px, rgba(255, 255, 255, .4) 2px, transparent 3px) 0 0 / 14px 14px, linear-gradient(135deg, #0e7490, #0d9488 55%, #7c3aed) }
+.bs-mermaid .b.sel { border-color: #0e7490 }
+
+.bs-thunder .b { border: 2px solid #facc15; box-shadow: 0 0 12px rgba(250, 204, 21, .5) }
+.bs-thunder .b:not(.p):not(.ok):not(.bad):not(.sel) { color: #fef9c3; background: linear-gradient(135deg, #1e1b4b, #4c1d95) }
+.bs-thunder .b.p { color: #422006; background: linear-gradient(135deg, #fde047, #f59e0b); animation: zapb 2.2s steps(1) infinite }
+.bs-thunder .b.sel { border-color: #fff }
+@keyframes zapb { 0%, 88%, 100% { box-shadow: 0 0 12px rgba(250, 204, 21, .5) } 90%, 96% { box-shadow: 0 0 26px #fde047, 0 0 4px #fff } }
+
+/* ---------- Books follow the equipped button style (body.bs-*, or the Store preview wrapper) ---------- */
+.pvbk { display: flex; align-items: center; gap: 10px; opacity: .9 } .pvbk small { font-size: 12px }
+.bkf::after { position: absolute; right: 3px; bottom: 2px; font-size: 11px; line-height: 1; pointer-events: none }
+.bs-dragon .bkf::after { content: "🐉" } .bs-phoenix .bkf::after { content: "🔥" } .bs-unicorn .bkf::after { content: "🦄" } .bs-mermaid .bkf::after { content: "🐚" } .bs-thunder .bkf::after { content: "⚡" }
+.bs-flat .bkf { background: hsl(var(--h) 70% 50%); box-shadow: none; border-radius: 0 } .bs-flat .bkb, .bs-flat .bks { background: hsl(var(--h) 60% 38%) } .bs-flat .bkf::before { display: none }
+.bs-glass .bkf, .bs-glass .bkb { background: hsl(var(--h) 80% 70% / .45); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7) } .bs-glass .bks { background: hsl(var(--h) 80% 70% / .35) }
+.bs-outline .bkf, .bs-outline .bkb { background: transparent; box-shadow: inset 0 0 0 2px hsl(var(--h) 70% 55%) } .bs-outline .bks { background: hsl(var(--h) 70% 55% / .25); box-shadow: inset 0 0 0 1px hsl(var(--h) 70% 55%) } .bs-outline .bkf em { color: hsl(var(--h) 70% 55%); text-shadow: none } .bs-outline .bkf::before { display: none }
+.bs-pill .bkf, .bs-pill .bkb { border-radius: 14px }
+.bs-sketch .bkf, .bs-sketch .bkb { background: #fffdf6; box-shadow: inset 0 0 0 2px #222; border-radius: 255px 8px 225px 8px / 8px 225px 8px 255px } .bs-sketch .bks { background: #e9e2cf } .bs-sketch .bkf em { color: #222; text-shadow: none } .bs-sketch .bkf::before { border: 1px dashed #222 }
+.bs-brutal .bkf { background: hsl(var(--h) 90% 62%); box-shadow: inset 0 0 0 3px #111; border-radius: 2px } .bs-brutal .bkb { background: hsl(var(--h) 80% 45%); box-shadow: inset 0 0 0 3px #111 } .bs-brutal .bks { background: #111 } .bs-brutal .bkf em { color: #111; text-shadow: none } .bs-brutal .bkf::before { border-color: #111 }
+.bs-3d .bkf { background: linear-gradient(180deg, hsl(var(--h) 85% 68%), hsl(var(--h) 75% 50%)); box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .25) } .bs-3d .bkb { background: hsl(var(--h) 70% 36%) }
+.bs-soft .bkf, .bs-soft .bkb { background: hsl(var(--h) 35% 62%); border-radius: 8px; box-shadow: inset 3px 3px 6px rgba(255, 255, 255, .35), inset -3px -3px 6px rgba(0, 0, 0, .2) } .bs-soft .bkf::before { display: none } .bs-soft .bkf em { color: #fff }
+.bs-candy .bkf, .bs-candy .bkb { background: linear-gradient(-45deg, hsl(var(--h) 85% 62%) 25%, hsl(var(--h) 90% 82%) 25% 50%, hsl(var(--h) 85% 62%) 50% 75%, hsl(var(--h) 90% 82%) 75%) 0 0 / 10px 10px } .bs-candy .bkf em { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .5) }
+.bs-jelly .bkf { border-radius: 10px; background: linear-gradient(180deg, hsl(var(--h) 90% 72%), hsl(var(--h) 80% 50%)); box-shadow: inset 0 -6px 8px rgba(0, 0, 0, .22), inset 0 4px 6px rgba(255, 255, 255, .5) } .bs-jelly .bkb { border-radius: 10px }
+.bs-neon .bkf, .bs-neon .bkb { background: #0a0a1a; box-shadow: inset 0 0 0 2px hsl(var(--h) 100% 62%), inset 0 0 10px hsl(var(--h) 100% 55% / .6), 0 0 8px hsl(var(--h) 100% 60%) } .bs-neon .bks { background: hsl(var(--h) 100% 40%); box-shadow: 0 0 8px hsl(var(--h) 100% 60%) } .bs-neon .bkf em { color: hsl(var(--h) 100% 75%); text-shadow: 0 0 8px hsl(var(--h) 100% 60%) } .bs-neon .bkf::before { border-color: hsl(var(--h) 100% 70% / .6) }
+.bs-holo .bkf, .bs-holo .bkb { background: linear-gradient(120deg, #ff6ec4, #7873f5, #4ade80, #facc15, #ff6ec4) 0 0 / 300% 300%; animation: bkholo 5s linear infinite } @keyframes bkholo { to { background-position: 300% 0 } }
+.bs-gold .bkf, .bs-gold .bkb { background: linear-gradient(135deg, #fff1a8, #f4c542 45%, #c9951b 72%, #ffe58a) } .bs-gold .bks { background: linear-gradient(90deg, #a87912, #f4c542, #a87912) } .bs-gold .bkf em { color: #5a3b00; text-shadow: none } .bs-gold .bkf::before { border-color: #8a5d00 }
+.bs-dragon .bkf { background: radial-gradient(circle at 5px 0, transparent 4px, rgba(0, 0, 0, .3) 5px 6px, transparent 7px) 0 0 / 10px 7px, linear-gradient(145deg, #166534, #7f1d1d) } .bs-dragon .bkb { background: linear-gradient(145deg, #14532d, #450a0a) } .bs-dragon .bks { background: linear-gradient(90deg, #450a0a, #b91c1c 50%, #450a0a) } .bs-dragon .bkf em { color: #fde68a }
+.bs-phoenix .bkf { background: linear-gradient(160deg, #7c2d12, #dc2626 40%, #f59e0b) 0 0 / 100% 200%; animation: bkflame 2.6s ease-in-out infinite alternate } .bs-phoenix .bkb { background: linear-gradient(145deg, #7f1d1d, #431407) } .bs-phoenix .bks { background: linear-gradient(0deg, #f59e0b, #dc2626, #7c2d12) } .bs-phoenix .bkf em { color: #fff7ed } @keyframes bkflame { to { background-position: 0 100% } }
+.bs-unicorn .bkf, .bs-unicorn .bkb { background: linear-gradient(120deg, #ffd1f0, #d7c5ff, #bfe9ff, #d4ffe4, #ffd1f0) 0 0 / 300% 300%; animation: bkholo 7s linear infinite } .bs-unicorn .bks { background: linear-gradient(90deg, #c4b5fd, #f9a8d4, #c4b5fd) } .bs-unicorn .bkf em { color: #7c3aed; text-shadow: 0 1px 0 #fff }
+.bs-mermaid .bkf { background: radial-gradient(circle at 6px 6px, rgba(255, 255, 255, .5) 1.5px, transparent 2.5px) 0 0 / 10px 10px, linear-gradient(145deg, #22d3ee, #2dd4bf 55%, #a78bfa) } .bs-mermaid .bkb { background: linear-gradient(145deg, #0e7490, #5b21b6) } .bs-mermaid .bks { background: linear-gradient(90deg, #0e7490, #5eead4, #0e7490) } .bs-mermaid .bkf em { color: #fff }
+.bs-thunder .bkf { background: linear-gradient(145deg, #4c1d95, #1e1b4b); box-shadow: inset 0 0 0 2px #facc15, inset 3px 0 0 rgba(0, 0, 0, .3) } .bs-thunder .bkb { background: #1e1b4b } .bs-thunder .bks { background: linear-gradient(90deg, #1e1b4b, #facc15 50%, #1e1b4b) } .bs-thunder .bkf em { color: #fde047 }
+@media (prefers-reduced-motion: reduce) { .bs-dragon .b::after, .bs-phoenix .b::after, .bs-unicorn .b::after, .bs-mermaid .b::after, .bs-thunder .b::after, .bs-phoenix .b, .bs-unicorn .b, .bs-thunder .b.p, .bs-holo .bkf, .bs-unicorn .bkf, .bs-phoenix .bkf { animation: none } }
+
+/* ---------- v48: shaped buttons (every .b, and the A/B/C/D badge, follow the shape) ---------- */
+.bs-hex .b, .bs-ticket .b, .bs-arrow .b, .bs-slant .b, .bs-cut .b, .bs-octagon .b, .bs-ribbon .b, .bs-retro .b { border: 0; box-shadow: none; filter: none; border-radius: 0 }
+.bs-hex .b:not(.p):not(.ok):not(.bad):not(.sel), .bs-ticket .b:not(.p):not(.ok):not(.bad):not(.sel), .bs-arrow .b:not(.p):not(.ok):not(.bad):not(.sel), .bs-slant .b:not(.p):not(.ok):not(.bad):not(.sel),
+.bs-cut .b:not(.p):not(.ok):not(.bad):not(.sel), .bs-octagon .b:not(.p):not(.ok):not(.bad):not(.sel), .bs-ribbon .b:not(.p):not(.ok):not(.bad):not(.sel), .bs-retro .b:not(.p):not(.ok):not(.bad):not(.sel) { background: color-mix(in srgb, var(--ac) 13%, var(--card)) }
+.bs-hex .b.sel, .bs-ticket .b.sel, .bs-arrow .b.sel, .bs-slant .b.sel, .bs-cut .b.sel, .bs-octagon .b.sel, .bs-ribbon .b.sel, .bs-retro .b.sel { background: color-mix(in srgb, var(--ac) 40%, var(--card)); font-weight: 700 }
+.bs-hex .b.ok, .bs-ticket .b.ok, .bs-arrow .b.ok, .bs-slant .b.ok, .bs-cut .b.ok, .bs-octagon .b.ok, .bs-ribbon .b.ok, .bs-retro .b.ok { background: color-mix(in srgb, var(--ok) 48%, var(--card)); font-weight: 700 }
+.bs-hex .b.bad, .bs-ticket .b.bad, .bs-arrow .b.bad, .bs-slant .b.bad, .bs-cut .b.bad, .bs-octagon .b.bad, .bs-ribbon .b.bad, .bs-retro .b.bad { background: color-mix(in srgb, var(--bad) 48%, var(--card)) }
+.bs-hex .b:hover, .bs-ticket .b:hover, .bs-arrow .b:hover, .bs-slant .b:hover, .bs-cut .b:hover, .bs-octagon .b:hover, .bs-ribbon .b:hover, .bs-retro .b:hover { filter: brightness(1.12) }
+
+.bs-hex .b { clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%); padding-left: 28px; padding-right: 28px }
+.bs-ticket .b { padding-left: 24px; padding-right: 24px; -webkit-mask: radial-gradient(circle 10px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 10px at 0 50%, #0000 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 10px at 100% 50%, #0000 97%, #000) right / 51% 100% no-repeat; border-radius: 6px }
+.bs-ticket .b:not(.p) { background-image: linear-gradient(90deg, transparent calc(100% - 44px), rgba(127,127,127,.35) calc(100% - 44px) calc(100% - 43px), transparent calc(100% - 43px)) }
+.bs-arrow .b { clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 0 100%); padding-right: 34px }
+.bs-slant .b { clip-path: polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%); padding-left: 28px; padding-right: 28px; text-align: center }
+.bs-cut .b { clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); border-left: 4px solid var(--ac); padding-left: 16px }
+.bs-octagon .b { clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px); padding-left: 22px; padding-right: 22px }
+.bs-ribbon .b { clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%); padding-left: 28px; padding-right: 28px }
+.bs-retro .b { clip-path: polygon(0 6px, 4px 6px, 4px 3px, 8px 3px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 3px, calc(100% - 4px) 3px, calc(100% - 4px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 4px) calc(100% - 6px), calc(100% - 4px) calc(100% - 3px), calc(100% - 8px) calc(100% - 3px), calc(100% - 8px) 100%, 8px 100%, 8px calc(100% - 3px), 4px calc(100% - 3px), 4px calc(100% - 6px), 0 calc(100% - 6px)); letter-spacing: .4px; padding-left: 18px; padding-right: 18px }
+.bs-retro .b.p { background: var(--ac); text-transform: uppercase; font-size: .92em }
+.bs-blob .b { border: 0; padding: 12px 24px; border-radius: 30px 12px 28px 14px; box-shadow: 0 5px 12px rgba(0, 0, 0, .22), inset 0 -4px 8px rgba(0, 0, 0, .12), inset 0 3px 6px rgba(255, 255, 255, .22) }
+.bs-blob .cg .b:nth-child(2n), .bs-blob .row .b:nth-child(2n) { border-radius: 12px 30px 14px 28px }
+.bs-blob .cg .b:nth-child(3n) { border-radius: 22px 22px 10px 30px }
+.bs-blob .b.sel { box-shadow: 0 0 0 3px var(--ac), 0 5px 12px rgba(0, 0, 0, .22) } .bs-blob .b.ok { box-shadow: 0 0 0 3px var(--ok) } .bs-blob .b.bad { box-shadow: 0 0 0 3px var(--bad) }
+.bs-leaf .b { border-radius: 26px 4px 26px 4px; border: 2px solid color-mix(in srgb, var(--ac) 40%, transparent); padding-left: 18px; padding-right: 18px }
+.bs-leaf .b.sel { border-color: var(--ac) } .bs-leaf .b.ok { border-color: var(--ok) } .bs-leaf .b.bad { border-color: var(--bad) }
+.bs-leaf .cg .b:nth-child(2n) { border-radius: 4px 26px 4px 26px }
+/* the A/B/C/D badge takes the shape too */
+.bs-hex .cg .b > b:first-child { border-radius: 0; clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%) }
+.bs-octagon .cg .b > b:first-child { border-radius: 0; clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%) }
+.bs-cut .cg .b > b:first-child, .bs-retro .cg .b > b:first-child { border-radius: 0; clip-path: polygon(28% 0, 100% 0, 100% 72%, 72% 100%, 0 100%, 0 28%) }
+.bs-slant .cg .b > b:first-child { border-radius: 0; clip-path: polygon(22% 0, 100% 0, 78% 100%, 0 100%) }
+.bs-ribbon .cg .b > b:first-child, .bs-arrow .cg .b > b:first-child { border-radius: 0; clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%) }
+.bs-ticket .cg .b > b:first-child, .bs-leaf .cg .b > b:first-child { border-radius: 8px 2px 8px 2px }
+.bs-blob .cg .b > b:first-child { border-radius: 60% 40% 55% 45% / 50% 60% 40% 50% }
+/* shaped buttons in the Store grid / book swatches keep a visible size */
+.swb.bs-hex .b, .swb.bs-ticket .b, .swb.bs-arrow .b, .swb.bs-slant .b, .swb.bs-cut .b, .swb.bs-octagon .b, .swb.bs-ribbon .b, .swb.bs-retro .b, .swb.bs-blob .b, .swb.bs-leaf .b { text-align: center; white-space: nowrap }
+
+/* ---------- v49: compact Store + bigger live preview ----------
+   Everything in the Store list is smaller (3 columns on a phone, slimmer wallet and tabs);
+   the floating preview gets the room instead. Delete this block to go back to v48. */
+.shop { padding-bottom: 16px }
+.shop.pv { padding-bottom: min(74vh, 560px) }
+.shop > h2 { margin: 6px 0 4px; font-size: 22px }
+.shwal { gap: 10px; padding: 9px 14px; border-radius: 18px; margin: 4px 0 8px }
+.shcn { width: 38px; height: 38px }
+.shcn span { font-size: 21px }
+.shwi b { font-size: 16px } .shwi small { font-size: 12px }
+.shxp { height: 5px; margin-top: 2px }
+
+.shtabs { gap: 5px; padding: 3px 2px 6px }
+.shtab { min-width: 50px; padding: 5px 8px 4px; border-radius: 13px; font-size: 11px }
+.shtab span { font-size: 16px } .shtab small { font-size: 9.5px }
+.shhint { margin: 6px 2px 0; font-size: 12px }
+.shh { margin: 12px 4px 6px; font-size: 11px }
+
+.shgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px }
+@media (min-width: 620px) { .shgrid { grid-template-columns: repeat(4, minmax(0, 1fr)) } }
+@media (min-width: 900px) { .shgrid { grid-template-columns: repeat(5, minmax(0, 1fr)) } }
+.shc { gap: 4px; padding: 5px 5px 7px; border-radius: 16px; border-width: 2px }
+.shc.sel { transform: translateY(-2px) }
+.shn { font-size: 12px; padding: 0 2px }
+.shtag { margin: 0 2px; font-size: 10px; padding: 2px 7px }
+.shlk { top: 8px; right: 9px; font-size: 11px }
+.shsw { height: 54px; border-radius: 11px }
+.swt { gap: 4px; padding: 6px }
+.swt i:nth-child(1) { height: 5px } .swt i:nth-child(3) { height: 8px }
+.swf { font-size: 24px } .swf small { font-size: 10px }
+.swe { font-size: 26px }
+.swb { padding: 0 6px } .swb .b { padding: 6px 6px; font-size: 11px }
+.shb { padding: 7px 10px; gap: 9px; border-radius: 14px } .shb span { font-size: 20px }
+
+/* the preview: taller, wider, larger type, bigger buttons */
+.shpv { left: 8px; right: 8px; max-width: 720px; max-height: 74vh; padding: 14px 14px 12px; border-radius: 24px; bottom: calc(70px + env(safe-area-inset-bottom, 0px)) }
+.pvh b { font-size: 19px } .pvh small { font-size: 13px }
+.pvbody { margin: 12px 0 10px }
+.pvmock { gap: 9px; padding: 16px; border-radius: 20px; font-size: 16px; min-height: 260px }
+.pvmock .b { padding: 13px 16px; font-size: 16px }
+.pvbar { font-size: 14px } .pvq { font-size: 19px; margin: 6px 0 4px }
+.pvmock .pbar { margin: 8px 0 }
+.pvfont { padding: 20px 18px; border-radius: 20px; min-height: 230px }
+.pvf1 { font-size: 38px } .pvf2 { font-size: 21px; margin: 10px 0 } .pvf3 { font-size: 17px }
+.pvplay { min-height: 200px } .pvhint { font-size: 14px }
+.pvbk small { font-size: 13px }
+.pvact .b { padding: 13px 16px; font-size: 16px }
+@media (max-height: 640px) { .shpv { max-height: 70vh } .pvmock { min-height: 190px } .pvfont { min-height: 170px } }
+
+/* ---------- v49: Mythic buttons get their own shapes ----------
+   Dragon = armour plate with fangs · Phoenix = flame-topped · Unicorn = scalloped cloud · Mermaid = fish tail · Thunder = lightning-cut.
+   clip-path would cut off the old outer glow, so each keeps an inner ring / inner glow instead. */
+.bs-dragon .b { border: 0; border-radius: 0; padding-left: 26px; padding-bottom: calc(var(--bpy, 9px) + 3px); box-shadow: inset 0 0 0 2px #f59e0b, inset 0 0 16px rgba(0, 0, 0, .45);
+  clip-path: polygon(0 20%, 5% 0, 95% 0, 100% 20%, 100% 80%, 95% 100%, 90% 100%, 86% 80%, 80% 100%, 20% 100%, 14% 80%, 10% 100%, 5% 100%, 0 80%) }
+.bs-dragon .b.p { box-shadow: inset 0 0 0 2px #fde047, inset 0 0 18px rgba(127, 29, 29, .5) } .bs-dragon .b.sel { box-shadow: inset 0 0 0 3px #fde047, inset 0 0 16px rgba(0, 0, 0, .4) }
+.bs-phoenix .b { border: 0; border-radius: 0; padding-top: calc(var(--bpy, 9px) + 9px); box-shadow: inset 0 -3px 0 #fbbf24;
+  clip-path: polygon(0 100%, 0 38%, 6% 22%, 12% 38%, 20% 8%, 28% 34%, 38% 14%, 46% 36%, 56% 0, 64% 34%, 74% 12%, 82% 36%, 90% 18%, 100% 40%, 100% 100%) }
+.bs-phoenix .b.sel { box-shadow: inset 0 -3px 0 #fff, inset 0 0 0 2px #fff }
+.bs-unicorn .b { border: 0; border-radius: 28px; box-shadow: none;
+  -webkit-mask: radial-gradient(circle 7px at 50% 0, #0000 96%, #000) top / 22px 52% repeat-x, radial-gradient(circle 7px at 50% 100%, #0000 96%, #000) bottom / 22px 52% repeat-x;
+  mask: radial-gradient(circle 7px at 50% 0, #0000 96%, #000) top / 22px 52% repeat-x, radial-gradient(circle 7px at 50% 100%, #0000 96%, #000) bottom / 22px 52% repeat-x }
+.bs-unicorn .b.sel { box-shadow: inset 0 0 0 3px #a78bfa }
+.bs-mermaid .b { border: 0; border-radius: 999px 0 0 999px; padding-left: 24px; padding-right: 54px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 0 14px rgba(255, 255, 255, .28);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%) }
+.bs-mermaid .b::after { right: 30px }
+.bs-mermaid .b.sel { box-shadow: inset 0 0 0 3px #0e7490 }
+.bs-thunder .b { border: 0; border-radius: 0; padding-left: 28px; box-shadow: inset 0 0 0 2px #facc15;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 32%, 100% 46%, calc(100% - 14px) 100%, 0 100%, 12px 64%, 0 50%) }
+.bs-thunder .b.p { box-shadow: inset 0 0 0 2px #fff7ae; animation: zapf 2.2s steps(1) infinite } .bs-thunder .b.sel { box-shadow: inset 0 0 0 3px #fff }
+@keyframes zapf { 0%, 88%, 100% { filter: none } 90%, 96% { filter: brightness(1.45) } }
+/* the A/B/C/D badge follows the shape */
+.bs-dragon .cg .b > b:first-child { border-radius: 0; clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%) }
+.bs-phoenix .cg .b > b:first-child { border-radius: 0; clip-path: polygon(50% 0, 100% 40%, 80% 100%, 20% 100%, 0 40%) }
+.bs-unicorn .cg .b > b:first-child { border-radius: 0; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%) }
+.bs-mermaid .cg .b > b:first-child { border-radius: 50% 50% 50% 0 }
+.bs-thunder .cg .b > b:first-child { border-radius: 0; clip-path: polygon(40% 0, 100% 0, 62% 45%, 100% 45%, 30% 100%, 46% 55%, 0 55%) }
+.swb[class*="bs-"] .b { text-align: center; white-space: nowrap }
+.shseg button { padding: 5px 8px; font-size: 12px }
+
+/* ---------- v49: ten more button styles ---------- */
+/* Lava */
+.bs-lava .b { border: 0; border-radius: 8px 16px 10px 18px; color: #ffe8d0; text-shadow: 0 1px 2px #000; box-shadow: inset 0 0 0 2px #3b0d06, 0 0 14px rgba(255, 90, 20, .45) }
+.bs-lava .b:not(.p):not(.ok):not(.bad):not(.sel) { background: repeating-linear-gradient(115deg, transparent 0 14px, rgba(255, 120, 20, .55) 14px 16px, transparent 16px 30px) 0 0 / 100% 100%, linear-gradient(135deg, #1c0a06, #3b130a); animation: lavaf 3s linear infinite }
+@keyframes lavaf { to { background-position: 60px 0, 0 0 } }
+.bs-lava .b.p { background: linear-gradient(135deg, #ff3d00, #ff9100, #ff3d00) 0 0 / 250% 250%; color: #2a0800; text-shadow: none; font-weight: 800; animation: flame 3s ease-in-out infinite alternate }
+.bs-lava .b.sel { background: linear-gradient(135deg, #3b130a, #7a2a0a); box-shadow: inset 0 0 0 2px #ff9100, 0 0 16px #ff6d00 }
+.bs-lava .b.ok { background: linear-gradient(135deg, #14532d, #16a34a); color: #fff; text-shadow: none } .bs-lava .b.bad { background: linear-gradient(135deg, #450a0a, #b91c1c); color: #fff; text-shadow: none }
+/* Frost */
+.bs-frost .b { border: 0; border-radius: 0; color: #0b2a4a; padding-bottom: calc(var(--bpy, 9px) + 8px); box-shadow: inset 0 0 0 1px rgba(56, 189, 248, .6);
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 92% 100%, 84% 78%, 76% 94%, 68% 78%, 60% 100%, 52% 78%, 44% 94%, 36% 78%, 28% 100%, 20% 78%, 12% 94%, 4% 78%, 0 90%) }
+.bs-frost .b:not(.p):not(.ok):not(.bad):not(.sel) { background: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, .95) 50%, transparent 60%) -150% 0 / 200% 100% no-repeat, linear-gradient(180deg, #f2fbff, #bfe6fb); animation: frsh 3.6s ease-in-out infinite }
+@keyframes frsh { 0%, 40% { background-position: -150% 0, 0 0 } 100% { background-position: 250% 0, 0 0 } }
+.bs-frost .b.p { background: linear-gradient(180deg, #38bdf8, #0369a1); color: #fff } .bs-frost .b.sel { background: linear-gradient(180deg, #dff4ff, #8fd3f6); box-shadow: inset 0 0 0 2px #0284c7 }
+.bs-frost .b.ok { background: linear-gradient(180deg, #d1fae5, #6ee7b7) } .bs-frost .b.bad { background: linear-gradient(180deg, #fee2e2, #fca5a5) }
+/* Galaxy */
+.bs-galaxy .b { border: 0; border-radius: 22px; color: #efeaff; box-shadow: inset 0 0 0 1px rgba(196, 181, 253, .5), 0 0 14px rgba(124, 58, 237, .4) }
+.bs-galaxy .b:not(.p):not(.ok):not(.bad):not(.sel) { background: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 60%, #fff, transparent), radial-gradient(1.5px 1.5px at 45% 80%, #fde68a, transparent), radial-gradient(1px 1px at 88% 25%, #fff, transparent), linear-gradient(135deg, #0f0a2e, #2b1065 60%, #4c1d95); animation: galx 5s ease-in-out infinite alternate }
+@keyframes galx { to { background-position: 14px 6px, -10px 4px, 8px -6px, -6px 8px, 0 0 } }
+.bs-galaxy .b.p { background: radial-gradient(1.5px 1.5px at 25% 35%, #fff, transparent), radial-gradient(1.5px 1.5px at 75% 65%, #fff, transparent), linear-gradient(135deg, #7c3aed, #db2777); color: #fff; animation: galx 4s ease-in-out infinite alternate }
+.bs-galaxy .b.sel { background: linear-gradient(135deg, #3b1d8a, #6d28d9); box-shadow: inset 0 0 0 2px #c4b5fd, 0 0 14px #8b5cf6 }
+.bs-galaxy .b.ok { background: linear-gradient(135deg, #064e3b, #059669); color: #fff } .bs-galaxy .b.bad { background: linear-gradient(135deg, #4c0519, #be123c); color: #fff }
+/* Glitch */
+.bs-glitch .b { border: 0; border-radius: 0; color: #e8fff9; letter-spacing: .3px; text-shadow: 2px 0 #ff00c8, -2px 0 #00e5ff; box-shadow: inset 0 0 0 1px #00e5ff;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)) }
+.bs-glitch .b:not(.p):not(.ok):not(.bad):not(.sel) { background: #0a0a12 }
+.bs-glitch .b.p { background: linear-gradient(135deg, #ff00c8, #7c3aed 55%, #00e5ff); color: #fff; animation: gltch 2.6s steps(1) infinite }
+@keyframes gltch { 0%, 90%, 100% { transform: none } 92% { transform: translate(-3px, 0) skewX(-6deg) } 95% { transform: translate(3px, 0) } 97% { transform: translate(-1px, 1px) } }
+.bs-glitch .b.sel { background: #1a0a2a; box-shadow: inset 0 0 0 2px #ff00c8 } .bs-glitch .b.ok { background: #052e1c; box-shadow: inset 0 0 0 2px #22c55e } .bs-glitch .b.bad { background: #2e0a0a; box-shadow: inset 0 0 0 2px #ef4444 }
+/* Sakura */
+.bs-sakura .b { border: 0; border-radius: 999px 18px 999px 18px; color: #6b1f3d; padding-left: 22px; padding-right: 22px; box-shadow: 0 4px 12px rgba(244, 114, 182, .35), inset 0 0 0 2px rgba(255, 255, 255, .6) }
+.bs-sakura .b:not(.p):not(.ok):not(.bad):not(.sel) { background: radial-gradient(circle at 14px 50%, rgba(255, 255, 255, .8) 3px, transparent 4px), linear-gradient(135deg, #ffe4ef, #ffc2dc) }
+.bs-sakura .b.p { background: linear-gradient(135deg, #f472b6, #db2777); color: #fff } .bs-sakura .b.sel { background: linear-gradient(135deg, #ffd0e4, #ff9ec8); box-shadow: 0 0 0 3px #f472b6 }
+.bs-sakura .b.ok { background: linear-gradient(135deg, #dcfce7, #86efac) } .bs-sakura .b.bad { background: linear-gradient(135deg, #fee2e2, #fca5a5) }
+.bs-sakura .cg .b:nth-child(2n) { border-radius: 18px 999px 18px 999px }
+/* Circuit */
+.bs-circuit .b { border: 0; border-radius: 0; color: #b6ffcb; font-weight: 600; box-shadow: inset 0 0 0 1px #22c55e; clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)) }
+.bs-circuit .b:not(.p):not(.ok):not(.bad):not(.sel) { background: linear-gradient(90deg, rgba(34, 197, 94, .16) 1px, transparent 1px) 0 0 / 14px 14px, linear-gradient(rgba(34, 197, 94, .16) 1px, transparent 1px) 0 0 / 14px 14px, linear-gradient(180deg, transparent 0 46%, rgba(74, 222, 128, .45) 50%, transparent 54%) 0 -100% / 100% 300% no-repeat, #06210f; animation: circ 3s linear infinite }
+@keyframes circ { to { background-position: 0 0, 0 0, 0 100%, 0 0 } }
+.bs-circuit .b.p { background: linear-gradient(135deg, #4ade80, #16a34a); color: #052e16 } .bs-circuit .b.sel { background: #0b3a1a; box-shadow: inset 0 0 0 2px #86efac }
+.bs-circuit .b.ok { background: #14532d; color: #fff } .bs-circuit .b.bad { background: #5b1111; color: #fff; box-shadow: inset 0 0 0 1px #ef4444 }
+/* Rainbow */
+.bs-rainbow .b { border: 3px solid transparent; border-radius: 40px 40px 12px 12px / 100% 100% 12px 12px; box-shadow: none }
+.bs-rainbow .b:not(.ok):not(.bad) { background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(90deg, #ef4444, #f59e0b, #facc15, #22c55e, #38bdf8, #8b5cf6, #ef4444) border-box; background-size: 100% 100%, 300% 100%; animation: rbow 4s linear infinite }
+.bs-rainbow .b.p { background: linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 60%, #000)) padding-box, linear-gradient(90deg, #ef4444, #f59e0b, #facc15, #22c55e, #38bdf8, #8b5cf6, #ef4444) border-box; background-size: 100% 100%, 300% 100% }
+.bs-rainbow .b.sel { background: linear-gradient(color-mix(in srgb, var(--ac) 28%, var(--card)), color-mix(in srgb, var(--ac) 28%, var(--card))) padding-box, linear-gradient(90deg, #ef4444, #f59e0b, #facc15, #22c55e, #38bdf8, #8b5cf6, #ef4444) border-box; background-size: 100% 100%, 300% 100% }
+@keyframes rbow { to { background-position: 0 0, 300% 0 } }
+.bs-rainbow .b.ok { border-color: var(--ok) } .bs-rainbow .b.bad { border-color: var(--bad) }
+/* Wood */
+.bs-wood .b { border: 0; border-radius: 4px; color: #fdf0d5; font-weight: 600; text-shadow: 0 1px 1px rgba(0, 0, 0, .6); margin-bottom: calc(var(--bmy, 5px) + 3px); box-shadow: inset 0 0 0 2px #4a2c12, inset 0 2px 0 rgba(255, 255, 255, .25), 0 3px 0 #3a210d, 0 6px 10px rgba(0, 0, 0, .3) }
+.bs-wood .b:not(.p):not(.ok):not(.bad):not(.sel) { background: repeating-linear-gradient(92deg, rgba(0, 0, 0, .08) 0 2px, transparent 2px 9px), repeating-linear-gradient(180deg, rgba(255, 255, 255, .05) 0 3px, transparent 3px 11px), linear-gradient(180deg, #a1673a, #7c4a22) }
+.bs-wood .b.p { background: repeating-linear-gradient(92deg, rgba(0, 0, 0, .07) 0 2px, transparent 2px 9px), linear-gradient(180deg, #d9a066, #b0702f); color: #2b1606; text-shadow: 0 1px 0 rgba(255, 255, 255, .3) }
+.bs-wood .b.sel { background: repeating-linear-gradient(92deg, rgba(0, 0, 0, .08) 0 2px, transparent 2px 9px), linear-gradient(180deg, #8a5630, #6a3d1b); box-shadow: inset 0 0 0 3px #fbbf24, 0 3px 0 #3a210d }
+.bs-wood .b.ok { background: linear-gradient(180deg, #3f7d3a, #2c5a2a); box-shadow: inset 0 0 0 2px #14301a, 0 3px 0 #14301a } .bs-wood .b.bad { background: linear-gradient(180deg, #a83232, #7a1f1f); box-shadow: inset 0 0 0 2px #3d0f0f, 0 3px 0 #3d0f0f }
+.bs-wood .b:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px #4a2c12, 0 1px 0 #3a210d }
+/* Comic pop */
+.bs-comic .b { border: 3px solid #111; border-radius: 0; color: #111; font-weight: 800; letter-spacing: .3px; box-shadow: 5px 5px 0 #111; transform: rotate(-.6deg); margin-right: 5px; width: calc(100% - 5px) }
+.bs-comic .b:nth-child(2n) { transform: rotate(.5deg) }
+.bs-comic .b:not(.p):not(.ok):not(.bad):not(.sel) { background: radial-gradient(circle, rgba(0, 0, 0, .14) 1.2px, transparent 1.6px) 0 0 / 7px 7px, #fff7c2 }
+.bs-comic .b.p { background: radial-gradient(circle, rgba(0, 0, 0, .2) 1.2px, transparent 1.6px) 0 0 / 7px 7px, #ff4d4d; color: #fff; text-shadow: 2px 2px 0 #111 }
+.bs-comic .b.sel { background: radial-gradient(circle, rgba(0, 0, 0, .15) 1.2px, transparent 1.6px) 0 0 / 7px 7px, #93c5fd } .bs-comic .b.ok { background: radial-gradient(circle, rgba(0, 0, 0, .15) 1.2px, transparent 1.6px) 0 0 / 7px 7px, #86efac } .bs-comic .b.bad { background: radial-gradient(circle, rgba(0, 0, 0, .15) 1.2px, transparent 1.6px) 0 0 / 7px 7px, #fca5a5 }
+.bs-comic .b:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #111 }
+/* Aqua */
+.bs-aqua .b { border: 0; border-radius: 28px 28px 28px 4px; color: #04364d; font-weight: 600; box-shadow: inset 0 -6px 12px rgba(0, 60, 120, .35), inset 0 6px 10px rgba(255, 255, 255, .55), 0 6px 14px rgba(14, 116, 144, .35) }
+.bs-aqua .b:not(.p):not(.ok):not(.bad):not(.sel) { background: radial-gradient(ellipse at 50% 130%, rgba(255, 255, 255, .6) 45%, transparent 46%) 0 100% / 36px 14px repeat-x, linear-gradient(180deg, #c7eefc, #55c6f0); animation: aquaw 2.4s linear infinite }
+@keyframes aquaw { to { background-position: 36px 100%, 0 0 } }
+.bs-aqua .b.p { background: radial-gradient(ellipse at 50% 130%, rgba(255, 255, 255, .45) 45%, transparent 46%) 0 100% / 36px 14px repeat-x, linear-gradient(180deg, #38bdf8, #0369a1); color: #fff; animation: aquaw 2s linear infinite }
+.bs-aqua .b.sel { background: linear-gradient(180deg, #a5f3fc, #22d3ee); box-shadow: inset 0 0 0 3px #0891b2, inset 0 -6px 12px rgba(0, 60, 120, .3) }
+.bs-aqua .b.ok { background: linear-gradient(180deg, #bbf7d0, #4ade80) } .bs-aqua .b.bad { background: linear-gradient(180deg, #fecaca, #f87171) }
+.bs-aqua .cg .b:nth-child(2n) { border-radius: 28px 28px 4px 28px }
+@media (prefers-reduced-motion: reduce) { .bs-lava .b, .bs-frost .b, .bs-galaxy .b, .bs-glitch .b.p, .bs-circuit .b, .bs-rainbow .b, .bs-aqua .b, .bs-thunder .b.p { animation: none } }
+/* small inline buttons (Show / Hide ...) are too narrow for the corner emoji */
+.bs-dragon .b[style*="padding"]::after, .bs-phoenix .b[style*="padding"]::after, .bs-unicorn .b[style*="padding"]::after, .bs-mermaid .b[style*="padding"]::after, .bs-thunder .b[style*="padding"]::after { display: none }
+
+/* ---------- v49: less work for the GPU ---------- */
+body.padon .bk, body.padon .bkfl, body.padon .bkw, body.padon .swe, body.padon .shcn, body.padon #amb span { animation-play-state: paused }   /* nothing decorative animates while you write */
+.fold .card { content-visibility: auto; contain-intrinsic-size: auto 84px }                                                                     /* off-screen library rows are not laid out or painted */
+@media (prefers-reduced-motion: reduce) { .bkfl, .swe, .shcn { animation: none } }
+
+/* ---------- v49: keyframes for the new backgrounds + glitch ---------- */
+@keyframes ambsway { 0% { transform: translate3d(0, -8vh, 0) rotate(0); opacity: 0 } 8% { opacity: .9 } 25% { transform: translate3d(calc(var(--dx, 20px) * 1.6), 22vh, 0) rotate(90deg) }
+  50% { transform: translate3d(calc(var(--dx, 20px) * -1), 50vh, 0) rotate(200deg) } 75% { transform: translate3d(calc(var(--dx, 20px) * 1.4), 80vh, 0) rotate(290deg) } 92% { opacity: .9 } 100% { transform: translate3d(0, 108vh, 0) rotate(380deg); opacity: 0 } }
+@keyframes ambdrift { 0% { transform: translate3d(-14vw, 0, 0) scaleX(var(--fx, 1)); opacity: 0 } 8% { opacity: .55 } 92% { opacity: .55 } 100% { transform: translate3d(112vw, 0, 0) scaleX(var(--fx, 1)); opacity: 0 } }
+body.shglitch #app { animation: glx .65s steps(2, end) 1; filter: drop-shadow(4px 0 rgba(255, 0, 200, .75)) drop-shadow(-4px 0 rgba(0, 229, 255, .75)) }
+@keyframes glx { 0% { transform: translate(0) skewX(0) } 12% { transform: translate(-6px, 2px) skewX(-4deg); clip-path: inset(10% 0 55% 0) } 24% { transform: translate(7px, -2px) skewX(5deg); clip-path: inset(50% 0 12% 0) }
+  36% { transform: translate(-3px, 0); clip-path: none } 52% { transform: translate(5px, 1px) skewX(-3deg) } 70% { transform: translate(-4px, -1px) skewX(2deg); clip-path: inset(0 0 40% 0) } 100% { transform: none; clip-path: none } }
+@media (prefers-reduced-motion: reduce) { body.shglitch #app { animation: none; filter: none } }

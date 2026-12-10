@@ -1,0 +1,9 @@
+<!-- ios/App/App/Info.plist
+     Add these keys INSIDE the top-level <dict>. iOS 17+ uses the first two; the third is the pre-iOS-17 key.
+     scripts/patch-native.mjs adds them automatically when an ios/ project exists. -->
+<key>NSCalendarsFullAccessUsageDescription</key>
+<string>Reviewer Quiz adds your scheduled study tasks to your calendar and keeps them up to date.</string>
+<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+<string>Reviewer Quiz adds your scheduled study tasks to your calendar.</string>
+<key>NSCalendarsUsageDescription</key>
+<string>Reviewer Quiz adds your scheduled study tasks to your calendar and keeps them up to date.</string>

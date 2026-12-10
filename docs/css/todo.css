@@ -1,0 +1,208 @@
+/* ==========================================================================
+   To-Do + scheduler. Uses the app theme variables (--bg --fg --card --ac --ok --bad) and the shared
+   .seg / .card / .b / .empty components, so every theme and dark mode applies automatically.
+   ========================================================================== */
+
+.tdhead { display: flex; align-items: center; gap: 10px; margin-bottom: 6px }
+.tdhead h2 { flex: 1; margin: 0 }
+.tdback { flex: none; width: 52px; margin: 0 }
+.tdgear { flex: none; width: 42px; height: 42px; border-radius: 13px; border: 1px solid rgba(127, 127, 127, .2); background: var(--card); color: inherit; font-size: 19px; cursor: pointer; transition: background-color .2s, transform .25s }
+.tdgear.on { background: var(--ac); color: #fff; transform: rotate(60deg) }
+.tdbad { color: var(--badt, var(--bad)) }.mut { opacity: .55 }
+
+/* quick add */
+.tdadd { display: flex; gap: 8px; margin: 10px 0 4px }
+.tdadd input { flex: 1; min-width: 0; margin: 0; font-size: 15px }
+.tdadd .b { flex: none; width: 52px; margin: 0; font-size: 22px; padding: 0 }
+.tdprev { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 0; margin: 4px 2px 8px; font-size: 13px }
+.tdprev:empty { margin: 0 }
+.tdprev > b { margin-right: 4px }
+.tdc { display: inline-flex; align-items: center; gap: 4px; background: color-mix(in srgb, var(--card) 85%, var(--fg) 6%); border-radius: 999px; padding: 3px 9px; font-size: 12px; white-space: nowrap }
+.tdc.tdbad { background: color-mix(in srgb, var(--bad) 18%, transparent) }.tdc.tdok { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--okt, var(--ok)) }
+.tdtag { cursor: pointer }
+
+/* tabs */
+.tdseg { margin: 8px 0 }.tdseg button { position: relative; flex: 1 1 0; padding: 7px 3px; font-size: 12.5px }
+.tdseg sup { margin-left: 3px; font-size: 10px; opacity: .85; font-weight: 700 }
+.tdtags { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none }.tdtags::-webkit-scrollbar { display: none }
+.tdtags button { flex: none; border: 1px solid rgba(127, 127, 127, .25); background: transparent; color: inherit; border-radius: 999px; padding: 4px 11px; font-size: 12.5px; cursor: pointer; transition: background-color .15s, color .15s }
+.tdtags button.on { background: var(--ac); border-color: var(--ac); color: #fff }
+
+/* today header */
+.tdday { display: flex; align-items: center; gap: 14px; padding: 8px 2px 10px }
+.tdday > div:last-child { display: flex; flex-direction: column; gap: 2px }.tdday small { opacity: .65 }
+.tdring { --p: 0; flex: none; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--ok) calc(var(--p) * 1%), rgba(127, 127, 127, .22) 0); position: relative; transition: background .4s }
+.tdring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--bg) }.tdring b { position: relative; font-size: 12.5px }
+.tdsec { display: flex; align-items: center; justify-content: space-between; margin: 14px 2px 6px; font-size: 12px; letter-spacing: .8px; text-transform: uppercase; font-weight: 700; opacity: .7 }
+.tdsec.tdbad { color: var(--badt, var(--bad)); opacity: 1 }.tdsec small { opacity: .8 }
+.tdlink { display: block; width: 100%; margin: 12px 0; background: none; border: 0; color: var(--ac); font: inherit; text-align: left; padding: 8px 2px; cursor: pointer }
+
+/* task rows */
+.tdi { --pc: #3b82f6; position: relative; margin: 8px 0; border-radius: 16px; background: var(--card); border: 1px solid rgba(127, 127, 127, .14); overflow: hidden; transition: box-shadow .2s, opacity .3s, transform .2s }
+.tdi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--pc) }
+.tdi:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, .14) }
+.tdi.done { opacity: .6 }.tdi.done .tdt { text-decoration: line-through }
+.tdrow { display: flex; align-items: flex-start; gap: 10px; padding: 11px 8px 11px 14px }
+.tdmain { flex: 1; min-width: 0; cursor: pointer }
+.tdt { display: block; overflow-wrap: anywhere; font-size: 15.5px; line-height: 1.3 }
+.tdm { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px }.tdm:empty { display: none }
+.tdx { flex: none; width: 34px; height: 34px; border: 0; border-radius: 10px; background: transparent; color: inherit; opacity: .55; cursor: pointer; font-size: 15px; transition: transform .25s, background-color .15s }
+.tdx:hover { background: rgba(127, 127, 127, .2) }.tdi.open .tdx { transform: rotate(180deg) }
+.tdck { flex: none; width: 26px; height: 26px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--pc, rgba(127, 127, 127, .6)); background: transparent; cursor: pointer; display: grid; place-items: center; padding: 0; transition: background-color .15s, transform .12s }
+.tdck:active { transform: scale(.85) }
+.tdck i { width: 10px; height: 6px; border-left: 2.5px solid #fff; border-bottom: 2.5px solid #fff; transform: rotate(-45deg) translate(1px, -1px) scale(0); transition: transform .18s cubic-bezier(.3, 1.6, .5, 1) }
+.done > .tdrow .tdck, .tdsub.d .tdck, .tdmini.done .tdck { background: var(--pc, var(--ok)) }
+.done > .tdrow .tdck i, .tdsub.d .tdck i, .tdmini.done .tdck i { transform: rotate(-45deg) translate(1px, -1px) scale(1) }
+.tdck.sm { width: 20px; height: 20px; border-width: 2px; --pc: var(--ok) }.tdck.sm i { width: 8px; height: 4px; border-width: 2px }
+.tdpb { position: relative; height: 5px; margin-top: 9px; border-radius: 4px; background: rgba(127, 127, 127, .25) }
+.tdpb i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--ac), var(--ok)); transition: width .35s ease }
+.tdpb small { position: absolute; right: 0; top: -17px; font-size: 11px; opacity: .65 }
+
+/* expanded details */
+.tdex { padding: 2px 12px 12px 48px; animation: tdIn .2s ease-out }
+@keyframes tdIn { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }
+.tdsub { display: flex; align-items: center; gap: 9px; padding: 5px 0 }.tdsub span { flex: 1; overflow-wrap: anywhere; font-size: 14px }.tdsub.d span { text-decoration: line-through; opacity: .55 }
+.tdd { border: 0; background: transparent; color: inherit; opacity: .4; cursor: pointer; width: 28px; height: 28px; border-radius: 8px }.tdd:hover { opacity: 1; background: rgba(127, 127, 127, .2) }
+.tdsubin { margin: 6px 0 4px !important; font-size: 13.5px !important; padding: 9px 11px !important }
+.tdnote { margin: 6px 0; font-size: 13px; opacity: .75; white-space: pre-wrap }
+.tdact { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
+.tdact button { border: 1px solid rgba(127, 127, 127, .25); background: transparent; color: inherit; border-radius: 10px; padding: 7px 11px; font: inherit; font-size: 13px; cursor: pointer; transition: background-color .15s }
+.tdact button:hover { background: rgba(127, 127, 127, .15) }.tdact .dng, .b.dng { color: var(--badt, var(--bad)) }
+
+/* Eisenhower matrix */
+.tdmx { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+@media (max-width: 560px) { .tdmx { grid-template-columns: 1fr } }
+.tdq { --qc: #94a3b8; border-radius: 16px; padding: 10px; background: color-mix(in srgb, var(--qc) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--qc) 38%, transparent); min-height: 110px }
+.tdq.q1 { --qc: #ef4444 }.tdq.q2 { --qc: #3b82f6 }.tdq.q3 { --qc: #f59e0b }.tdq.q4 { --qc: #94a3b8 }
+.tdqh { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px }.tdqh b { color: var(--qc) }.tdqh small { flex: 1; opacity: .6; font-size: 11px }
+.tdqh span { background: var(--qc); color: #fff; border-radius: 999px; font-size: 11px; font-weight: 700; padding: 1px 8px }
+.tdq em { opacity: .45; font-size: 13px }
+.tdmini { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(127, 127, 127, .15) }
+.tdmini span { flex: 1; min-width: 0; font-size: 14px; overflow-wrap: anywhere; cursor: pointer }.tdmini small { display: block; opacity: .6; font-size: 11.5px }
+.tdmini select { flex: none; width: 34px !important; margin: 0 !important; padding: 4px 0 !important; background: transparent !important; border: 0 !important; text-align: center; opacity: .6; font-size: 16px !important; appearance: none; -webkit-appearance: none }
+.tdhint { font-size: 12px; opacity: .6; margin: 10px 2px }
+
+/* settings panel */
+.tdsetp { margin: 6px 0 10px; animation: tdIn .2s ease-out }
+.tdsr { display: flex; align-items: center; gap: 12px; padding: 6px 0 }.tdsr > div { flex: 1 }.tdsr b { display: block; font-size: 14.5px }.tdsr small { display: block; opacity: .65; margin-top: 2px; line-height: 1.35 }
+.tdsw { flex: none; width: 50px; height: 30px; border-radius: 999px; border: 0; background: rgba(127, 127, 127, .4); position: relative; cursor: pointer; transition: background-color .2s }
+.tdsw i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); transition: transform .22s cubic-bezier(.3, 1.4, .5, 1) }
+.tdsw.on { background: var(--ok) }.tdsw.on i { transform: translateX(20px) }
+.tdstat { font-size: 12px; opacity: .7; padding: 2px 0 8px; line-height: 1.4; background: none }.tdstat.tdon { color: var(--okt, var(--ok)); opacity: 1 }
+.tdsb { margin-top: 4px; gap: 8px }.tdsb .b { margin: 0; font-size: 13px; padding: 10px }
+
+/* editor sheet: a bottom sheet on phones, a centred card on desktop */
+#tdsheet { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .45); display: flex; align-items: flex-end; justify-content: center; animation: mIn .16s ease-out }
+.tdsh { width: min(560px, 100%); max-height: 92vh; overflow-y: auto; background: var(--bg); color: var(--fg); border-radius: 22px 22px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); animation: tdUp .24s cubic-bezier(.2, .8, .2, 1); -webkit-overflow-scrolling: touch }
+@keyframes tdUp { from { transform: translateY(40px); opacity: .4 } to { transform: none; opacity: 1 } }
+@media (min-width: 700px) { #tdsheet { align-items: center } .tdsh { border-radius: 22px } }
+body.tdlock { overflow: hidden }
+.tdsh h3 { margin: 0 0 10px }
+.tdl { display: block; font-size: 12px; opacity: .95; margin: 8px 0 0; font-weight: 600 }.tdl > input, .tdl > select, .tdl > textarea { display: block; width: 100%; margin: 4px 0 0; font-weight: 400 }
+.tdg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+.tdtoggles { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px }
+.tdtoggles button { border: 1px solid rgba(127, 127, 127, .3); background: transparent; color: inherit; border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 13px; cursor: pointer; transition: background-color .15s, color .15s }
+.tdtoggles button.on { background: var(--ac); border-color: var(--ac); color: #fff }.tdtoggles.days button { width: 38px; height: 38px; padding: 0; border-radius: 50% }
+.tdcalrow .b { margin: 10px 0 0 }.tdbtns { margin-top: 12px; gap: 8px }.tdbtns .b { margin: 0 }
+
+/* snackbar + home card */
+#tdsnack { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); z-index: 25; display: flex; align-items: center; gap: 12px; max-width: calc(100% - 24px); background: #1f2937; color: #fff; border-radius: 14px; padding: 10px 12px 10px 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); opacity: 0; pointer-events: none; transition: opacity .2s, transform .25s }
+#tdsnack.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto }
+#tdsnack button { flex: none; border: 0; border-radius: 10px; background: var(--ac); color: #fff; font: inherit; font-size: 13px; padding: 8px 12px; cursor: pointer }
+.tdhome { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer; margin: 10px 0; border: 1px solid rgba(127, 127, 127, .15); color: inherit; font: inherit }
+.tdhome > div { flex: 1; display: flex; flex-direction: column; gap: 2px }.tdhome small { opacity: .7 }.tdhome > i { opacity: .5; font-style: normal; font-size: 22px }
+.tdhi { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-size: 21px; background: linear-gradient(145deg, color-mix(in srgb, var(--ok) 40%, transparent), color-mix(in srgb, var(--ac) 18%, transparent)) }
+
+@media (prefers-reduced-motion: reduce) { .tdex, .tdsetp, .tdsh, #tdsheet, #tdsnack, .tdi, .tdck i, .tdsw i, .tdpb i, .tdring { animation: none; transition: none } }
+
+/* editor fields: selects / textarea styled like the app's inputs */
+.tdl select { padding: 12px 10px; border: 0; border-radius: 12px; background: var(--card); color: inherit; font: inherit; font-size: 14px; -webkit-appearance: none; appearance: none; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 17px) 55%, calc(100% - 12px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 30px }
+.tdl textarea { min-height: 64px; height: 64px; resize: vertical }
+.tdsetp select { padding: 10px 28px 10px 10px; border: 0; border-radius: 12px; background-color: var(--bg); color: inherit; font: inherit; -webkit-appearance: none; appearance: none; width: 100%; margin-top: 4px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 15px) 55%, calc(100% - 10px) 55%; background-size: 5px 5px; background-repeat: no-repeat }
+
+/* calendar tab */
+.tdcnav { display: flex; align-items: center; gap: 8px; margin: 6px 0 8px }
+.tdcnav b { flex: 1; text-align: center; font-size: 17px }
+.tdcnav .b { flex: none; margin: 0; width: 44px; padding: 8px 0; font-size: 20px; line-height: 1 }
+.tdcnav .tdcnow { width: auto; padding: 8px 12px; font-size: 13px }
+.tdcdow, .tdcgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px }
+.tdcdow span { text-align: center; font-size: 11px; font-weight: 700; text-transform: uppercase; opacity: .6; padding-bottom: 3px }
+.tdcell { min-height: 76px; border-radius: 10px; border: 1px solid rgba(127, 127, 127, .18); background: var(--card); color: inherit; padding: 4px; display: flex; flex-direction: column; gap: 2px; align-items: stretch; text-align: left; cursor: pointer; overflow: hidden; font: inherit; min-width: 0 }
+.tdcell.o { opacity: .42 }
+.tdcell.s { outline: 2px solid var(--ac); outline-offset: -1px }
+.tdn { font-size: 12px; font-weight: 700; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; flex: none }
+.tdcell.t .tdn { background: var(--ac); color: #fff }
+.tdce { display: flex; flex-direction: column; gap: 2px; min-width: 0 }
+.tdev { display: block; font-style: normal; font-size: 10.5px; line-height: 1.3; padding: 1px 4px; border-radius: 5px; background: color-mix(in srgb, var(--pc) 22%, transparent); border-left: 3px solid var(--pc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.tdev.d { text-decoration: line-through; opacity: .55 }
+.tdmore { font-size: 10px; opacity: .7; font-style: normal; padding-left: 2px }
+.tddots { display: none; gap: 3px; flex-wrap: wrap; justify-content: center }
+.tddots i { width: 6px; height: 6px; border-radius: 50%; background: var(--pc) }
+.tdcadd { margin: 16px 0 8px; display: flex; flex-direction: column; gap: 8px }
+.tdcadd .tdadd { margin: 0 }
+@media (max-width: 560px) { .tdcell { min-height: 52px; align-items: center } .tdce { display: none } .tddots { display: flex } }
+
+/* ===== cute pass: title strip instead of a tab block, Add form, big calendar, round menu ===== */
+.tdpt { display: flex; align-items: center; gap: 10px; margin: 12px 2px 8px }
+.tdpi { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: linear-gradient(135deg, color-mix(in srgb, var(--ac) 24%, var(--card)), color-mix(in srgb, #ff8ad4 34%, var(--card))); box-shadow: 0 4px 12px rgba(0, 0, 0, .14) }
+.tdpt b { font-size: 21px; letter-spacing: -.2px }
+.tdpt em { font-style: normal; background: var(--ac); color: #fff; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px }
+.tdpt small { margin-left: auto; opacity: .6; font-size: 12px; text-align: right }
+.tdbody { padding-bottom: 140px }
+.tdbody.tdenter > * { animation: tdrise .38s cubic-bezier(.2, .8, .2, 1) both }
+.tdbody.tdenter > *:nth-child(2) { animation-delay: .04s } .tdbody.tdenter > *:nth-child(3) { animation-delay: .08s } .tdbody.tdenter > *:nth-child(4) { animation-delay: .12s } .tdbody.tdenter > *:nth-child(n+5) { animation-delay: .16s }
+@keyframes tdrise { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+
+/* Add tab */
+.tdform { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; background: linear-gradient(160deg, color-mix(in srgb, var(--ac) 10%, var(--card)), color-mix(in srgb, #ff8ad4 12%, var(--card))); border: 1px solid color-mix(in srgb, var(--ac) 28%, transparent); box-shadow: 0 8px 24px rgba(0, 0, 0, .08) }
+.tdhello { font-size: 18px; font-weight: 800 }
+.tdform #tcr { margin: 0; font-size: 17px; padding: 14px 16px; border-radius: 16px }
+.tdform .tdg2 { margin: 0 }
+.tdpris { display: flex; gap: 6px }
+.tdpris button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 2px; border: 2px solid transparent; border-radius: 16px; background: color-mix(in srgb, var(--card) 80%, var(--fg) 4%); color: inherit; cursor: pointer; transition: transform .15s cubic-bezier(.34, 1.56, .64, 1), border-color .15s, background-color .15s }
+.tdpris button span { font-size: 20px } .tdpris button small { font-size: 11px; opacity: .8 }
+.tdpris button.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 20%, var(--card)); transform: translateY(-2px) scale(1.04) }
+.tdgo { margin: 0; font-size: 16px; padding: 14px; border-radius: 18px }
+.tdor { display: flex; align-items: center; gap: 10px; margin: 16px 4px 10px; font-size: 12px; opacity: .6 }
+.tdor i { flex: 1; height: 1px; background: currentColor; opacity: .3 }
+.tdwin { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; padding: 12px 14px; border-radius: 20px; background: linear-gradient(135deg, color-mix(in srgb, var(--ok) 28%, var(--card)), color-mix(in srgb, var(--ok) 10%, var(--card))); border: 1px solid color-mix(in srgb, var(--ok) 45%, transparent); animation: tdpop .5s cubic-bezier(.34, 1.56, .64, 1) both !important }
+.tdwin > span { font-size: 26px } .tdwin > div { flex: 1; min-width: 0; display: flex; flex-direction: column } .tdwin small { opacity: .75; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.tdwin button { flex: none; border: 0; border-radius: 999px; padding: 8px 14px; background: var(--ac); color: #fff; font: inherit; font-size: 13px; cursor: pointer }
+@keyframes tdpop { from { opacity: 0; transform: scale(.85) translateY(-6px) } to { opacity: 1; transform: none } }
+
+/* the calendar tab: one big calendar */
+.tdcell { min-height: clamp(66px, 12.5vh, 118px); border-radius: 14px; padding: 5px }
+.tdcell.s { outline: 2px solid var(--ac); box-shadow: 0 4px 14px color-mix(in srgb, var(--ac) 35%, transparent) }
+.tdcell.t .tdn { background: linear-gradient(135deg, var(--ac), #ff8ad4) }
+.tdcgrid, .tdcdow { gap: 4px }
+.tdev { font-size: 11px }
+@media (max-width: 560px) { .tdcell { min-height: clamp(54px, 9vh, 84px) } }
+
+/* round menu */
+#tdfab { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); width: 0; height: 0; z-index: 8 }
+#tdfabbg { position: fixed; inset: 0; z-index: 0; background: radial-gradient(circle at 50% 80%, color-mix(in srgb, var(--ac) 30%, transparent), rgba(0, 0, 0, .42)); opacity: 0; pointer-events: none; transition: opacity .28s ease }
+#tdfab.open #tdfabbg { opacity: 1; pointer-events: auto }
+#tdfabm { position: absolute; left: -30px; bottom: -30px; width: 60px; height: 60px; border-radius: 50%; border: 0; padding: 0; z-index: 2; cursor: pointer; color: #fff; font-size: 26px; display: grid; place-items: center; background: linear-gradient(135deg, #ff8ad4, var(--ac) 62%, #7c9cff); box-shadow: 0 8px 22px rgba(0, 0, 0, .35), 0 0 0 4px rgba(255, 255, 255, .4); transition: transform .45s cubic-bezier(.34, 1.56, .64, 1) }
+#tdfabm::before { content: ""; position: absolute; inset: 0; border-radius: 50%; animation: tdpulse 2.6s ease-out infinite; pointer-events: none }
+#tdfab.open #tdfabm::before { animation: none }
+@keyframes tdpulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ac) 55%, transparent) } 70%, 100% { box-shadow: 0 0 0 18px transparent } }
+#tdfabm:active { transform: scale(.9) }
+.tdfm1, .tdfm2 { grid-area: 1/1; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1), opacity .2s }
+.tdfm2 { opacity: 0; transform: rotate(-90deg) scale(.3); font-size: 22px }
+#tdfab.open #tdfabm { transform: rotate(90deg) }
+#tdfab.open .tdfm1 { opacity: 0; transform: scale(.3) }
+#tdfab.open .tdfm2 { opacity: 1; transform: none }
+.tdfi { position: absolute; left: -29px; bottom: -29px; z-index: 1; width: 58px; height: 58px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .75); background: var(--card); color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; box-shadow: 0 6px 16px rgba(0, 0, 0, .3); transform: translate(0, 0) scale(.15) rotate(-120deg); opacity: 0; pointer-events: none; transition: transform .32s cubic-bezier(.4, 0, .6, 1), opacity .16s }
+#tdfab.open .tdfi { transform: translate(var(--x), calc(var(--y) * -1)) scale(1) rotate(0); opacity: 1; pointer-events: auto; transition: transform .5s cubic-bezier(.34, 1.56, .64, 1) var(--d), opacity .2s var(--d) }
+.tdfi span { font-size: 21px; line-height: 1 } .tdfi small { font-size: 9.5px; font-weight: 700; opacity: .85; margin-top: 1px }
+.tdfi:active { transform: translate(var(--x), calc(var(--y) * -1)) scale(.92) !important }
+.tdfi.on { background: linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 50%, #ff8ad4)); color: #fff; border-color: #fff }
+.tdfi::after { content: attr(data-n); position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; border-radius: 10px; padding: 0 5px; background: #ef4444; color: #fff; font-size: 10.5px; font-weight: 800; display: none; place-items: center; box-shadow: 0 0 0 2px var(--bg) }
+.tdfi:not([data-n="0"])::after { display: grid }
+@media (prefers-reduced-motion: reduce) { #tdfab *, .tdbody.tdenter > *, .tdwin { animation: none !important; transition: none !important } }
+
+/* Gradients option off */
+body.nograd .tdpi { background: color-mix(in srgb, var(--ac) 18%, var(--card)) }
+body.nograd .tdform { background: color-mix(in srgb, var(--ac) 7%, var(--card)) }
+body.nograd .tdcell.t .tdn, body.nograd .tdfi.on, body.nograd #tdfabm { background: var(--ac) }
+body.nograd .tdwin { background: color-mix(in srgb, var(--ok) 16%, var(--card)) }
