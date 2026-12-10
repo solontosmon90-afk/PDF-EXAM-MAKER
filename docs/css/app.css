@@ -132,8 +132,9 @@ h2 { font-weight: 800; letter-spacing: -.4px }
 .card, .tile { border-radius: 22px; border: 1px solid var(--line); box-shadow: var(--sh1) }
 @media (hover: hover) { .card:hover, .tile:hover { box-shadow: var(--sh2) } }
 @media (hover: none) { .b:hover, .card:hover, .tile:hover, .g button:hover { transform: none } }   /* phones: no "stuck" lifted button after a tap */
-.tile span { display: inline-block; transition: transform .3s var(--spring) }
-.tile:active span, .tile:hover span { transform: scale(1.18) rotate(-6deg) }
+.tile span { display: inline-block; align-self: flex-start; transform-origin: 50% 55%; transition: transform .25s var(--ease) }   /* align-self: the span used to stretch the whole tile, so scale/rotate pivoted around the tile centre and the emoji "flew away" */
+@media (hover: hover) { .tile:hover span { transform: scale(1.12) rotate(-5deg) } }
+.tile:active span { transform: scale(1.12) rotate(-5deg) }
 
 /* answer choices */
 .cg .b { border-radius: 18px }

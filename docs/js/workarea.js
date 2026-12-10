@@ -475,6 +475,7 @@ function wbSurface(c, k, zoom) {
   let sel = [], lasso = null, drag = null, selUI = null, rest = null, ring = null, gest = null, gestT = 0;
   let gestCv = null, gestX = null, OX = 0, OY = 0, OW = PADW, curKey = '', tw = 0, fl = 0, wheelS = null, wheelT = 0, pv = [], snapFx = null;
   const hold = { t: 0, x: 0, y: 0 };
+  let act = 0;                                                         // last time the active pointer did anything (stuck-pointer recovery)
 
   const R = () => rect || (rect = c.getBoundingClientRect());                      // one layout read per stroke, not per event
   const dpr = () => zoom ? Math.min(2, window.devicePixelRatio || 1) : 1;
@@ -482,7 +483,7 @@ function wbSurface(c, k, zoom) {
   const wpp = () => zoom ? 1 / V.s : OW / R().width;                               // world units per CSS pixel
   /* Full screen = infinite paper (H stays 0). Inline = a window onto the world that grows to hold every stroke. */
   const calcH = () => { if (zoom) return 0; const w = wbWindow(k, PADH, 10, wbHts[k], true); OX = w[0]; OY = w[1]; OW = w[2]; return w[3] };
-  const winKey = () => zoom ? 'z' : (calcH(), OX + '|' + OY + '|' + OW + '|' + H);
+  const winKey = () => { if (zoom) return 'z'; const h = calcH(); return OX + '|' + OY + '|' + OW + '|' + h };   // compare the NEW height (it used to compare the stale H, so the pad never grew)
 
   function size() {
     H = calcH(); rect = null; curKey = winKey();
@@ -851,6 +852,16 @@ function wbSurface(c, k, zoom) {
   const two = () => { const [a, b] = [...touches.values()]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 } };
   const done = () => { if (padLater) { padLater = false; setTimeout(draw, 0) } };
   const released = () => { if (zoom && !padDown && !touches.size) wbFade(false) };
+  /* If a pointer-up is ever lost (mouse released outside the window, iOS system gesture, tab switch, an alert) the pad used to stay
+     "busy" for good: every later touch was ignored, or a stale finger turned the next stroke into a pinch. This puts it back. */
+  function stuckReset() {
+    clearHold(); textAt = null;
+    try { finish() } catch (_) { try { cancel() } catch (__) { } }
+    padDown = null; pinch = null; pan = null; touches.clear(); done(); released();
+  }
+  const lostFocus = () => { if (padDown && padDown.id !== 'grip') stuckReset(); else { pinch = null; touches.clear() } };
+  const onVis = () => { if (document.hidden) lostFocus() };
+  addEventListener('blur', lostFocus); document.addEventListener('visibilitychange', onVis);
   c.oncontextmenu = e => e.preventDefault();
   /* iPad / iPhone: blocks long-press selection, Scribble and double-tap zoom on the canvas */
   ['touchstart', 'touchmove', 'touchend', 'dblclick'].forEach(t => c.addEventListener(t, e => e.preventDefault(), { passive: false }));
@@ -862,6 +873,10 @@ function wbSurface(c, k, zoom) {
   c.onpointerdown = e => {
     e.preventDefault(); if (e.button > 1) return;
     rect = null;                                                       // fresh layout once per touch-down
+    { const now = performance.now();
+      if (padDown && padDown.id !== 'grip' && (padDown.id === e.pointerId || (now - act > 1500 && !(padDown.type === 'pen' && e.pointerType === 'touch')))) stuckReset();
+      if (!padDown && !pinch) touches.clear();                         // no finger can still be down if nothing is in progress
+      act = now }
     stopAnim(); wheelS = null;                                         // a touch stops any glide / zoom in progress
     if (gest) gestEnd();                                               // settle a pending pan / zoom before drawing
     try { c.setPointerCapture(e.pointerId) } catch (_) { }
@@ -887,6 +902,10 @@ function wbSurface(c, k, zoom) {
   };
   c.onpointermove = e => {
     moveRing(e);
+    if (padDown && e.pointerId === padDown.id) {
+      act = performance.now();
+      if (e.pointerType === 'mouse' && e.buttons === 0 && padDown.id !== 'grip') { stuckReset(); return }   // the button was released where we could not see it
+    }
     if (e.pointerType === 'touch' && touches.has(e.pointerId)) touches.set(e.pointerId, at(e));
     if (pinch) {
       if (touches.size < 2) return;
@@ -923,7 +942,7 @@ function wbSurface(c, k, zoom) {
     hasSel: () => sel.length > 0,
     clearSel: () => { if (sel.length) { sel = []; later() } },
     redraw: later,
-    destroy: () => { clearHold(); clearTimeout(gestT); stopAnim(); removeEventListener('scroll', invalidate, true); removeEventListener('resize', invalidate); if (selUI) selUI.remove(); if (ring) ring.remove(); if (raf) cancelAnimationFrame(raf) },
+    destroy: () => { removeEventListener('blur', lostFocus); document.removeEventListener('visibilitychange', onVis); clearHold(); clearTimeout(gestT); stopAnim(); removeEventListener('scroll', invalidate, true); removeEventListener('resize', invalidate); if (selUI) selUI.remove(); if (ring) ring.remove(); if (raf) cancelAnimationFrame(raf) },
     zoomBy: f => { const r = R(); zoomTo(V.s * f, r.width / 2, r.height / 2, 220) },
     /* Fit: the whole drawing (or the starting page when empty), centred */
     fit: () => {
@@ -1079,7 +1098,7 @@ function wbHead() {
   const y = dock.scrollTop;
   q.innerHTML = wbQShow ? part('.ql h3') + part('.ql .hint') : '';          // the question: one pill, bottom-left
   ch.innerHTML = wbQShow ? part('.ql .cg') : '';                              // the choices: separate floating pills above it
-  qr.innerHTML = wbQShow ? part('.qr') : '';
+  { const e = wbQShow ? $.querySelector('.qr') : null; qr.innerHTML = e && (e.children.length || e.textContent.trim()) ? e.outerHTML : '' }   // an empty .qr left a stray blank pill above the question
   document.getElementById('wbnav').innerHTML = part('.qnav');
   dock.scrollTop = dock.dataset.k === padM.k ? y : dock.scrollHeight; dock.dataset.k = padM.k;      // a new question opens at the bottom, where the question pill is
 }

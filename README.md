@@ -211,3 +211,15 @@ Music is streamed only while it plays and is never copied into the offline cache
 - **New effects** (Store → Effects): 🐉 **Dragon** (a serpent dragon slithers across the screen breathing fire on every correct answer, drawn on one canvas that removes itself), 🚀 Rocket, ☄️ Comets, 🎈 Balloons, 👻 Ghost (wrong answers), 🏮 Lanterns (background). All respect *reduce motion* (a small burst instead).
 - **10 new button styles with their own shapes** (Store → Buttons): Hexagon, Ticket, Arrow, Slant, Sci-fi, Octagon, Ribbon, Blob, Leaf, Retro pixel. The A/B/C/D badge takes the same shape.
 - Service worker cache is now `rq-v48`.
+
+## v49 changes
+
+* **Writing pad:** the inline pad now grows when you write past its bottom edge (it compared a stale height). The pad also recovers if a
+  pointer-up is lost (mouse released outside the window, iOS system gesture, tab switch): before, it could stay "busy" and ignore every
+  later stroke, or turn the next stroke into a pinch. The sparkle trail is paused in full screen and while drawing.
+* **Full screen:** no more empty pill above the question.
+* **Hover:** tile emojis no longer fly away (they now pivot on themselves, only on devices that can hover).
+* **Store:** compact 3-column grid, slimmer wallet/tabs, much larger live preview.
+* **Mythic buttons have their own shapes:** Dragon (fanged plate), Phoenix (flame top), Unicorn (scalloped), Mermaid (fish tail), Thunder (lightning cut).
+* **10 new button styles:** Lava, Frost, Galaxy, Glitch, Sakura, Circuit, Rainbow, Wood, Comic pop, Aqua (add more in `SHOP_BS` + `css/shop.css`).
+* **12 new themes:** Sakura, Nord, Dracula, Solarized, Desert, Bubblegum, Cherry, Nebula, Arctic, Jungle, Royal, Deep sea (`TH` + `STORE` in `app.js`).

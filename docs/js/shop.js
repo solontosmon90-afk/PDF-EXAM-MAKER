@@ -20,7 +20,13 @@ window.SHOP_BS = [
   ['arrow', 'Arrow ➤', 'Points to the next thing', 170], ['slant', 'Slant', 'Leaning parallelogram', 150],
   ['cut', 'Sci-fi', 'Cut corners, flat panel', 190], ['octagon', 'Octagon', 'Stop-sign corners', 180],
   ['ribbon', 'Ribbon 🎀', 'Swallow-tail ends', 200], ['blob', 'Blob', 'Wobbly organic shapes', 160],
-  ['leaf', 'Leaf 🍃', 'Two sharp corners, two round', 170], ['retro', 'Retro pixel', 'Stepped 8-bit corners', 170]
+  ['leaf', 'Leaf 🍃', 'Two sharp corners, two round', 170], ['retro', 'Retro pixel', 'Stepped 8-bit corners', 170],
+  /* v49: more effect buttons */
+  ['lava', 'Lava 🌋', 'Cracked rock, flowing magma', 260], ['frost', 'Frost ❄️', 'Icy panel with icicle edge', 240],
+  ['galaxy', 'Galaxy 🌌', 'Twinkling starfield', 300], ['glitch', 'Glitch', 'RGB-split, cut corner', 280],
+  ['sakura', 'Sakura 🌸', 'Soft petal shapes', 220], ['circuit', 'Circuit', 'Green circuit board, scan line', 260],
+  ['rainbow', 'Rainbow 🌈', 'Flowing rainbow arch', 280], ['wood', 'Wood', 'Carved wooden planks', 200],
+  ['comic', 'Comic pop', 'Halftone dots, bold outline', 240], ['aqua', 'Aqua 💧', 'Water drop with moving waves', 260]
 ];
 /* ---- new effects (they join the old ones in STORE, Settings → Effects picks them up automatically) ---- */
 window.SHOP_EXTRA = [
@@ -233,7 +239,7 @@ function shopTrail(ev) {
   requestAnimationFrame(() => { e.style.transform = 'translate(calc(-50% + ' + (Math.random() * 30 - 15) + 'px),calc(-50% + ' + (12 + Math.random() * 24) + 'px)) scale(.3) rotate(' + (Math.random() * 180 | 0) + 'deg)'; e.style.opacity = '0' });
   setTimeout(() => e.remove(), 750);
 }
-addEventListener('pointermove', e => { try { if (!on('trail') || e.target.id === 'pc' || e.target.id === 'wbc') return; shopTrail(e) } catch (x) { } }, { passive: true });
+addEventListener('pointermove', e => { try { if (!on('trail') || e.target.id === 'pc' || e.target.id === 'wbc' || document.body.classList.contains('wbfs') || (typeof padDown !== 'undefined' && padDown)) return; shopTrail(e) } catch (x) { } }, { passive: true });
 /* called from fx(ok) in app.js on every answer */
 function shopFx(ok) {
   if (ok && on('hearts')) burst(lastTap.x, lastTap.y, ['💖', '💗', '💕', '💝'], 12, 80);
