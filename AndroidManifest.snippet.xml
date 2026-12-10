@@ -1,5 +1,0 @@
-<!-- android/app/src/main/AndroidManifest.xml
-     Add these two lines INSIDE <manifest>, above <application>.
-     The CI workflow does this for you (scripts/patch-native.mjs); this file is the manual reference. -->
-<uses-permission android:name="android.permission.READ_CALENDAR" />
-<uses-permission android:name="android.permission.WRITE_CALENDAR" />
