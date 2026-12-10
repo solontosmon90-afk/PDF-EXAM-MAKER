@@ -329,21 +329,8 @@ function dragonFly() {
     /* tail tuft */
     const tp = pts[N], tq = pts[N - 3], ta = Math.atan2(tp[1] - tq[1], tp[0] - tq[0]);
     g.fillStyle = '#f97316'; g.beginPath(); g.moveTo(tp[0], tp[1]); g.lineTo(tp[0] + Math.cos(ta + .5) * 26 * S, tp[1] + Math.sin(ta + .5) * 26 * S); g.lineTo(tp[0] + Math.cos(ta) * 14 * S, tp[1] + Math.sin(ta) * 14 * S); g.lineTo(tp[0] + Math.cos(ta - .5) * 26 * S, tp[1] + Math.sin(ta - .5) * 26 * S); g.fill();
-    /* head */
-    g.save(); g.translate(hd[0], hd[1]); g.rotate(ang); g.scale(S, S);
-    const flip = Math.abs(ang) > Math.PI / 2; if (flip) g.scale(1, -1);          // keep the head right-side up when it flies leftwards
-    g.strokeStyle = '#fbbf24'; g.lineWidth = 2.2; g.lineCap = 'round';         // whiskers
-    const wv = Math.sin(t / 120) * 5;
-    [[-1, 1], [1, 1]].forEach(([s]) => { g.beginPath(); g.moveTo(22, s * 8); g.bezierCurveTo(10, s * (24 + wv), -14, s * (22 - wv), -34, s * (34 + wv)); g.stroke() });
-    g.fillStyle = '#f97316'; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(-6 - k * 9, -15 + k * 1.5); g.quadraticCurveTo(-18 - k * 9, -34 - wv - k * 2, -34 - k * 9, -22 - wv); g.quadraticCurveTo(-20 - k * 9, -22, -6 - k * 9 - 6, -12); g.fill() }   // flame mane
-    g.fillStyle = '#b91c1c'; g.beginPath(); g.moveTo(-14, -15); g.bezierCurveTo(0, -22, 18, -20, 34, -12); g.lineTo(46, -8); g.lineTo(44, 3); g.lineTo(34, 5); g.bezierCurveTo(20, 16, -2, 18, -14, 15); g.closePath(); g.fill();   // skull + snout
-    g.fillStyle = '#7f1d1d'; g.beginPath(); g.moveTo(30, 4); g.lineTo(44, 4); g.lineTo(40, 12); g.lineTo(26, 14); g.closePath(); g.fill();   // jaw
-    g.fillStyle = '#fef3c7'; [[36, 4], [41, 4]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x - 2, y); g.lineTo(x + 2, y); g.lineTo(x, y + 5); g.fill() });   // fangs
-    g.fillStyle = '#fde68a'; g.beginPath(); g.moveTo(-2, -17); g.quadraticCurveTo(10, -38, 28, -32); g.quadraticCurveTo(14, -26, 6, -15); g.fill();   // horn
-    g.beginPath(); g.moveTo(-8, -15); g.quadraticCurveTo(0, -30, 10, -34); g.quadraticCurveTo(2, -24, 0, -15); g.fill();
-    g.fillStyle = '#fef08a'; g.beginPath(); g.arc(22, -6, 5.5, 0, 7); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.ellipse(23, -6, 1.8, 4.2, 0, 0, 7); g.fill();   // eye
-    g.fillStyle = '#450a0a'; g.beginPath(); g.arc(42, -3, 1.6, 0, 7); g.fill();   // nostril
-    g.restore();
+    /* head: same art as the dragon buttons */
+    g.save(); g.translate(hd[0], hd[1]); g.rotate(ang - Math.PI / 2); g.scale(S, S); if (window.hdImg) g.drawImage(window.hdImg, -32, -26, 64, 64); g.restore();
     if (t < DUR + 1500 && (fire.length || t < DUR + 300)) requestAnimationFrame(frame); else cv.remove();
   }
   requestAnimationFrame(frame);

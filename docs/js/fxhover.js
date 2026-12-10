@@ -20,13 +20,14 @@
    ===================================================================================================== */
 (function () {
   const STY = ['dragon', 'phoenix', 'unicorn', 'mermaid', 'thunder', 'lava', 'frost', 'galaxy', 'glitch'];
-  const SEL = STY.map(s => '.bs-' + s).join(',');
+  const SEL = '[class*="bs-"]';
   const rnd = (a, b) => a + Math.random() * (b - a);
   const mk = (cls, css, html, p) => { const e = document.createElement('i'); e.className = cls; if (css) e.style.cssText = css; if (html) e.innerHTML = html; if (p) p.appendChild(e); return e };
   const calm = () => { try { return shCalm() } catch (e) { return false } };
   const pseudoOk = (() => { let ok = false; try { document.body.animate([], { get pseudoElement() { ok = true; return null } }).cancel() } catch (e) { } return ok })();   // older iOS ignores pseudoElement and would animate the whole button instead
   const off = () => { try { return ui.fxAll === false } catch (e) { return false } };
   const lite = (() => { try { return !!((navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) } catch (e) { return false } })();
+  const EM = Object.fromEntries('classic:✦ burst pulse|flat:■ rise slide|glass:◇ rise pulse|outline:○ burst pulse|pill:● burst jelly|sketch:✎✏ burst wobble|brutal:■▲ burst knock|3d:■◆ burst knock|soft:☁ rise pulse|candy:🍬🍭 fall bounce|jelly:●🫧 burst jelly|neon:✦ burst shake|holo:◆✧ rise sway|gold:🪙✨ fall bounce|wood:🍂🪵 fall knock|hex:⬢⬡ burst pulse|ticket:🎟⭐ fall slide|arrow:➤ side slide|slant:╱ side slide|cut:▰ side shake|octagon:✸ burst knock|ribbon:🎀 fall sway|blob:● rise jelly|leaf:🍃 fall sway|retro:👾▪ rise knock|sakura:🌸 fall sway|circuit:01 rise shake|rainbow:🌈✦ burst bounce|comic:💥★ burst knock|aqua:💧 rise sway|wolf:🐾 rise shake|lion:👑✨ rise pulse|kitty:🐾💗 rise wobble|bunny:🥕💗 fall bounce|butterfly:🦋 rise sway'.split('|').map(r => r.split(':')));
   let cur = null, tidy = 0;
 
   /* a short-lived piece that animates once and removes itself; at most ~14 alive so a long hover never piles up */
@@ -48,6 +49,21 @@
         btn: { frames: [{ transform: 'scale(1)', filter: 'brightness(1) saturate(1)' }, { transform: 'scale(1.045)', filter: 'brightness(1.3) saturate(1.3)', offset: .14 }, { transform: 'scale(1)', filter: 'brightness(1)', offset: .28 }, { transform: 'scale(1.03)', filter: 'brightness(1.18)', offset: .42 }, { transform: 'scale(1)', filter: 'brightness(1)' }], opt: { duration: 900, iterations: Infinity } },
         badge: { frames: [{ transform: 'rotate(0deg) scale(1)' }, { transform: 'rotate(-14deg) scale(1.32) translateY(-2px)' }, { transform: 'rotate(11deg) scale(1.32)' }, { transform: 'rotate(0deg) scale(1)' }], opt: { duration: 420, iterations: Infinity } },
         ms: 380, tick(c) { for (const s of [-1, 1]) piece(c, 'hxsm', 'left:' + (c.w / 2 + s * 24 - 8) + 'px;top:-4px', '', [{ transform: 'translate(0,0) scale(.5)', opacity: .8 }, { transform: 'translate(' + (s * rnd(6, 22)) + 'px,' + (-rnd(30, 62)) + 'px) scale(2.1)', opacity: 0 }], rnd(1000, 1500)) }
+      };
+    },
+    head(c) {
+      /* one themed reaction per style: [pieces, how they move, how the button moves] */
+      const k = ([...c.btn.closest(SEL).classList].find(x => x.startsWith('bs-')) || '').slice(3);
+      const [ch, mv, bm] = (EM[k] || '✦ burst pulse').split(' '), col = getComputedStyle(c.btn).getPropertyValue('--rim') || '#fff', set = [...ch];
+      mk('hxg', 'box-shadow:0 0 18px 4px ' + col, '', c.root);
+      const t = (a, ms) => ({ frames: ['none', ...a, 'none'].map(x => ({ transform: x })), opt: { duration: ms, iterations: Infinity } });
+      return {
+        btn: { knock: t(['translateY(3px) scale(.98)', 'translateY(-2px) rotate(-1deg)', 'translateY(2px)'], 520), pulse: t(['scale(1.045)'], 800), bounce: t(['translateY(-6px) scale(.98,1.04)', 'scale(1.05,.94)'], 650), sway: t(['rotate(-2deg)', 'rotate(2deg)'], 1400), jelly: t(['scale(1.08,.88)', 'scale(.94,1.1)', 'scale(1.03,.97)'], 600), wobble: t(['rotate(-2.5deg) translateX(-2px)', 'rotate(2.5deg) translateX(2px)'], 420), slide: t(['translateX(7px) skewX(-4deg)', 'translateX(-2px)'], 600), shake: t(['translateX(-3px)', 'translateX(3px)', 'translateX(-2px)'], 260) }[bm],
+        ms: 130, tick(c) {
+          const x = rnd(0, c.w), y = rnd(0, c.h), a = rnd(0, 6.3), d = rnd(35, 80);
+          const m = { rise: [x, c.h * .6, rnd(-20, 20), -d], fall: [x, -12, rnd(-20, 20), d + 20], side: [0, y, c.w * .7 + d, 0], burst: [c.w / 2 + Math.cos(a) * c.w * .45, c.h / 2 + Math.sin(a) * c.h * .45, Math.cos(a) * d, Math.sin(a) * d] }[mv];
+          piece(c, 'hxch', 'left:' + (m[0] - 8) + 'px;top:' + (m[1] - 8) + 'px;color:' + col, set[Math.random() * set.length | 0], [{ transform: 'translate(0,0) scale(.4)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'translate(' + m[2] + 'px,' + m[3] + 'px) scale(1.2) rotate(' + rnd(-90, 90) + 'deg)', opacity: 0 }], rnd(700, 1100));
+        }
       };
     },
     phoenix(c) {
@@ -167,7 +183,10 @@
     if (spec.tick) { spec.tick(c); c.iv.push(setInterval(() => { if (cur !== c || !btn.isConnected) { stop(true); return } spec.tick(c) }, spec.ms)) }
     c.iv.push(setInterval(() => { if (cur === c && !btn.isConnected) stop(true) }, 300));     // the page re-rendered under us
   }
-  const styleOf = b => { const h = b.closest(SEL); return h ? STY.find(s => h.classList.contains('bs-' + s)) : null };
+  const demo = (b, ms) => { const s = b && styleOf(b); if (s) { start(b, s); clearTimeout(tidy); if (ms) tidy = setTimeout(() => stop(), ms) } };
+  document.addEventListener('click', e => { const card = e.target.closest && e.target.closest('.shc'); if (card && card.dataset.id.startsWith('b:')) setTimeout(() => demo(document.querySelector('#shpv .pvmock .b.p'), 3500), 450) });
+  document.addEventListener('pointerover', e => { const card = e.pointerType !== 'touch' && e.target.closest && e.target.closest('.shc'); if (card && !card.contains(e.relatedTarget)) demo(card.querySelector('.swb .b'), 2500) }, { passive: true });
+  const styleOf = b => { const h = b.closest(SEL); return h ? STY.find(s => h.classList.contains('bs-' + s)) || 'head' : null };
 
   document.addEventListener('pointerover', e => {
     if (e.pointerType === 'touch') return;

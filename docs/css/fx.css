@@ -61,6 +61,8 @@ body.tout .katex, body.tout .katex *, body.tout input, body.tout textarea, body.
 @keyframes hxflap { from { transform: rotate(-8deg) scaleY(.9) } to { transform: rotate(36deg) scaleY(1.08) } }
 .hxsp { width: 5px; height: 5px; border-radius: 50%; background: #fde047; box-shadow: 0 0 6px 2px #f97316 }
 
+.hxch { font-size: 15px; line-height: 16px; text-shadow: 0 1px 2px #000 }
+
 /* unicorn */
 .hx-unicorn .hxg { box-shadow: 0 0 18px 4px rgba(244, 114, 182, .6), 0 0 34px 8px rgba(167, 139, 250, .4); animation: hxthrob 1.2s ease-in-out infinite }
 .hxrb { width: var(--rw, 100px); height: calc(var(--rw, 100px) / 2); left: 50%; margin-left: calc(var(--rw, 100px) / -2); top: calc(var(--rw, 100px) / -2 + 6px); transform-origin: 50% 100%;
