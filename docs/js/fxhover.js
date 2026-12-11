@@ -149,75 +149,161 @@
     }
   };
 
-  /* comic pop: two stickmen float above the button and fight. Every hit gets a small impact frame, every 4th hit is a
-     big explosion with a BOOM! starburst. Limited-animation style: poses are swapped in steps like comic frames. */
+  /* comic pop: a tiny stickman brawl around the button. Mostly it is an unreadable blur of streaks and clashes at
+     insane speed (manga speed lines), then now and then the fighters become visible and crash down onto the button,
+     trade blows and finish with an ULTIMATE move (beam, dragon rise, meteor kick, final clash). Winner varies. */
   const POSE = {
     idle:  { h: [20, 9], n: [20, 15], hp: [20, 32], al: [[24, 23], [29, 20]], ar: [[27, 22], [32, 18]], ll: [[15, 41], [12, 51]], lr: [[25, 41], [29, 51]] },
     dash:  { h: [25, 10], n: [22, 16], hp: [17, 32], al: [[14, 22], [8, 24]], ar: [[18, 23], [12, 28]], ll: [[13, 40], [7, 47]], lr: [[22, 40], [29, 50]] },
     punch: { h: [24, 9], n: [22, 15], hp: [18, 32], al: [[14, 22], [10, 27]], ar: [[29, 20], [42, 18]], ll: [[13, 41], [9, 51]], lr: [[24, 41], [29, 51]] },
     kick:  { h: [17, 9], n: [19, 15], hp: [19, 32], al: [[13, 20], [8, 15]], ar: [[26, 21], [31, 16]], ll: [[18, 42], [17, 52]], lr: [[29, 37], [42, 33]] },
     hit:   { h: [13, 10], n: [18, 16], hp: [22, 32], al: [[11, 18], [5, 12]], ar: [[24, 18], [30, 10]], ll: [[18, 42], [10, 50]], lr: [[25, 42], [31, 48]] },
-    jump:  { h: [20, 9], n: [20, 15], hp: [20, 31], al: [[13, 19], [10, 12]], ar: [[27, 19], [30, 12]], ll: [[14, 37], [17, 44]], lr: [[26, 37], [23, 44]] }
+    jump:  { h: [20, 9], n: [20, 15], hp: [20, 31], al: [[13, 19], [10, 12]], ar: [[27, 19], [30, 12]], ll: [[14, 37], [17, 44]], lr: [[26, 37], [23, 44]] },
+    win:   { h: [20, 9], n: [20, 15], hp: [20, 32], al: [[12, 17], [8, 8]], ar: [[28, 17], [32, 8]], ll: [[16, 42], [14, 52]], lr: [[24, 42], [26, 52]] },
+    charge:{ h: [19, 10], n: [20, 16], hp: [18, 32], al: [[25, 23], [32, 22]], ar: [[27, 22], [33, 21]], ll: [[12, 41], [6, 50]], lr: [[24, 41], [30, 51]] }
   };
-  const stickSvg = col => '<svg viewBox="0 0 44 54" width="44" height="54" style="overflow:visible;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)"><g fill="none" stroke="#111" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path class="b"/><path class="a"/><path class="l"/></g><circle class="h" r="6.4" fill="#fff" stroke="#111" stroke-width="3"/><path class="s" fill="none" stroke="' + col + '" stroke-width="3.2" stroke-linecap="round"/></svg>';
+  const stickSvg = (col, W, H) => '<svg viewBox="0 0 44 54" width="' + W + '" height="' + H + '" style="overflow:visible;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)"><g fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path class="b"/><path class="a"/><path class="l"/></g><circle class="h" r="6.6" fill="#fff" stroke="#111" stroke-width="3.4"/><path class="s" fill="none" stroke="' + col + '" stroke-width="3.8" stroke-linecap="round"/></svg>';
   function setPose(f, name) {
     const P = POSE[name], q = f.svg.querySelector.bind(f.svg), a = P.n[1] + 2;
     q('.b').setAttribute('d', 'M' + P.n + ' L' + P.hp);
     q('.a').setAttribute('d', 'M' + P.n[0] + ' ' + a + ' L' + P.al[0] + ' L' + P.al[1] + ' M' + P.n[0] + ' ' + a + ' L' + P.ar[0] + ' L' + P.ar[1]);
     q('.l').setAttribute('d', 'M' + P.hp + ' L' + P.ll[0] + ' L' + P.ll[1] + ' M' + P.hp + ' L' + P.lr[0] + ' L' + P.lr[1]);
     q('.h').setAttribute('cx', P.h[0]); q('.h').setAttribute('cy', P.h[1]);
-    q('.s').setAttribute('d', 'M' + (P.h[0] - 6) + ' ' + (P.h[1] - 1.5) + ' L' + (P.h[0] + 6) + ' ' + (P.h[1] - 1.5) + ' M' + (P.h[0] - 6) + ' ' + (P.h[1] - 1.5) + ' L' + (P.h[0] - 13) + ' ' + (P.h[1] - 4) + ' M' + (P.h[0] - 6) + ' ' + (P.h[1] - 1.5) + ' L' + (P.h[0] - 12) + ' ' + (P.h[1] + 1));
+    q('.s').setAttribute('d', 'M' + (P.h[0] - 6) + ' ' + (P.h[1] - 1.5) + ' L' + (P.h[0] + 6) + ' ' + (P.h[1] - 1.5) + ' M' + (P.h[0] - 6) + ' ' + (P.h[1] - 1.5) + ' L' + (P.h[0] - 14) + ' ' + (P.h[1] - 5) + ' M' + (P.h[0] - 6) + ' ' + (P.h[1] - 1.5) + ' L' + (P.h[0] - 13) + ' ' + (P.h[1] + 1.5));
     f.pose = name;
   }
   B.comic = function (c) {
-    const w = c.w, h = c.h; let round = 0, hits = 0;
+    const w = c.w, h = c.h, FW = 26, FH = 32, HW = FW / 2, HH = FH / 2, RED = '#ef4444', BLU = '#1e90ff';
     mk('hxht', '', '', c.root);
     const inv = mk('hxinv', '', '', c.root);
     const later = (fn, ms) => { const id = setTimeout(() => { c.tm = c.tm.filter(i => i !== id); if (cur === c) fn() }, ms); c.tm.push(id) };
-    const mkF = (col, x, face) => {
-      const el = mk('hxfg', 'transform:translate(' + (x - 22) + 'px,' + (-34 - 27) + 'px)', '<i class="fl">' + stickSvg(col) + '</i>', c.root), fl = el.firstChild, svg = fl.firstChild;
-      const f = { el, fl, svg, x, y: -34, face, pose: 'idle' }; svg.style.transform = 'scaleX(' + face + ')'; setPose(f, 'idle');
-      c.anims.push(fl.animate([{ transform: 'translateY(0) rotate(-3deg)' }, { transform: 'translateY(-4px) rotate(3deg)' }, { transform: 'translateY(0) rotate(-3deg)' }], { duration: 800 + Math.random() * 300, iterations: Infinity, easing: 'ease-in-out' }));
-      return f;
+    const spawn = (cls, css, html, frames, ms, delay) => {                          // own cap: the blitz makes lots of short pieces
+      if (cur !== c || c.alive > (lite ? 16 : 30)) return null;
+      const e = mk(cls, css, html, c.root); c.alive++;
+      const a = e.animate(frames, { duration: ms, delay: delay || 0, easing: 'ease-out', fill: 'both' }); a.onfinish = () => { c.alive--; e.remove() }; return e;
     };
-    const F1 = mkF('#ef4444', Math.max(16, w / 2 - 44), 1), F2 = mkF('#1e90ff', Math.min(w - 16, w / 2 + 44), -1);
+    const mkF = (col, x, face) => {
+      const el = mk('hxfg', 'transform:translate(' + (x - HW) + 'px,' + (-30 - HH) + 'px);opacity:.3', '<i class="fl">' + stickSvg(col, FW, FH) + '</i>', c.root), fl = el.firstChild, svg = fl.firstChild;
+      const f = { el, fl, svg, x, y: -30, face, col, pose: 'idle' }; svg.style.transform = 'scaleX(' + face + ')'; setPose(f, 'dash'); return f;
+    };
+    const F1 = mkF(RED, w * .3, 1), F2 = mkF(BLU, w * .7, -1);
     const face = (f, d) => { f.face = d; f.svg.style.transform = 'scaleX(' + d + ')' };
-    const clampX = x => Math.max(12, Math.min(w - 12, x));
+    const vis = (f, o, ms) => { f.el.style.transition = ms ? 'opacity ' + ms + 'ms' : 'none'; f.el.style.opacity = o };
+    const put = (f, x, y) => { f.x = x; f.y = y; f.el.style.transform = 'translate(' + (x - HW) + 'px,' + (y - HH) + 'px)' };
     const move = (f, x, y, ms, ease) => {
-      const to = 'translate(' + (x - 22) + 'px,' + (y - 27) + 'px)', a = f.el.animate([{ transform: 'translate(' + (f.x - 22) + 'px,' + (f.y - 27) + 'px)' }, { transform: to }], { duration: ms, easing: ease || 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+      const to = 'translate(' + (x - HW) + 'px,' + (y - HH) + 'px)', a = f.el.animate([{ transform: 'translate(' + (f.x - HW) + 'px,' + (f.y - HH) + 'px)' }, { transform: to }], { duration: ms, easing: ease || 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
       a.onfinish = () => { f.el.style.transform = to; a.cancel() }; f.x = x; f.y = y;
     };
-    const spin = (f, deg, ms) => f.fl.animate([{ rotate: '0deg' }, { rotate: deg + 'deg' }, { rotate: '0deg' }], { duration: ms, easing: 'ease-out' });
-    const flash = o => inv.animate([{ opacity: 0 }, { opacity: o, offset: .15, easing: 'steps(1)' }, { opacity: 0, offset: .5, easing: 'steps(1)' }, { opacity: o * .7, offset: .65, easing: 'steps(1)' }, { opacity: 0 }], { duration: 240 });
-    const jolt = k => { c.btn.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + 2 * k + 'px,' + (-k) + 'px) rotate(.7deg)' }, { transform: 'translate(' + (-2 * k) + 'px,' + k + 'px) rotate(-.7deg)' }, { transform: 'translate(0,0)' }], { duration: 170, easing: 'steps(2)' }) };
-    const impact = (x, y) => {                                                       // small impact frame
-      flash(.55); jolt(1);
-      const s = rnd(34, 46); piece(c, 'hxcb', 'left:' + (x - s / 2) + 'px;top:' + (y - s * .38) + 'px;width:' + s + 'px;height:' + s * .75 + 'px', fxcBurst('', FXC.yel, Math.random() < .5 ? FXC.red : '#fff'), [{ transform: 'scale(.1) rotate(-30deg)', opacity: 0 }, { transform: 'scale(1.3) rotate(' + rnd(-12, 12) + 'deg)', opacity: 1, offset: .25 }, { transform: 'scale(1) rotate(' + rnd(-12, 12) + 'deg)', opacity: 1, offset: .6 }, { transform: 'scale(.6)', opacity: 0 }], 380);
-      for (let i = 0; i < 4; i++) { const a = rnd(0, 6.283); piece(c, 'hxsp2', 'left:' + x + 'px;top:' + y + 'px', '', [{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * rnd(14, 30) + 'px,' + Math.sin(a) * rnd(14, 30) + 'px) scale(.2)', opacity: 0 }], 300) }
+    const spin = (f, deg, ms) => f.fl.animate([{ rotate: '0deg' }, { rotate: deg + 'deg' }], { duration: ms, easing: 'ease-out', fill: 'none' });
+    const flash = o => { try { inv.animate([{ opacity: 0 }, { opacity: o, offset: .15, easing: 'steps(1)' }, { opacity: 0, offset: .5, easing: 'steps(1)' }, { opacity: o * .7, offset: .65, easing: 'steps(1)' }, { opacity: 0 }], { duration: 220 }) } catch (e) { } };
+    const jolt = k => { try { c.btn.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(' + 2 * k + 'px,' + (-k) + 'px) rotate(.7deg)' }, { transform: 'translate(' + (-2 * k) + 'px,' + k + 'px) rotate(-.7deg)' }, { transform: 'translate(0,0)' }], { duration: 160, easing: 'steps(2)' }) } catch (e) { } };
+    const squash = () => { try { c.btn.animate([{ transform: 'scale(1,1)' }, { transform: 'scale(1.04,.84) translateY(3px)', offset: .25 }, { transform: 'scale(.99,1.05)', offset: .6 }, { transform: 'scale(1,1)' }], { duration: 420, easing: 'ease-out' }) } catch (e) { } };
+    /* an unreadable streak of speed from A to B (thin black wedge with a coloured tail) */
+    const streak = (x0, y0, x1, y1, col, ms, th) => {
+      const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy); if (L < 5) return; const ang = Math.atan2(dy, dx);
+      spawn('hxst', 'left:' + ((x0 + x1) / 2 - L / 2) + 'px;top:' + ((y0 + y1) / 2 - (th || 2) / 2) + 'px;width:' + L + 'px;height:' + (th || 2) + 'px;--sc:' + col, '', [{ opacity: .95, transform: 'rotate(' + ang + 'rad) scaleY(1)' }, { opacity: 0, transform: 'rotate(' + ang + 'rad) scaleY(.15)' }], ms || 170);
     };
-    const explode = (x, y) => {                                                      // big hit: fireball + BOOM!
+    const mini = (x, y, sz) => {                                                      // tiny impact frame
+      const s = sz || rnd(16, 26); spawn('hxcb', 'left:' + (x - s / 2) + 'px;top:' + (y - s * .38) + 'px;width:' + s + 'px;height:' + s * .75 + 'px', fxcBurst('', FXC.yel, Math.random() < .5 ? FXC.red : '#fff'), [{ transform: 'scale(.2) rotate(-30deg)', opacity: 0 }, { transform: 'scale(1.3) rotate(' + rnd(-15, 15) + 'deg)', opacity: 1, offset: .3 }, { transform: 'scale(.5)', opacity: 0 }], 230);
+    };
+    const bang = (x, y, word, size, fill, inner) => spawn('hxcb', 'left:' + (x - size / 2) + 'px;top:' + (y - size * .42) + 'px;width:' + size + 'px;height:' + size * .75 + 'px', fxcBurst(word, fill || FXC.yel, inner || FXC.red), [{ transform: 'scale(.1) rotate(-30deg)', opacity: 0 }, { transform: 'scale(1.4) rotate(6deg)', opacity: 1, offset: .22 }, { transform: 'scale(1.05) rotate(-4deg)', opacity: 1, offset: .7 }, { transform: 'scale(1.3)', opacity: 0 }], 780);
+    const boom = (x, y, big) => {
       flash(.95); jolt(2.5);
-      const bw = Math.min(120, Math.max(90, w * .3)); piece(c, 'hxcb', 'left:' + (x - bw / 2) + 'px;top:' + (y - bw * .42) + 'px;width:' + bw + 'px;height:' + bw * .75 + 'px', fxcBurst(fxcPick(['BOOM!', 'BAM!', 'KAPOW!']), FXC.yel, FXC.red), [{ transform: 'scale(.1) rotate(-30deg)', opacity: 0 }, { transform: 'scale(1.4) rotate(6deg)', opacity: 1, offset: .22 }, { transform: 'scale(1.05) rotate(-4deg)', opacity: 1, offset: .7 }, { transform: 'scale(1.3)', opacity: 0 }], 760);
-      piece(c, 'hxfb', 'left:' + (x - 36) + 'px;top:' + (y - 36) + 'px', '', [{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(1.5)', opacity: .9, offset: .4 }, { transform: 'scale(2)', opacity: 0 }], 520);
-      piece(c, 'hxrp big', 'left:' + (x - 30) + 'px;top:' + (y - 30) + 'px;width:60px;height:60px', '', [{ transform: 'scale(.1)', opacity: 1 }, { transform: 'scale(2.6)', opacity: 0 }], 560);
-      for (let i = 0; i < 3; i++) piece(c, 'hxsm', 'left:' + (x - 8 + rnd(-14, 14)) + 'px;top:' + (y + rnd(-8, 8)) + 'px;width:22px;height:22px', '', [{ transform: 'translate(0,0) scale(.4)', opacity: .8 }, { transform: 'translate(' + rnd(-16, 16) + 'px,' + (-rnd(26, 50)) + 'px) scale(2)', opacity: 0 }], rnd(800, 1100));
-      try { fxcStars(c.x0 + x, c.y0 + y, 10) } catch (e) { }
+      spawn('hxfb', 'left:' + (x - 36) + 'px;top:' + (y - 36) + 'px', '', [{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(' + (big ? 1.8 : 1.3) + ')', opacity: .9, offset: .4 }, { transform: 'scale(' + (big ? 2.4 : 1.7) + ')', opacity: 0 }], 520);
+      spawn('hxrp big', 'left:' + (x - 30) + 'px;top:' + (y - 30) + 'px;width:60px;height:60px', '', [{ transform: 'scale(.1)', opacity: 1 }, { transform: 'scale(' + (big ? 3.4 : 2.4) + ')', opacity: 0 }], 560);
+      for (let i = 0; i < 3; i++) spawn('hxsm', 'left:' + (x - 11 + rnd(-14, 14)) + 'px;top:' + (y + rnd(-8, 8)) + 'px;width:22px;height:22px', '', [{ transform: 'translate(0,0) scale(.4)', opacity: .8 }, { transform: 'translate(' + rnd(-16, 16) + 'px,' + (-rnd(26, 50)) + 'px) scale(2)', opacity: 0 }], rnd(800, 1100));
+      for (let i = 0; i < 5; i++) { const a = rnd(0, 6.283); spawn('hxsp2', 'left:' + x + 'px;top:' + y + 'px', '', [{ transform: 'translate(0,0) rotate(45deg)', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * rnd(24, 60) + 'px,' + Math.sin(a) * rnd(24, 60) + 'px) rotate(300deg)', opacity: 0 }], 460) }
+      try { fxcStars(c.x0 + x, c.y0 + y, 8) } catch (e) { }
     };
-    const floatTo = f => { setPose(f, 'jump'); move(f, clampX(rnd(14, w - 14)), rnd(-52, -22), 650, 'ease-in-out'); later(() => setPose(f, 'idle'), 650) };
-    const cycle = () => {
-      if (Math.random() < .35) { floatTo(F1); floatTo(F2); later(cycle, 760); return }
-      const [A, Bf] = round++ % 2 ? [F2, F1] : [F1, F2], dir = Bf.x >= A.x ? 1 : -1;
-      face(A, dir); face(Bf, -dir); setPose(A, 'dash'); move(A, clampX(Bf.x - dir * 26), Bf.y + rnd(-4, 4), 150, 'ease-out');
-      later(() => {
-        setPose(A, Math.random() < .4 ? 'kick' : 'punch'); setPose(Bf, 'hit'); hits++;
-        const big = hits % 4 === 0, ix = (A.x + Bf.x) / 2 + dir * 12, iy = (A.y + Bf.y) / 2 - 4;
-        big ? explode(ix, iy) : impact(ix, iy);
-        move(Bf, clampX(Bf.x + dir * (big ? 46 : 16)), Bf.y - (big ? 14 : 0), big ? 340 : 180); spin(Bf, -dir * (big ? 90 : 24), big ? 520 : 300);
-        if (big) { move(A, clampX(A.x - dir * 30), A.y - 8, 380); spin(A, dir * 40, 420) }
-        later(() => setPose(A, 'idle'), 250); later(() => setPose(Bf, 'idle'), big ? 540 : 380); later(cycle, big ? 950 : 640);
-      }, 170);
+    /* manga speed lines (falling), faded in for dives and crashes like the reference */
+    const vl = (() => { let d = ''; for (let i = 0; i < 26; i++) { const x = rnd(0, w + 20), y = rnd(0, 40), L = rnd(18, 52); d += '<line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + L) + '" stroke-width="' + rnd(.7, 2).toFixed(1) + '"/>' } return mk('hxvl', 'left:-10px;width:' + (w + 20) + 'px;top:-120px;height:130px', '<svg width="' + (w + 20) + '" height="130" style="overflow:visible"><g stroke="#111" stroke-linecap="round">' + d + '</g></svg>', c.root) })();
+    vl.style.opacity = 0;
+    const vlines = ms => { try { vl.animate([{ opacity: 0 }, { opacity: .85, offset: .15 }, { opacity: .85, offset: .75 }, { opacity: 0 }], { duration: ms }); vl.firstChild.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(40px)' }], { duration: 90, iterations: Math.ceil(ms / 90), easing: 'linear' }) } catch (e) { } };
+    const pt = () => { const s = Math.random() * 4 | 0; return s === 0 ? [rnd(-14, w + 14), rnd(-34, -8)] : s === 1 ? [rnd(-26, -6), rnd(-14, h + 8)] : s === 2 ? [w + rnd(6, 26), rnd(-14, h + 8)] : [rnd(-14, w + 14), h + rnd(8, 30)] };
+    const bx = () => rnd(w * .12, w * .88);
+
+    /* 1. BLITZ: both fighters zip around the button so fast you only see streaks, with clashes at the meeting points */
+    const blitz = (n, then) => {
+      let i = 0; vis(F1, .28, 60); vis(F2, .28, 60); setPose(F1, 'dash'); setPose(F2, 'dash');
+      const hop = () => {
+        if (i++ >= n) return then();
+        const P = pt(), Q = Math.random() < .6 ? [P[0] + rnd(-16, 16), P[1] + rnd(-12, 12)] : pt();
+        for (const [f, p] of [[F1, P], [F2, Q]]) { streak(f.x, f.y, p[0], p[1], f.col, 160); face(f, p[0] >= f.x ? 1 : -1); move(f, p[0], p[1], 70, 'linear') }
+        if (Math.hypot(P[0] - Q[0], P[1] - Q[1]) < 30) { mini((P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2); if (i % 2 === 0) flash(.3); if (i % 3 === 0) jolt(1) }
+        later(hop, 82);
+      };
+      hop();
     };
-    later(cycle, 350);
+    /* 2. CRASH: one fighter becomes visible high above and smashes down onto the button */
+    const crash = (f, then) => {
+      const x = bx(); vis(f, 1, 0); setPose(f, 'jump'); put(f, x, -150); vlines(560); face(f, 1);
+      streak(x, -150, x, -6, f.col, 260, 5); streak(x - 4, -140, x - 4, -8, '#111', 230, 2); streak(x + 4, -140, x + 4, -8, '#111', 230, 2);
+      move(f, x, -6, 220, 'cubic-bezier(.6,0,1,.8)'); spin(f, 540, 220);
+      later(() => { setPose(f, 'hit'); squash(); flash(.9); jolt(2); bang(x, -18, fxcPick(['SMASH!', 'CRASH!', 'BAM!']), Math.min(96, Math.max(70, w * .26)));
+        spawn('hxrp flat', 'left:' + (x - 40) + 'px;top:' + (-6) + 'px;width:80px;height:18px', '', [{ transform: 'scale(.2)', opacity: 1 }, { transform: 'scale(2.2)', opacity: 0 }], 480);
+        for (let i = 0; i < 6; i++) spawn('hxsp2', 'left:' + x + 'px;top:-4px', '', [{ transform: 'translate(0,0) rotate(45deg)', opacity: 1 }, { transform: 'translate(' + rnd(-44, 44) + 'px,' + (-rnd(14, 40)) + 'px) rotate(300deg)', opacity: 0 }], 420);
+        try { fxcStars(c.x0 + x, c.y0 - 6, 6) } catch (e) { }
+        later(() => { setPose(f, 'idle'); later(then, 160) }, 220) }, 225);
+    };
+    /* 3. BRAWL: both visible for a few quick exchanges, smaller than before */
+    const brawl = (k, then) => {
+      vis(F1, 1, 120); vis(F2, 1, 120); let r = 0;
+      const ex = () => {
+        if (r++ >= k) return then();
+        const [A, Bf] = r % 2 ? [F1, F2] : [F2, F1], dir = Bf.x >= A.x ? 1 : -1; face(A, dir); face(Bf, -dir); setPose(A, 'dash');
+        streak(A.x, A.y, Bf.x - dir * 14, Bf.y, A.col, 120); move(A, Bf.x - dir * 14, Bf.y, 80, 'ease-out');
+        later(() => { setPose(A, Math.random() < .4 ? 'kick' : 'punch'); setPose(Bf, 'hit'); mini((A.x + Bf.x) / 2 + dir * 6, A.y - 4, rnd(24, 34)); flash(.5); jolt(1); move(Bf, Bf.x + dir * 12, Bf.y, 120); spin(Bf, -dir * 30, 200); later(() => { setPose(A, 'idle'); setPose(Bf, 'idle') }, 130); later(ex, 230) }, 90);
+      };
+      ex();
+    };
+    /* 4. ULTIMATE: beam / dragon rise / meteor kick / final clash. The winner is random (and sometimes it is a draw). */
+    const ultimate = then => {
+      const kind = fxcPick(['beam', 'rise', 'meteor', 'clash']), draw = kind === 'clash' && Math.random() < .15, win = Math.random() < .5 ? F1 : F2, lose = win === F1 ? F2 : F1;
+      const result = () => {                                                         // banner, winner pose, loser fades, then everyone respawns
+        const mid = (win.x + lose.x) / 2;
+        if (draw) { bang(w / 2, -34, 'DRAW!', 86, '#e5e7eb', '#6b7280'); setPose(F1, 'hit'); setPose(F2, 'hit') }
+        else { bang(Math.max(40, Math.min(w - 40, win.x)), -44, 'K.O.!', 90, FXC.yel, win.col); setPose(win, 'win'); win.fl.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-8px)' }, { transform: 'translateY(0)' }], { duration: 300, iterations: 3 }); vis(lose, 0, 350) }
+        later(() => { vis(F1, .28, 200); vis(F2, .28, 200); put(F1, w * .3, -30); put(F2, w * .7, -30); setPose(F1, 'dash'); setPose(F2, 'dash'); later(then, 220) }, 1000);
+      };
+      vis(F1, 1, 80); vis(F2, 1, 80);
+      if (kind === 'beam') {
+        const dir = win.x <= lose.x ? 1 : -1, y = -30; face(win, dir); face(lose, -dir); put(win, dir > 0 ? w * .12 : w * .88, y); put(lose, dir > 0 ? w * .88 : w * .12, y); setPose(win, 'charge'); setPose(lose, 'idle');
+        spawn('hxorb', 'left:' + (win.x + dir * 9 - 14) + 'px;top:' + (y - 14) + 'px;--sc:' + win.col, '', [{ transform: 'scale(.1)', opacity: .4 }, { transform: 'scale(1.5)', opacity: 1, offset: .8 }, { transform: 'scale(1.8)', opacity: 0 }], 520); flash(.4);
+        later(() => {
+          const L = Math.abs(lose.x - win.x);
+          spawn('hxbm', 'left:' + (dir > 0 ? win.x + 6 : lose.x) + 'px;top:' + (y - 6) + 'px;width:' + L + 'px;transform-origin:' + (dir > 0 ? '0 50%' : '100% 50%') + ';--sc:' + win.col, '', [{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1) scaleY(1)', offset: .18 }, { transform: 'scaleX(1) scaleY(1.6)', offset: .4 }, { transform: 'scaleX(1) scaleY(.8)', offset: .7 }, { transform: 'scaleX(1) scaleY(1.4)', opacity: 1, offset: .9 }, { transform: 'scaleX(1) scaleY(.2)', opacity: 0 }], 560); vlines(300);
+          later(() => { setPose(lose, 'hit'); boom(lose.x, y, true); move(lose, lose.x + dir * 70, y - 24, 300); spin(lose, dir * 720, 380); later(result, 380) }, 130);
+        }, 540);
+      } else if (kind === 'rise') {
+        const dir = win.x <= lose.x ? 1 : -1; face(win, dir); face(lose, -dir); setPose(win, 'dash'); streak(win.x, win.y, lose.x - dir * 12, lose.y, win.col, 110); move(win, lose.x - dir * 12, lose.y, 80, 'ease-out');
+        later(() => {
+          setPose(win, 'punch'); setPose(lose, 'hit'); mini(lose.x, lose.y - 6, 30); flash(.8); const x = lose.x; streak(x, lose.y, x, -125, lose.col, 200, 5); move(lose, x, -125, 170, 'cubic-bezier(.2,.8,.5,1)'); spin(lose, 540, 170); vlines(520);
+          later(() => { setPose(win, 'jump'); streak(win.x, win.y, x - dir * 10, -118, win.col, 200, 4); move(win, x - dir * 10, -118, 150, 'ease-out');
+            later(() => { for (let k = 0; k < 4; k++) later(() => { mini(x + rnd(-14, 14), -120 + rnd(-12, 12), rnd(20, 30)); flash(.5) }, k * 85);
+              later(() => { win.fl.animate([{ rotate: '0deg' }, { rotate: dir * 360 + 'deg' }], { duration: 160 }); setPose(win, 'kick'); mini(x, -120, 40); setPose(lose, 'hit'); streak(x, -125, x, -6, lose.col, 220, 5); move(lose, x, -6, 210, 'cubic-bezier(.6,0,1,.8)'); move(win, x + dir * 22, -34, 380, 'ease-in');
+                later(() => { squash(); boom(x, -14, true); bang(x, -26, 'WHAM!', 84); later(result, 300) }, 215) }, 380) }, 160) }, 190)
+        }, 90);
+      } else if (kind === 'meteor') {
+        const dir = Math.random() < .5 ? 1 : -1, tx = lose.x, ty = lose.y, sx = tx - dir * 120, sy = ty - 150; put(win, sx, sy); setPose(win, 'kick'); face(win, dir); vis(win, 1, 0); vlines(450);
+        streak(sx, sy, tx, ty, '#f97316', 260, 7); streak(sx - 3, sy, tx - 3, ty, '#fde047', 240, 3); move(win, tx - dir * 8, ty, 230, 'cubic-bezier(.6,0,1,.8)');
+        later(() => { setPose(lose, 'hit'); boom(tx, ty, true); bang(tx, ty - 14, fxcPick(['KAPOW!', 'METEOR!']), 90); move(lose, tx + dir * 60, ty - 20, 320); spin(lose, dir * 540, 380); later(result, 400) }, 235);
+      } else {
+        const y = -30; put(F1, -14, y); put(F2, w + 14, y); face(F1, 1); face(F2, -1); setPose(F1, 'charge'); setPose(F2, 'charge');
+        spawn('hxorb', 'left:' + (-14 - 14) + 'px;top:' + (y - 14) + 'px;--sc:' + RED, '', [{ transform: 'scale(.1)', opacity: .4 }, { transform: 'scale(1.4)', opacity: 1, offset: .8 }, { transform: 'scale(1.6)', opacity: 0 }], 480);
+        spawn('hxorb', 'left:' + (w + 14 - 14) + 'px;top:' + (y - 14) + 'px;--sc:' + BLU, '', [{ transform: 'scale(.1)', opacity: .4 }, { transform: 'scale(1.4)', opacity: 1, offset: .8 }, { transform: 'scale(1.6)', opacity: 0 }], 480);
+        later(() => {
+          const cx = w / 2; streak(F1.x, y, cx, y, RED, 150, 6); streak(F2.x, y, cx, y, BLU, 150, 6); move(F1, cx - 8, y, 70, 'ease-in'); move(F2, cx + 8, y, 70, 'ease-in'); vlines(300);
+          later(() => { flash(1); boom(cx, y, true); fxRingSafe(c, cx, y); jolt(3);
+            if (!draw) { setPose(lose, 'hit'); move(lose, lose.x + (lose === F1 ? -1 : 1) * 80, y - 28, 340); spin(lose, (lose === F1 ? -1 : 1) * 720, 400); setPose(win, 'win'); move(win, win.x + (win === F1 ? 1 : -1) * 16, y, 200) }
+            else { setPose(F1, 'hit'); setPose(F2, 'hit'); move(F1, -10, y - 20, 300); move(F2, w + 10, y - 20, 300); spin(F1, -540, 360); spin(F2, 540, 360) }
+            later(result, 420) }, 80);
+        }, 500);
+      }
+    };
+    const fxRingSafe = (c, x, y) => spawn('hxrp big', 'left:' + (x - 40) + 'px;top:' + (y - 40) + 'px;width:80px;height:80px;border-color:#fff', '', [{ transform: 'scale(.1)', opacity: 1 }, { transform: 'scale(3.2)', opacity: 0 }], 600);
+    /* the show: blitz -> crash -> brawl -> ultimate -> repeat (with some variation) */
+    const show = () => blitz(Math.random() < .5 ? 15 : 20, () => crash(Math.random() < .5 ? F1 : F2, () => (Math.random() < .75 ? brawl : (k, t) => t())(3, () => ultimate(() => later(show, 120)))));
+    show();
     return { btn: { frames: [{ transform: 'translate(0,0)' }, { transform: 'translate(0,0)' }], opt: { duration: 1000, iterations: Infinity } }, ms: 0 };
   };
   /* crest buttons: the head on the left wakes up, gold glints sweep over the frame, and themed bits rise from the emblem */

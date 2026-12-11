@@ -133,10 +133,15 @@ body.tout .katex, body.tout .katex *, body.tout input, body.tout textarea, body.
 .hxpl { left: 0; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #bbf7d0; box-shadow: 0 0 8px 3px #22c55e }
 .hxbit { width: 5px; height: 5px; background: #4ade80; box-shadow: 0 0 5px 2px #22c55e }
 
-/* comic stickman fight */
-.hxfg { left: 0; top: 0; width: 44px; height: 54px; will-change: transform }
-.hxfg .fl { display: block; width: 44px; height: 54px; transform-origin: 50% 70% }
+/* comic stickman brawl */
+.hxfg { left: 0; top: 0; width: 26px; height: 32px; will-change: transform }
+.hxfg .fl { display: block; width: 26px; height: 32px; transform-origin: 50% 70% }
 .hxfg svg { display: block; transform-origin: 50% 50% }
 .hxsp2 { width: 5px; height: 5px; margin: -2px; background: #ffe14d; border: 1px solid #111; transform: rotate(45deg) }
 .hxfb { width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle, #fff 0, #fde047 28%, #f97316 55%, rgba(239, 68, 68, 0) 72%) }
 .hxrp.big { border-width: 4px; border-color: #f97316 }
+.hxrp.flat { border-radius: 50%; border-width: 3px; border-color: #111 }
+.hxst { background: linear-gradient(90deg, transparent, #111 22%, #111 78%, var(--sc, #111)); box-shadow: 0 0 0 .5px rgba(255, 255, 255, .55); border-radius: 2px }
+.hxvl { overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 35%, #000 70%, transparent); mask: linear-gradient(transparent, #000 35%, #000 70%, transparent) }
+.hxorb { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle, #fff 0, #fff 25%, var(--sc, #fde047) 60%, rgba(255, 255, 255, 0) 72%); box-shadow: 0 0 12px 4px var(--sc, #fde047) }
+.hxbm { height: 12px; border: 2px solid #111; border-radius: 7px; background: linear-gradient(var(--sc, #ef4444), #fff 38%, #fff 62%, var(--sc, #ef4444)); box-shadow: 0 0 12px 3px #fde047 }
