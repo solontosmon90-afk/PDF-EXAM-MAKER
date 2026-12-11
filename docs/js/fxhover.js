@@ -19,7 +19,10 @@
    It respects "reduce motion" and the master "All effects" switch in Settings.
    ===================================================================================================== */
 (function () {
-  const STY = ['dragon', 'phoenix', 'unicorn', 'mermaid', 'thunder', 'lava', 'frost', 'galaxy', 'glitch'];
+  const CRESTS = ['crestdragon', 'crestlion', 'crestwolf', 'crestfox', 'crestcat', 'crestbunny', 'crestbutterfly', 'crestunicorn'];
+  const STY = ['dragon', 'phoenix', 'unicorn', 'mermaid', 'thunder', 'lava', 'frost', 'galaxy', 'glitch', 'comic'].concat(CRESTS);
+  const GATE = 240;                                                                   // reactions are a premium perk: only buttons that cost at least this much react
+  const can = k => { try { return shPrice('b:' + k) >= GATE } catch (e) { return true } };
   const SEL = STY.map(s => '.bs-' + s).join(',');
   const rnd = (a, b) => a + Math.random() * (b - a);
   const mk = (cls, css, html, p) => { const e = document.createElement('i'); e.className = cls; if (css) e.style.cssText = css; if (html) e.innerHTML = html; if (p) p.appendChild(e); return e };
@@ -146,18 +149,67 @@
     }
   };
 
+  /* comic pop: an impact frame (colours flip), speed lines and a POW! starburst, over and over */
+  B.comic = function (c) {
+    const w = c.w, h = c.h, cx = w / 2 + 40, cy = h / 2 + 40;
+    mk('hxht', '', '', c.root);
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'hxsvg hxlines'); svg.setAttribute('width', w + 80); svg.setAttribute('height', h + 80); c.root.appendChild(svg);
+    const inv = mk('hxinv', '', '', c.root); let word = null;
+    const lines = () => {
+      let d = ''; for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 + rnd(-.05, .05), ca = Math.cos(a), sa = Math.sin(a), t = Math.min(Math.abs(ca) > 1e-3 ? (w / 2) / Math.abs(ca) : 1e9, Math.abs(sa) > 1e-3 ? (h / 2) / Math.abs(sa) : 1e9) + 5, L = rnd(12, 26), hw = rnd(1.2, 2.6);
+        const bx = cx + ca * t, by = cy + sa * t; d += '<polygon points="' + (bx - sa * hw).toFixed(1) + ',' + (by + ca * hw).toFixed(1) + ' ' + (bx + sa * hw).toFixed(1) + ',' + (by - ca * hw).toFixed(1) + ' ' + (cx + ca * (t + L)).toFixed(1) + ',' + (cy + sa * (t + L)).toFixed(1) + '"/>' } svg.innerHTML = d };
+    const flash = () => { if (cur !== c) return; c.anims.push(inv.animate([{ opacity: 0 }, { opacity: .95, offset: .12, easing: 'steps(1)' }, { opacity: 0, offset: .4, easing: 'steps(1)' }, { opacity: .8, offset: .55, easing: 'steps(1)' }, { opacity: 0 }], { duration: 260 })) };
+    const pop = () => {
+      if (cur !== c) return; if (word) word.remove(); lines(); flash();
+      const wd = fxcPick(FXC_OK), bw = Math.min(104, Math.max(78, w * .24)), bh = bw * .75;
+      word = mk('hxcb', 'left:' + (w - bw * .62) + 'px;top:' + (-bh * .78) + 'px;width:' + bw + 'px;height:' + bh + 'px', fxcBurst(wd), c.root);
+      word.animate([{ transform: 'scale(.1) rotate(-25deg)', opacity: 0 }, { transform: 'scale(1.3) rotate(' + rnd(-8, 8) + 'deg)', opacity: 1, offset: .35 }, { transform: 'scale(1) rotate(' + rnd(-8, 8) + 'deg)', opacity: 1 }], { duration: 300, fill: 'forwards' });
+    };
+    pop();
+    const f = (t, o) => Object.assign({ transform: t, easing: 'steps(1)' }, o);
+    return {
+      btn: { frames: [f('rotate(-.6deg) scale(1.02)'), f('translate(2px,-2px) rotate(1deg) scale(1.06)', { offset: .25 }), f('translate(-2px,1px) rotate(-1.4deg) scale(1.04)', { offset: .5 }), f('translate(1px,2px) rotate(.8deg) scale(1.07)', { offset: .75 })], opt: { duration: 440, iterations: Infinity } },
+      ms: 900, tick() { pop() }
+    };
+  };
+  /* crest buttons: the head on the left wakes up, gold glints sweep over the frame, and themed bits rise from the emblem */
+  const CR = {
+    crestdragon: { g: '251,191,36', p: 'em', col: '#fb923c' }, crestlion: { g: '251,191,36', p: 'sp', col: '#fbbf24' }, crestwolf: { g: '125,211,252', p: 'ice' },
+    crestfox: { g: '251,146,60', p: 'em', col: '#fb923c' }, crestcat: { g: '249,168,212', p: 'ht', col: '#f472b6' }, crestbunny: { g: '216,180,254', p: 'ht', col: '#c084fc' },
+    crestbutterfly: { g: '240,171,252', p: 'bf' }, crestunicorn: { g: '153,246,228', p: 'rb' }
+  };
+  CRESTS.forEach(k => {
+    B[k] = function (c) {
+      const t = CR[k], h = c.h, rb = ['#f9a8d4', '#fde68a', '#86efac', '#93c5fd', '#c4b5fd'];
+      mk('hxg', 'box-shadow:0 0 18px 4px rgba(' + t.g + ',.65),0 0 34px 8px rgba(' + t.g + ',.3);animation:hxthrob 1.3s ease-in-out infinite', '', c.root);
+      mk('hxsw gl', '', '<u></u>', c.root);
+      return {
+        btn: { frames: [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-1.5px) scale(1.012)' }, { transform: 'translateY(0) scale(1)' }], opt: { duration: 1100, iterations: Infinity, easing: 'ease-in-out' } },
+        ms: 170, tick(c) {
+          const x = 42 + rnd(-18, 18), y = h / 2 + rnd(-14, 6);
+          if (t.p === 'em') piece(c, 'hxem', 'left:' + x + 'px;top:' + y + 'px;background:' + t.col, '', [{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + rnd(-14, 14) + 'px,' + (-rnd(30, 70)) + 'px) scale(.2)', opacity: 0 }], rnd(700, 1100));
+          else if (t.p === 'sp' || t.p === 'rb') piece(c, 'hxsr', 'left:' + x + 'px;top:' + y + 'px;--c:' + (t.p === 'rb' ? rb[Math.random() * 5 | 0] : t.col), '', [{ transform: 'scale(0) rotate(0deg)', opacity: 1 }, { transform: 'translateY(-14px) scale(1.2) rotate(80deg)', opacity: 1, offset: .5 }, { transform: 'translateY(-30px) scale(0) rotate(160deg)', opacity: 0 }], rnd(600, 950));
+          else if (t.p === 'ice') piece(c, 'hxsn', 'left:' + x + 'px;top:' + (y - 6) + 'px', '❄', [{ transform: 'translate(0,0) rotate(0deg)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'translate(' + rnd(-18, 18) + 'px,' + (-rnd(20, 50)) + 'px) rotate(160deg)', opacity: 0 }], rnd(900, 1400));
+          else if (t.p === 'ht') piece(c, 'hxsr ht', 'left:' + x + 'px;top:' + y + 'px;--c:' + t.col, '♥', [{ transform: 'translateY(0) scale(.2)', opacity: 0 }, { transform: 'translateY(-14px) scale(1.15)', opacity: 1, offset: .3 }, { transform: 'translate(' + rnd(-10, 10) + 'px,-44px) scale(.7)', opacity: 0 }], rnd(900, 1400));
+          else piece(c, 'hxsn bf', 'left:' + x + 'px;top:' + y + 'px', '🦋', [{ transform: 'translate(0,0) scale(.4) rotate(-20deg)', opacity: 0 }, { transform: 'translate(' + rnd(-10, 10) + 'px,-18px) scale(1) rotate(10deg)', opacity: 1, offset: .35 }, { transform: 'translate(' + rnd(-24, 24) + 'px,-48px) scale(.6) rotate(-14deg)', opacity: 0 }], rnd(1000, 1500));
+        }
+      };
+    };
+  });
+
   /* ---- start / stop ---- */
   function stop(now) {
     const c = cur; if (!c) return; cur = null;
     c.iv.forEach(clearInterval); c.tm.forEach(clearTimeout); c.anims.forEach(a => { try { a.cancel() } catch (e) { } });
     if (now) c.root.remove(); else { c.root.classList.add('out'); setTimeout(() => c.root.remove(), 220) }
   }
-  function start(btn, sty) {
+  function start(btn, sty, front) {
     stop(true);
-    if (!B[sty] || calm() || off() || document.hidden) return;
+    if (!B[sty] || !can(sty) || calm() || off() || document.hidden) return;
     const r = btn.getBoundingClientRect();
     if (r.width < 30 || r.height < 18 || r.height > 220 || r.bottom < 0 || r.top > innerHeight) return;
     const root = mk('hxa hx-' + sty, 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px');
+    if (front) root.style.zIndex = 9;
     document.body.appendChild(root);
     const c = { btn, root, sty, w: r.width, h: r.height, anims: [], iv: [], tm: [], alive: 0, n: 0 };
     cur = c;
@@ -189,6 +241,13 @@
   addEventListener('resize', () => stop(true), { passive: true });
   addEventListener('blur', () => stop(true));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(true) });
+
+  /* Store preview: the preview buttons ignore the mouse, so a Play button starts the reaction on the selected one */
+  window.fxhCan = k => !!B[k] && can(k);
+  window.fxhPreview = k => {
+    const b = document.querySelector('.pvfl .b.sel') || document.querySelector('.pvfl .b'); if (!b || !B[k]) return;
+    start(b, k, true); const c = cur; if (c) setTimeout(() => { if (cur === c) stop() }, 3600);
+  };
 
   /* the dragon's pupils follow the pointer (one rAF per frame, only while a dragon button is reacting) */
   let rq = 0;

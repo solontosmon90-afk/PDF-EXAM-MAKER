@@ -13,7 +13,7 @@
   },
   "scripts": {
     "serve": "npx http-server docs -p 8080 -c-1",
-    "check": "node --check docs/js/config.js && node --check docs/js/workarea.js && node --check docs/js/calendarSync.js && node --check docs/js/todo.js && node --check docs/js/music.js && node --check docs/js/shop.js && node --check docs/js/fx.js && node --check docs/js/fxhover.js && node --check docs/js/app.js && node --check docs/sw.js && node --check scripts/patch-native.mjs",
+    "check": "node --check docs/js/config.js && node --check docs/js/workarea.js && node --check docs/js/calendarSync.js && node --check docs/js/todo.js && node --check docs/js/music.js && node --check docs/js/shop.js && node --check docs/js/fx.js && node --check docs/js/fxcore.js && node --check docs/js/fxcomic.js && node --check docs/js/fxcrest.js && node --check docs/js/fxhover.js && node --check docs/js/app.js && node --check docs/sw.js && node --check scripts/patch-native.mjs",
     "sync": "npx cap sync android",
     "native:patch": "node scripts/patch-native.mjs"
   }

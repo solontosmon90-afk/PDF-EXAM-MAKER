@@ -3,11 +3,11 @@
    - Firebase SDK / fonts / KaTeX / pdf.js (versioned, they never change): cache-first in a separate cache, so they are
      downloaded ONCE instead of on every launch. That cache survives app updates.
    Bump CACHE whenever the app shell changes. */
-const CACHE = 'rq-v50', EXT = 'rq-ext-v1';
+const CACHE = 'rq-v51', EXT = 'rq-ext-v1';
 const SHELL = [
   './', 'index.html', 'manifest.json',
-  'css/app.css', 'css/workarea.css', 'css/todo.css', 'css/shop.css', 'css/fx.css',
-  'js/config.js', 'js/workarea.js', 'js/calendarSync.js', 'js/todo.js', 'js/music.js', 'js/shop.js', 'js/fx.js', 'js/fxhover.js', 'js/app.js',
+  'css/app.css', 'css/workarea.css', 'css/todo.css', 'css/shop.css', 'css/fx.css', 'css/crest.css',
+  'js/config.js', 'js/workarea.js', 'js/calendarSync.js', 'js/todo.js', 'js/music.js', 'js/shop.js', 'js/fx.js', 'js/fxcore.js', 'js/fxcomic.js', 'js/fxcrest.js', 'js/fxhover.js', 'js/app.js',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
 ];
 const HOSTS = ['www.gstatic.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];

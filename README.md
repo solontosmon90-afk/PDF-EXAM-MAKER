@@ -258,3 +258,13 @@ Backgrounds: 🦇 Bats, 🛸 UFOs.
 **iPhone / mobile fix.** Effects were silently turning into a tiny emoji burst whenever the phone had *Reduce Motion* on (common on iPhones). Effects now play regardless; Settings → Effects has *Follow my phone's Reduce Motion setting* if you want the old behaviour. Also: the hover reaction no longer animates the whole button on old iOS that lacks `pseudoElement` support.
 
 Remove v50: delete `js/fx.js`, `js/fxhover.js`, `css/fx.css` and their `<script>`/`<link>`/SHELL lines. Service worker cache is `rq-v50`.
+
+## v51 – crest buttons, comic effects, rebuilt classic effects
+
+**Crest buttons (Store → Buttons)**: ornate gold/steel/copper/rose/lavender frames with a little head that moves inside, like the reference sets. 🐉 Dragon, 🦁 Lion, 🐺 Wolf, 🦊 Fox and the girly set 🐱 Kitty, 🐰 Bunny, 🦋 Butterfly, 🦄 Unicorn. Heads bob and blink (butterfly wings flutter), wake up when hovered or pressed, and long lists stay light because only the first 10 buttons animate. Art is generated: edit `scripts/gen-crest.py`, run `python3 scripts/gen-crest.py` → `docs/css/crest.css`.
+
+**Comic**: the Comic pop button now reacts with comic impact frames (colour-flip flash, speed lines, POW!/BAM! starbursts). New comic effects: 💥 Comic POW! (impact frame + starburst where you tap), 🖼️ Comic panels, 💬 Speech bubble, 💢 Comic WHOMP (wrong answers). `js/fxcomic.js`.
+
+**Rebuilt classics** (`js/fxcore.js`): confetti, fireworks, coin shower, sparkles, hearts, emoji bursts/rain, flash and the finger trail now run on ONE shared canvas with real physics (cannons + paper flutter, rockets with trails and peony/ring/willow bursts, spinning bouncing coins, twinkling stars, glossy hearts). One animation loop, capped particle count (about half on weak phones), works on light and dark themes, removes itself when finished.
+
+**Button reactions are a premium perk**: only styles costing 240+ coins react (cheap ones don't), and the colours now match each button (the Dragon button is green/gold, so its glow and eyes are too). **Preview**: in the Store, Buttons have a *▶ Play reaction* button, Effects have *▶ Try it*.

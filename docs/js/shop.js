@@ -200,7 +200,7 @@ function shopPrevInner() {
   else if (!it.own) main = `<button class="b p" ${afford ? '' : 'disabled'} onclick="shopAct('${it.id}')">${afford ? 'Buy · 🪙 ' + it.c : 'Need 🪙 ' + (it.c - prof.cn) + ' more'}</button>`;
   else if (t === 'e') main = `<button class="b ${it.eq ? '' : 'p'}" onclick="shopAct('${it.id}')">${it.eq ? '✔ On · tap to turn off' : 'Turn on'}</button>`;
   else main = it.eq ? `<button class="b" disabled>✔ Equipped</button>` : `<button class="b p" onclick="shopAct('${it.id}')">Equip</button>`;
-  const tryB = t === 'e' && it.k !== 'trail' && !SH_TRAILS[it.k] ? `<button class="b" onclick="shopTry('${it.k}')">▶ Try it</button>` : '';
+  const tryB = t === 'e' && it.k !== 'trail' && !SH_TRAILS[it.k] ? `<button class="b" onclick="shopTry('${it.k}')">▶ Try it</button>` : (t === 'b' && typeof fxhCan === 'function' && fxhCan(it.k) ? `<button class="b" onclick="fxhPreview('${it.k}')">▶ Play reaction</button>` : '');
   const warn = t === 'e' && ui.fxAll === false && it.own ? `<small class="pvwarn">All effects are switched off in Settings.</small>` : '';
   return `<div class="pvh"><div><b>${esc(it.n)}</b><small>${esc(shCap(it.d || '') || (t === 't' ? (it.c ? 'Premium theme' : 'Free theme') : t === 'f' ? (it.c ? 'Premium font' : 'Free font') : ''))}</small></div><button class="pvx" aria-label="Close preview" onclick="shopClose()">✕</button></div><div class="pvbody"><div class="pvfl">${shopPrevBody(it)}</div></div>${warn}<div class="pvact">${tryB}${main}</div>`;
 }
@@ -243,11 +243,11 @@ function shopTry(k) {
   const m = document.querySelector('.pvfl'), r = (m || document.body).getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
   const mock = document.querySelector('.pvmock'), okb = document.querySelector('.pvmock .b.ok'), fire = document.querySelector('.pvfire');
   const f = {
-    confetti: () => confetti(), fireworks: () => fireworks(), coins: () => rain('🪙', 18), zap: () => zap(),
+    confetti: () => confetti(), fireworks: () => fireworks(), coins: () => fxpCoins(26), zap: () => zap(),
     shake: () => { if (mock) { mock.classList.remove('shk'); void mock.offsetWidth; mock.classList.add('shk') } },
     glow: () => shTmp('glow', 3200), rainbow: () => shTmp('rb', 3200),
     fire: () => { if (fire) { fire.classList.add('on'); setTimeout(() => fire.classList.remove('on'), 2200) } },
-    sparkle: () => burst(x, y, ['✨', '⭐', '💫'], 10, 70), hearts: () => burst(x, y, ['💖', '💗', '💕', '💝'], 12, 80),
+    sparkle: () => fxpSparkle(x, y), hearts: () => fxpHearts(x, y),
     flash: () => { flash(true); setTimeout(() => flash(false), 700) }, ripple: () => shRipple(x, y),
     bounce: () => { if (okb) { okb.classList.remove('bnc'); void okb.offsetWidth; okb.classList.add('bnc') } },
     dragon: () => dragonFly(), rocket: () => rocketFly(), comet: () => cometShower(), balloons: () => balloonsUp(), ghost: () => ghostFloat()
@@ -255,18 +255,11 @@ function shopTry(k) {
   if (f[k]) f[k](); else if (SH_ANS[k]) (SH_ANS[k].ok || SH_ANS[k].bad)(x, y); else if (AMB[k]) ambDemo(k);
 }
 let shTrT = 0;
-function shopTrail(ev) {
-  const n = Date.now(); if (n - shTrT < 45) return; shTrT = n;
-  const e = document.createElement('span'); e.textContent = ['✦', '✧', '⋆', '✨'][Math.random() * 4 | 0];
-  e.style.cssText = 'position:fixed;left:' + ev.clientX + 'px;top:' + ev.clientY + 'px;font-size:' + (10 + Math.random() * 10) + 'px;color:hsl(' + (Math.random() * 360 | 0) + ' 90% 65%);z-index:9;pointer-events:none;transform:translate(-50%,-50%);transition:transform .7s ease-out,opacity .7s;text-shadow:0 0 6px currentColor';
-  document.body.appendChild(e); void e.offsetWidth;
-  requestAnimationFrame(() => { e.style.transform = 'translate(calc(-50% + ' + (Math.random() * 30 - 15) + 'px),calc(-50% + ' + (12 + Math.random() * 24) + 'px)) scale(.3) rotate(' + (Math.random() * 180 | 0) + 'deg)'; e.style.opacity = '0' });
-  setTimeout(() => e.remove(), 750);
-}
+function shopTrail(ev) { fxpTrail(ev.clientX, ev.clientY) }
 addEventListener('pointermove', e => { try { if (!on('trail') || e.target.id === 'pc' || e.target.id === 'wbc' || document.body.classList.contains('wbfs') || (typeof padDown !== 'undefined' && padDown)) return; shopTrail(e) } catch (x) { } }, { passive: true });
 /* called from fx(ok) in app.js on every answer */
 function shopFx(ok) {
-  if (ok && on('hearts')) burst(lastTap.x, lastTap.y, ['💖', '💗', '💕', '💝'], 12, 80);
+  if (ok && on('hearts')) fxpHearts(lastTap.x, lastTap.y);
   if (!ok && on('zap')) zap();
   if (ok && on('dragon')) dragonFly();
   if (ok && on('rocket')) rocketFly();
