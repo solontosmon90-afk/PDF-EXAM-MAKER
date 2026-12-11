@@ -113,3 +113,30 @@ body.tout .katex, body.tout .katex *, body.tout input, body.tout textarea, body.
 /* crest reactions */
 .hxsw.gl u { background: linear-gradient(100deg, transparent, rgba(255, 244, 200, .6), transparent) }
 .hxsn.bf { font-size: 13px }
+
+/* sakura */
+.hxpt { background: linear-gradient(135deg, #fbcfe8, #f472b6); border-radius: 60% 0 60% 40%; box-shadow: 0 0 4px rgba(244, 114, 182, .6) }
+.hxfw { width: 28px; height: 28px }
+.hxfw u { position: absolute; left: 10px; top: 0; width: 9px; height: 13px; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: linear-gradient(#fbcfe8, #ec4899); transform-origin: 50% 100%; animation: hxbloom .45s cubic-bezier(.3, 1.6, .5, 1) backwards }
+.hxfw u:nth-child(1) { transform: translateY(1px) rotate(0deg) } .hxfw u:nth-child(2) { transform: translateY(1px) rotate(72deg) } .hxfw u:nth-child(3) { transform: translateY(1px) rotate(144deg) } .hxfw u:nth-child(4) { transform: translateY(1px) rotate(216deg) } .hxfw u:nth-child(5) { transform: translateY(1px) rotate(288deg) }
+.hxfw b { position: absolute; left: 11px; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: #fde68a }
+@keyframes hxbloom { from { scale: 0 } }
+/* rainbow */
+@keyframes hxhue { to { filter: hue-rotate(360deg) } }
+/* aqua */
+.hxrp { border-radius: 50%; border: 2px solid rgba(125, 211, 252, .95); box-shadow: 0 0 6px rgba(56, 189, 248, .7) }
+.hxdr { width: 7px; height: 10px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 35% 30%, #e0f7ff, #38bdf8 60%, #0369a1) }
+/* circuit */
+.hx-circuit .hxsc { inset: 0; overflow: hidden }
+.hxsc::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; top: 0; background: linear-gradient(90deg, transparent, #86efac, transparent); box-shadow: 0 0 8px 2px #22c55e; animation: hxscan 1s linear infinite }
+@keyframes hxscan { from { transform: translateY(-4px) } to { transform: translateY(calc(var(--hh, 48px) + 4px)) } }
+.hxpl { left: 0; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #bbf7d0; box-shadow: 0 0 8px 3px #22c55e }
+.hxbit { width: 5px; height: 5px; background: #4ade80; box-shadow: 0 0 5px 2px #22c55e }
+
+/* comic stickman fight */
+.hxfg { left: 0; top: 0; width: 44px; height: 54px; will-change: transform }
+.hxfg .fl { display: block; width: 44px; height: 54px; transform-origin: 50% 70% }
+.hxfg svg { display: block; transform-origin: 50% 50% }
+.hxsp2 { width: 5px; height: 5px; margin: -2px; background: #ffe14d; border: 1px solid #111; transform: rotate(45deg) }
+.hxfb { width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle, #fff 0, #fde047 28%, #f97316 55%, rgba(239, 68, 68, 0) 72%) }
+.hxrp.big { border-width: 4px; border-color: #f97316 }

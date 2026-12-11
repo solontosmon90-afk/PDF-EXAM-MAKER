@@ -12,9 +12,9 @@ window.SHOP_BS = [
   ['soft', 'Soft clay', 'Pressed-in, neumorphic', 150], ['candy', 'Candy', 'Moving stripes', 160],
   ['jelly', 'Jelly', 'Glossy and squishy', 180], ['neon', 'Neon', 'Glowing tube lights', 200],
   ['holo', 'Holo', 'Colour-shifting border', 220], ['gold', 'Gold', 'Shiny with a light sweep', 250],
-  ['mermaid', 'Mermaid 🐚', 'Pearl and sea-glass shimmer', 300], ['thunder', 'Thunder ⚡', 'Storm purple, lightning edge', 320],
-  ['unicorn', 'Unicorn 🦄', 'Pastel rainbow sparkle', 360], ['dragon', 'Dragon 🐉', 'Scaled, glowing with fire', 400],
-  ['phoenix', 'Phoenix 🔥', 'Living flames that rise', 450],
+  ['mermaid', 'Mermaid 🐚', 'Pearl and sea-glass shimmer', 460], ['thunder', 'Thunder ⚡', 'Storm purple, lightning edge', 480],
+  ['unicorn', 'Unicorn 🦄', 'Pastel rainbow sparkle', 500], ['dragon', 'Dragon 🐉', 'Scaled, glowing with fire', 540],
+  ['phoenix', 'Phoenix 🔥', 'Living flames that rise', 600],
   /* v48: buttons with their own shapes, so they are not all rounded rectangles */
   ['hex', 'Hexagon ⬡', 'Pointed left and right', 200], ['ticket', 'Ticket 🎫', 'Notches like a cinema ticket', 180],
   ['arrow', 'Arrow ➤', 'Points to the next thing', 170], ['slant', 'Slant', 'Leaning parallelogram', 150],
@@ -22,11 +22,11 @@ window.SHOP_BS = [
   ['ribbon', 'Ribbon 🎀', 'Swallow-tail ends', 200], ['blob', 'Blob', 'Wobbly organic shapes', 160],
   ['leaf', 'Leaf 🍃', 'Two sharp corners, two round', 170], ['retro', 'Retro pixel', 'Stepped 8-bit corners', 170],
   /* v49: more effect buttons */
-  ['lava', 'Lava 🌋', 'Cracked rock, flowing magma', 260], ['frost', 'Frost ❄️', 'Icy panel with icicle edge', 240],
-  ['galaxy', 'Galaxy 🌌', 'Twinkling starfield', 300], ['glitch', 'Glitch', 'RGB-split, cut corner', 280],
-  ['sakura', 'Sakura 🌸', 'Soft petal shapes', 220], ['circuit', 'Circuit', 'Green circuit board, scan line', 260],
-  ['rainbow', 'Rainbow 🌈', 'Flowing rainbow arch', 280], ['wood', 'Wood', 'Carved wooden planks', 200],
-  ['comic', 'Comic pop', 'Halftone dots, bold outline', 240], ['aqua', 'Aqua 💧', 'Water drop with moving waves', 260]
+  ['lava', 'Lava 🌋', 'Cracked rock, flowing magma', 440], ['frost', 'Frost ❄️', 'Icy panel with icicle edge', 420],
+  ['galaxy', 'Galaxy 🌌', 'Twinkling starfield', 460], ['glitch', 'Glitch', 'RGB-split, cut corner', 440],
+  ['sakura', 'Sakura 🌸', 'Soft petal shapes', 380], ['circuit', 'Circuit', 'Green circuit board, scan line', 400],
+  ['rainbow', 'Rainbow 🌈', 'Flowing rainbow arch', 420], ['wood', 'Wood', 'Carved wooden planks', 200],
+  ['comic', 'Comic pop', 'Halftone dots, bold outline', 420], ['aqua', 'Aqua 💧', 'Water drop with moving waves', 400]
 ];
 /* ---- new effects (they join the old ones in STORE, Settings → Effects picks them up automatically) ---- */
 window.SHOP_EXTRA = [

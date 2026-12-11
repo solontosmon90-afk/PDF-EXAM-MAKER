@@ -268,3 +268,9 @@ Remove v50: delete `js/fx.js`, `js/fxhover.js`, `css/fx.css` and their `<script>
 **Rebuilt classics** (`js/fxcore.js`): confetti, fireworks, coin shower, sparkles, hearts, emoji bursts/rain, flash and the finger trail now run on ONE shared canvas with real physics (cannons + paper flutter, rockets with trails and peony/ring/willow bursts, spinning bouncing coins, twinkling stars, glossy hearts). One animation loop, capped particle count (about half on weak phones), works on light and dark themes, removes itself when finished.
 
 **Button reactions are a premium perk**: only styles costing 240+ coins react (cheap ones don't), and the colours now match each button (the Dragon button is green/gold, so its glow and eyes are too). **Preview**: in the Store, Buttons have a *▶ Play reaction* button, Effects have *▶ Try it*.
+
+## v52 – premium-only reactions, comic stickman fight
+
+- **Reactions only on the coloured premium buttons** (350+ coins). Basic and cheap styles (Classic, Pill, Candy, Neon, Gold, Wood, shapes...) stay calm. The coloured styles now cost what they are worth: Sakura 380, Circuit 400, Aqua 400, Rainbow 420, Frost 420, Comic 420, Lava 440, Glitch 440, Mermaid 460, Galaxy 460, Thunder 480, Unicorn 500, Dragon 540, Phoenix 600; Crest buttons 600-720. (Already-owned styles stay owned.)
+- **New reactions** for Sakura (drifting petals, blossom), Rainbow (rainbow arc, colour-cycling glow), Aqua (ripples, droplets, wobble), Circuit (data pulses, scan line).
+- **Comic pop**: hover and two stickmen (red and blue headbands) float over the button and fight: dash, punch, kick, small impact frames on every hit, button jolts, and every 4th hit a BOOM! explosion. Poses swap in steps like comic frames. Client only, removed when the pointer leaves.

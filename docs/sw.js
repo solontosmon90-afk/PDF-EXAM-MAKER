@@ -3,7 +3,7 @@
    - Firebase SDK / fonts / KaTeX / pdf.js (versioned, they never change): cache-first in a separate cache, so they are
      downloaded ONCE instead of on every launch. That cache survives app updates.
    Bump CACHE whenever the app shell changes. */
-const CACHE = 'rq-v51', EXT = 'rq-ext-v1';
+const CACHE = 'rq-v52', EXT = 'rq-ext-v1';
 const SHELL = [
   './', 'index.html', 'manifest.json',
   'css/app.css', 'css/workarea.css', 'css/todo.css', 'css/shop.css', 'css/fx.css', 'css/crest.css',

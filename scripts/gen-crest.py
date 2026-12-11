@@ -120,7 +120,7 @@ def unicorn():
 # key: (display name, blurb, price, head fn, palette, life-layer kind)
 # palette: frame m1,m2,m3,dark,gem | plate p1,p2 | selected s1,s2 | accent a1,a2 | text | glow
 STY = {
- 'crestdragon':   ('Dragon crest 🐉', 'Gold frame, a dragon head that stirs', 520, dragon,   ('#fff1b8', '#e0a93a', '#8a5a12', '#3a1b05', '#ef4444'), ('#3a1410', '#1c0907'), ('#5a2218', '#2c100c'), ('#b91c1c', '#7f1d1d'), '#ffe9b0', '#fbbf24', 'blink'),
+ 'crestdragon':   ('Dragon crest 🐉', 'Gold frame, a dragon head that stirs', 680, dragon,   ('#fff1b8', '#e0a93a', '#8a5a12', '#3a1b05', '#ef4444'), ('#3a1410', '#1c0907'), ('#5a2218', '#2c100c'), ('#b91c1c', '#7f1d1d'), '#ffe9b0', '#fbbf24', 'blink'),
  'crestlion':     ('Lion crest 🦁',   'Golden mane that breathes',           520, lion,     ('#fff1b8', '#e8b34a', '#8a5a12', '#3a1b05', '#f59e0b'), ('#3b2a0a', '#1e1405'), ('#5b4010', '#2c1e08'), ('#b45309', '#78350f'), '#fff0b8', '#fbbf24', 'blink'),
  'crestwolf':     ('Wolf crest 🐺',   'Steel frame, glowing ice-blue eyes',  540, wolf,     ('#f1f8ff', '#9db9d6', '#3c5a7a', '#0f2236', '#38bdf8'), ('#0f2236', '#07121f'), ('#1a3a5a', '#0b1c30'), ('#0369a1', '#0c4a6e'), '#e0f2fe', '#7dd3fc', 'blink'),
  'crestfox':      ('Fox crest 🦊',    'Copper frame, a sly blinking fox',    520, fox,      ('#ffd9b8', '#d9803a', '#6b3314', '#2a1004', '#f97316'), ('#45200a', '#240e03'), ('#683410', '#34190a'), ('#c2410c', '#7c2d12'), '#ffe3c8', '#fb923c', 'blink'),
