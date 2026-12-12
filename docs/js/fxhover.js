@@ -20,7 +20,7 @@
    ===================================================================================================== */
 (function () {
   const CRESTS = ['crestdragon', 'crestlion', 'crestwolf', 'crestfox', 'crestcat', 'crestbunny', 'crestbutterfly', 'crestunicorn'];
-  const STY = ['dragon', 'phoenix', 'unicorn', 'mermaid', 'thunder', 'lava', 'frost', 'galaxy', 'glitch', 'comic', 'sakura', 'rainbow', 'aqua', 'circuit'].concat(CRESTS);
+  const STY = ['dragon', 'phoenix', 'unicorn', 'mermaid', 'thunder', 'lava', 'frost', 'galaxy', 'glitch', 'comic', 'sakura', 'rainbow', 'aqua', 'circuit', 'ninja', 'warrior', 'bounty', 'magical', 'mecha', 'slash', 'checker', 'isekai'].concat(CRESTS);
   const GATE = 350;                                                                   // reactions are a premium perk: only the coloured premium buttons (350+ coins) react; basic and cheap styles stay calm
   const can = k => { try { return shPrice('b:' + k) >= GATE } catch (e) { return true } };
   const SEL = STY.map(s => '.bs-' + s).join(',');
@@ -162,7 +162,7 @@
     win:   { h: [20, 9], n: [20, 15], hp: [20, 32], al: [[12, 17], [8, 8]], ar: [[28, 17], [32, 8]], ll: [[16, 42], [14, 52]], lr: [[24, 42], [26, 52]] },
     charge:{ h: [19, 10], n: [20, 16], hp: [18, 32], al: [[25, 23], [32, 22]], ar: [[27, 22], [33, 21]], ll: [[12, 41], [6, 50]], lr: [[24, 41], [30, 51]] }
   };
-  const stickSvg = (col, W, H) => '<svg viewBox="0 0 44 54" width="' + W + '" height="' + H + '" style="overflow:visible;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)"><g fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path class="b"/><path class="a"/><path class="l"/></g><circle class="h" r="6.6" fill="#fff" stroke="#111" stroke-width="3.4"/><path class="s" fill="none" stroke="' + col + '" stroke-width="3.8" stroke-linecap="round"/></svg>';
+  const stickSvg = (col, W, H, acc) => '<svg viewBox="0 0 44 54" width="' + W + '" height="' + H + '" style="overflow:visible;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)"><g fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path class="b"/><path class="a"/><path class="l"/></g><path class="wk" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round"/><path class="wl" fill="none" stroke="#e5e7eb" stroke-width="2.2" stroke-linecap="round"/><circle class="h" r="6.6" fill="#fff" stroke="#111" stroke-width="3.4"/><path class="s" fill="none" stroke="' + col + '" stroke-width="3.8" stroke-linecap="round"/><g class="acc">' + (acc || '') + '</g></svg>';
   function setPose(f, name) {
     const P = POSE[name], q = f.svg.querySelector.bind(f.svg), a = P.n[1] + 2;
     q('.b').setAttribute('d', 'M' + P.n + ' L' + P.hp);
@@ -170,6 +170,8 @@
     q('.l').setAttribute('d', 'M' + P.hp + ' L' + P.ll[0] + ' L' + P.ll[1] + ' M' + P.hp + ' L' + P.lr[0] + ' L' + P.lr[1]);
     q('.h').setAttribute('cx', P.h[0]); q('.h').setAttribute('cy', P.h[1]);
     q('.s').setAttribute('d', 'M' + (P.h[0] - 6) + ' ' + (P.h[1] - 1.5) + ' L' + (P.h[0] + 6) + ' ' + (P.h[1] - 1.5) + ' M' + (P.h[0] - 6) + ' ' + (P.h[1] - 1.5) + ' L' + (P.h[0] - 14) + ' ' + (P.h[1] - 5) + ' M' + (P.h[0] - 6) + ' ' + (P.h[1] - 1.5) + ' L' + (P.h[0] - 13) + ' ' + (P.h[1] + 1.5));
+    const ag = f.svg.querySelector('.acc'); if (ag) ag.setAttribute('transform', 'translate(' + P.h[0] + ' ' + P.h[1] + ')');
+    if (f.wp) { const hd = P.ar[1], e = P.ar[0], dx = hd[0] - e[0], dy = hd[1] - e[1], L = Math.hypot(dx, dy) || 1, d = 'M' + hd + ' L' + (hd[0] + dx / L * f.wp.len).toFixed(1) + ' ' + (hd[1] + dy / L * f.wp.len).toFixed(1); q('.wk').setAttribute('d', d); q('.wl').setAttribute('d', d); q('.wl').setAttribute('stroke', f.wp.col || '#e5e7eb') }
     f.pose = name;
   }
   B.comic = function (c) {
@@ -189,10 +191,10 @@
     const F1 = mkF(RED, w * .3, 1), F2 = mkF(BLU, w * .7, -1);
     const face = (f, d) => { f.face = d; f.svg.style.transform = 'scaleX(' + d + ')' };
     const vis = (f, o, ms) => { f.el.style.transition = ms ? 'opacity ' + ms + 'ms' : 'none'; f.el.style.opacity = o };
-    const put = (f, x, y) => { f.x = x; f.y = y; f.el.style.transform = 'translate(' + (x - HW) + 'px,' + (y - HH) + 'px)' };
+    const put = (f, x, y) => { f.tk = (f.tk || 0) + 1; f.el.getAnimations().forEach(a => a.cancel()); f.x = x; f.y = y; f.el.style.transform = 'translate(' + (x - HW) + 'px,' + (y - HH) + 'px)' };
     const move = (f, x, y, ms, ease) => {
-      const to = 'translate(' + (x - HW) + 'px,' + (y - HH) + 'px)', a = f.el.animate([{ transform: 'translate(' + (f.x - HW) + 'px,' + (f.y - HH) + 'px)' }, { transform: to }], { duration: ms, easing: ease || 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
-      a.onfinish = () => { f.el.style.transform = to; a.cancel() }; f.x = x; f.y = y;
+      const tk = f.tk = (f.tk || 0) + 1, to = 'translate(' + (x - HW) + 'px,' + (y - HH) + 'px)', a = f.el.animate([{ transform: 'translate(' + (f.x - HW) + 'px,' + (f.y - HH) + 'px)' }, { transform: to }], { duration: ms, easing: ease || 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+      a.onfinish = () => { if (f.tk === tk) f.el.style.transform = to; a.cancel() }; f.x = x; f.y = y;
     };
     const spin = (f, deg, ms) => f.fl.animate([{ rotate: '0deg' }, { rotate: deg + 'deg' }], { duration: ms, easing: 'ease-out', fill: 'none' });
     const flash = o => { try { inv.animate([{ opacity: 0 }, { opacity: o, offset: .15, easing: 'steps(1)' }, { opacity: 0, offset: .5, easing: 'steps(1)' }, { opacity: o * .7, offset: .65, easing: 'steps(1)' }, { opacity: 0 }], { duration: 220 }) } catch (e) { } };
@@ -415,6 +417,8 @@
   addEventListener('resize', () => stop(true), { passive: true });
   addEventListener('blur', () => stop(true));
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(true) });
+
+  window.FXH = { B, mk, piece, rnd, lite, perim, POSE, stickSvg, setPose, get cur() { return cur } };
 
   /* Store preview: the preview buttons ignore the mouse, so a Play button starts the reaction on the selected one */
   window.fxhCan = k => !!B[k] && can(k);
