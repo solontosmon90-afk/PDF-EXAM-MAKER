@@ -294,3 +294,13 @@ Hovering (or pressing) one runs a little show above the button, built on a share
 - Breathing blade: water form + flame form swirls, final form, demon dissolves (sometimes it hits back first)
 - RPG window: truck-isekai gag, reincarnation circle, slime battle with damage numbers and HP bar, level up (or GAME OVER)
 All pieces are capped and removed when the pointer leaves; client only. Also fixed a timing race that could leave fighters in the wrong spot after the speed-blitz (also in the Comic brawl). Home footer shows v54, cache `rq-v54`.
+
+## v55 – multi-scene shows, light-orb fights, Soul slash split, six new effects
+
+- **No more repetition**: every anime button now loops through several different scenes (never the same one twice in a row) and everything runs about 25% faster. `js/fxshows.js` (stage + original scenes) and `js/fxshows2.js` (extra scenes).
+- **Light-orb fights**: in every show the fighters can turn into orbs of light that circle the button at insane speed (with comet tails) and clash head-on, then a final burst.
+- **Soul slash**: new scene - a giant eye peers, looks around, FLASHES, a slice cuts through with shaking, and the button itself slides into two halves, glows along the cut, then rejoins. Plus a rain-of-cuts scene that shatters the button into shards and reassembles it.
+- **Button-breaking finales** elsewhere: Warrior (ki barrage -> button shatters), RPG (meteor spell -> button shatters).
+- **New scenes**: Shinobi (shuriken storm, seal jutsu), Warrior (ki barrage, super dive crash), Pirate (giant fist smash, slingshot), Moon magic (heart shower, moon tiara boomerang), Mecha (drone swarm, transformation), Breathing blade (thunder form, moon form), RPG window (meteor spell, mimic chest).
+- **Six new Store effects** (`js/fxanimefx.js`): Katana slash, Light orbs, Mega beam, Power aura (right answers); Cursed eye, Gloom (wrong answers).
+- Fixed a name clash that would have hidden the new scenes; home footer v55, cache `rq-v55`.

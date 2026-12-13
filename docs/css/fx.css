@@ -189,3 +189,12 @@ body.tout .katex, body.tout .katex *, body.tout input, body.tout textarea, body.
 .hxmsl { width: 10px; height: 4px; background: #e5e7eb; border: 1px solid #111; border-radius: 2px }
 .hxbar { display: block; width: 32px; height: 6px; border: 1.5px solid #111; background: #7f1d1d; border-radius: 3px; overflow: hidden }
 .hxbar u { display: block; height: 100%; background: #22c55e; transform-origin: 0 50%; transition: transform .2s }
+
+/* v55 acts */
+.hxlo { border-radius: 50%; background: radial-gradient(circle, #fff 0, #fff 30%, var(--sc, #fde047) 62%, rgba(255, 255, 255, 0) 72%); box-shadow: 0 0 8px 3px var(--sc, #fde047) }
+.hxcutg { background: linear-gradient(90deg, transparent, #fff 10% 90%, transparent); box-shadow: 0 0 14px 5px #fff, 0 0 30px 10px rgba(255, 255, 255, .6); transform-origin: 50% 50% }
+.hxgfist { width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ef4444 55%, #991b1b); border: 3px solid #4a2a0c; box-shadow: 0 0 12px 4px rgba(239, 68, 68, .6) }
+.hxdrone { width: 8px; height: 8px; margin: -4px; background: #67e8f9; border: 1.5px solid #111; border-radius: 2px; box-shadow: 0 0 6px 2px #22d3ee }
+.hxtiara { width: 22px; height: 22px; margin: -11px; border: 4px solid #fde047; border-radius: 50%; box-shadow: 0 0 8px 2px #f472b6 }
+.hxcres { width: 20px; height: 20px; margin: -10px; border-radius: 50%; box-shadow: inset -6px 0 0 0 #e0f2fe, 0 0 8px #7dd3fc }
+.hxbolt { width: 10px; height: 6px; border: 1.5px solid #111; border-radius: 1px }

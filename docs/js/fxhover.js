@@ -384,12 +384,12 @@
     if (!B[sty] || !can(sty) || calm() || off() || document.hidden) return;
     const r = btn.getBoundingClientRect();
     if (r.width < 30 || r.height < 18 || r.height > 220 || r.bottom < 0 || r.top > innerHeight) return;
-    const root = mk('hxa hx-' + sty, 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px');
+    const root = mk('hxa hx-' + sty + ' bs-' + sty, 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px');
     if (front) root.style.zIndex = 9;
     document.body.appendChild(root);
     const c = { btn, root, sty, x0: r.left, y0: r.top, w: r.width, h: r.height, anims: [], iv: [], tm: [], alive: 0, n: 0 };
     cur = c;
-    let spec; try { spec = B[sty](c) } catch (e) { stop(true); return }
+    let spec; try { spec = B[sty](c) } catch (e) { try { console.error('hover reaction failed: ' + (e && e.stack || e)) } catch (x) { } stop(true); return }
     try { c.anims.push(btn.animate(spec.btn.frames, spec.btn.opt)) } catch (e) { }
     if (spec.badge && pseudoOk) { try { c.anims.push(btn.animate(spec.badge.frames, Object.assign({ pseudoElement: '::after' }, spec.badge.opt))) } catch (e) { } }
     if (spec.tick && spec.ms) { spec.tick(c); c.iv.push(setInterval(() => { if (cur !== c || !btn.isConnected) { stop(true); return } spec.tick(c) }, spec.ms)) }
