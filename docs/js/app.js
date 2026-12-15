@@ -276,8 +276,8 @@ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.downl
 /* ===== Export for the Roblox game =====
    { title, questions:[ { q, c:[4 choices], a:'A'-'D', e:explanation, s:subject } ] }
    Only questions with an answer key and exactly-usable four choices; duplicates (same wording) are dropped. */
-function gameQs(){const out=[],seen=new Set();
-sets.forEach(st=>Q(st).forEach(q=>{const c=(q.c||[]).map(v=>String(v||'').trim());
+function gameQs(list=sets){const out=[],seen=new Set();
+list.forEach(st=>Q(st).forEach(q=>{const c=(q.c||[]).map(v=>String(v||'').trim());
 if(!/^[A-D]$/.test(q.a||'')||c.length<4||!c.slice(0,4).every(Boolean))return;
 const k=nk(q.q);if(seen.has(k))return;seen.add(k);
 const xa=q.x&&q.x[q.a]?q.x[q.a]+' ':'';out.push({q:q.q,c:c.slice(0,4),a:q.a,e:(xa+(q.e||'')).trim(),s:subjOf(st,q)})}));return out}
@@ -288,6 +288,13 @@ if(!out.length){alert('No questions with an answer key and four choices yet.');r
 const text=JSON.stringify({title:'Game questions',questions:out},null,1),skip=all-out.length,note=skip>0?' ('+skip+' skipped: no answer key, fewer than 4 choices, or duplicates)':'';
 if(copy){if(await gameCopy(text))toast('Copied '+out.length+' questions'+note+'. Paste them into game_questions_x7k2.json');else alert('Copy failed. Use Download file instead.')}
 else{await giveFile(new Blob([text],{type:'application/json'}),'game_questions_x7k2.json','application/json','Game questions');toast('Exported '+out.length+' questions'+note)}}
+
+/* one quiz only, in the same format (Flash Arena loads it as is) */
+async function exportQuiz(){const out=gameQs([cur]),skip=Q(cur).length-out.length;
+if(!out.length){alert('This quiz has no questions with an answer key and four choices.');return}
+const name=(String(cur.title||'').replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').trim().slice(0,60)||'quiz')+'.json';
+await giveFile(new Blob([JSON.stringify({title:cur.title,questions:out},null,1)],{type:'application/json'}),name,'application/json',cur.title);
+toast('Exported '+out.length+' questions'+(skip?' ('+skip+' skipped)':''))}
 
 /* ===== Backup / restore ===== */
 async function bkExport(){const d={};LDB.d.forEach((v,k)=>{d[k]=v});let nb=[];try{nb=await nbAll()}catch(e){}
@@ -412,7 +419,7 @@ const tile=(i,t,d,f,c)=>`<button class="tile ${c||''}" onclick="${f}"><span>${i}
 return `<div class="row" style="align-items:center"><button class="b" style="flex:none;width:56px" onclick="view='home';render()">←</button><h2 style="margin:0 0 0 8px">${esc(cur.title)}</h2></div><small>${cur.n} questions</small>`+
 (p?`<div class="card" style="cursor:default"><div class="sh"><b>Your attempt</b><small>${n} / ${tot} answered</small></div><div class="pbar"><i style="width:${Math.round(100*n/Math.max(1,tot))}%"></i></div><button class="b p" onclick="resume()">Resume</button></div>`:'')+
 `<div class="sec">Options</div><div class="card" style="cursor:default;padding:4px 16px">${sw('c','Shuffle A–D','Mix the order of the choices')}${sw('q','Random question order','Shuffle the order and numbers')}${sw('r','Retry mode','Explains only the answer you picked, then lets you try again. First try counts.')}${sw('w','Missed questions come back','Get one wrong and it is mixed back into the remaining questions until you get it right. First try still counts.')}</div>`+
-`<div class="sec">Start</div><div class="tiles">${tile('▶','Start new','All questions',"start('all')",'primary')}${tile('🚩','Flagged',fl+' saved',"start('flag')")}${tile('🔥','Hard',hardN+' found',"start('hard')")}${tile('🃏','Flashcards','Flip to reveal',"fcStart()")}${tile('⏱','Mock exam','Timed, no hints',"mockAsk()")}</div>`+
+`<div class="sec">Start</div><div class="tiles">${tile('▶','Start new','All questions',"start('all')",'primary')}${tile('🚩','Flagged',fl+' saved',"start('flag')")}${tile('🔥','Hard',hardN+' found',"start('hard')")}${tile('🃏','Flashcards','Flip to reveal',"fcStart()")}${tile('📤','Export JSON','This quiz only',"exportQuiz()")}${tile('⏱','Mock exam','Timed, no hints',"mockAsk()")}</div>`+
 (USE_FB?`<div class="sec">Multiplayer</div><div class="tiles">${tile('⚔','Battle','1v1 score race',"battleAsk()")}${tile('👹','Boss fight','Co-op vs boss',"coopAsk()")}${tile('🤝','Solve together','Same question, shared paper',"solveAsk()")}</div>`:'')+
 (isEd?`<div class="sec">Manage</div><div class="row"><button class="b" onclick="renameSet()">✎ Rename</button><button class="b" onclick="setSubject()">🏷 Subject</button></div><div class="row"><button class="b" onclick="setFolder()">📁 Folder</button><button class="b" onclick="del()">🗑 Delete</button></div>`:'')}
 function start(f,n,m){const old=mine[cur.id],tot=Q(cur).length;let sub=null;
