@@ -1105,8 +1105,22 @@ function wbOpen() {
   document.body.appendChild(o); document.body.classList.add('wbfs'); document.documentElement.style.overflow = 'hidden'; wbFull = { o, surf: null }; render();
   wbClock = setInterval(() => { const t = document.getElementById('tm') || document.getElementById('bxt'), d = document.getElementById('wbtime'); if (d) d.textContent = t ? t.textContent : '' }, 500);
 }
+/* The full-screen paper on its own (floating tool pills and all), opened by whiteboard.js without a quiz. */
+function wbOpenBoard(m, onClose) {
+  if (wbFull) return false;
+  wbLoad(); wbEnsure(m.k); padM = m;
+  document.querySelectorAll('#wbfull.wbout').forEach(e => e.remove());
+  const o = document.createElement('div'); o.id = 'wbfull';
+  o.innerHTML = '<div class="wbstage"><canvas id="wbc"></canvas></div><div class="wbhud wbtl"><button class="wbchip" onclick="wbClose()">✕ Close</button></div>' +
+    '<div class="wbhud wbtr"><span class="wbchip" id="wbroom"></span></div><div id="wbbar"></div>';
+  document.body.appendChild(o); document.body.classList.add('wbfs'); document.documentElement.style.overflow = 'hidden';
+  wbFull = { o, surf: null, board: m, onClose };
+  wbFull.surf = wbSurface(document.getElementById('wbc'), m.k, true); wbBar();
+  return true;
+}
 function wbClose() {
   if (!wbFull) return;
+  if (wbFull.onClose) wbFull.onClose();
   wbPopClose(); clearInterval(wbClock); if (wbFull.surf) wbFull.surf.destroy();
   const o = wbFull.o; o.classList.add('wbout'); setTimeout(() => o.remove(), 170);          // fade out instead of vanishing
   wbFull = null; wbPoN = ''; padDown = null; document.body.classList.remove('wbfs');
@@ -1126,6 +1140,7 @@ function wbHead() {
 }
 function wbSync() {
   if (!wbFull) return;
+  if (wbFull.board) { padM = wbFull.board; wbBar(); wbFull.surf.refresh(); return }   // standalone whiteboard: no question underneath
   if (!document.getElementById('pc')) { wbClose(); return }
   const k = padM.k; wbHead(); wbBar();
   if (!wbFull.surf || wbFull.surf.k !== k) {
