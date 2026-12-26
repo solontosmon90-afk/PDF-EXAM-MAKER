@@ -273,6 +273,19 @@ function wbOutline(c, w) {
   };
   return Lf.concat(cap(n - 1, th => th + Math.PI / 2), Rt.reverse(), cap(0, th => th - Math.PI / 2));
 }
+/* Fountain ink as round dabs joined by quads, all wound the same way: overlaps can never cancel into holes on tight turns. */
+function wbPenFill(x, s, live) {
+  const c = wbCenter(s.p, s.sm === undefined ? .35 : s.sm, s.w, live), rad = q => Math.max(.35, s.w * q[2] / 2);
+  x.beginPath();
+  c.forEach((b, i) => {
+    const r = rad(b); x.moveTo(b[0] + r, b[1]); x.arc(b[0], b[1], r, 0, 6.2832);
+    if (!i) return;
+    const a = c[i - 1], ra = rad(a), dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy); if (!d) return;
+    const nx = -dy / d, ny = dx / d;
+    x.moveTo(a[0] - nx * ra, a[1] - ny * ra); x.lineTo(b[0] - nx * r, b[1] - ny * r); x.lineTo(b[0] + nx * r, b[1] + ny * r); x.lineTo(a[0] + nx * ra, a[1] + ny * ra); x.closePath();
+  });
+  x.fill();
+}
 function wbPenPoly(s, live) {
   const key = (s.sm === undefined ? .35 : s.sm) + '|' + s.p.length;
   if (!live) { const c = wbCache.get(s); if (c && c.key === key) return c.poly }
@@ -311,6 +324,7 @@ function wbGrain(s, q, live) {
   if (!live) wbGrainCache.set(s, { key, d: out });
   return out;
 }
+let wbBg = [], wbPenAt = 0;   // standalone board's pictures (drawn on the paper, under the ink); last Pencil contact
 const wbSm = s => s.sm === undefined ? .35 : s.sm;
 const wbPrAvg = p => { let n = 0, t = 0; for (const q of p) if (q[2] !== undefined) { t += q[2]; n++ } return n ? t / n : .6 };
 
@@ -327,7 +341,7 @@ function wbDraw(x, s, from, live) {
     x.beginPath(); x.arc(p[0][0], p[0][1], s.w / 2 * (s.t === 'pen' && p[0][2] !== undefined ? .5 + p[0][2] : 1), 0, 7); x.fill();
   } else if (s.t === 'pen') {
     if (p.length === 2) line(p);                                                 // straight (Shift-locked) line
-    else { const o = wbPenPoly(s, live); x.beginPath(); x.moveTo(o[0][0], o[0][1]); for (let i = 1; i < o.length; i++) x.lineTo(o[i][0], o[i][1]); x.closePath(); x.fill() }
+    else wbPenFill(x, s, live);
   } else if (s.t === 'ball') wbQuadPath(x, wbStream(p, wbSm(s)));
   else if (s.t === 'dash') { x.lineCap = 'butt'; x.setLineDash([s.w * 3, s.w * 2.4]); wbQuadPath(x, wbStream(p, wbSm(s))) }
   else if (s.t === 'pencil') {
@@ -349,6 +363,7 @@ function wbPaper(x, x0, y0, x1, y1, sc = 1) {
   if (P === 'grid') { x.beginPath(); for (let a = gx; a < x1; a += st) { x.moveTo(a, y0); x.lineTo(a, y1) } for (let b = gy; b < y1; b += st) { x.moveTo(x0, b); x.lineTo(x1, b) } x.stroke() }
   else if (P === 'lines') { x.beginPath(); for (let b = gy; b < y1; b += st) { x.moveTo(x0, b); x.lineTo(x1, b) } x.stroke() }
   else if (P === 'dots') { x.fillStyle = '#a9b2c3'; const d = Math.max(2.4, 1.6 / sc); for (let b = gy; b < y1; b += st) for (let a = gx; a < x1; a += st) x.fillRect(a - d / 2, b - d / 2, d, d) }
+  for (const m of wbBg) if (m.el && m.el.complete && !m.deleted) x.drawImage(m.el, m.x, m.y, m.w, m.h);
 }
 
 /* ---- world extent: the paper has no edges. Bounds are cached per stroke (never for one still being drawn). ---- */
@@ -904,11 +919,13 @@ function wbSurface(c, k, zoom) {
     try { c.setPointerCapture(e.pointerId) } catch (_) { }
     const touch = e.pointerType === 'touch', q = at(e);
     if (e.pointerType === 'pen') {
+      wbPenAt = Date.now();
       if (WB.pencil === null) { WB.pencil = true; wbPref(); wbBar(); if (zoom) toast('Pencil detected: fingers now move the paper') }
       if (padDown && padDown.type === 'touch') { cancel(); padDown = null } touches.clear(); pinch = null;
     }
     if (touch) {
       if (padDown && padDown.type === 'pen') return;
+      if (WB.pencil && (Date.now() - wbPenAt < 500 || e.width > 50 || e.height > 50)) return;   // resting palm
       touches.set(e.pointerId, q);
       if (zoom && touches.size >= 2) {
         if (!pinch) { if (padDown) cancel(); padDown = { id: 'pinch', type: 'touch' }; pinch = { ...two(), t: Date.now(), moved: 0, n: 2 }; wbFade(true) }
@@ -946,6 +963,7 @@ function wbSurface(c, k, zoom) {
     }
   };
   c.onpointerup = c.onpointercancel = c.onlostpointercapture = e => {
+    if (e.pointerType === 'pen') wbPenAt = Date.now();
     const was = touches.delete(e.pointerId);
     if (pinch) { if (was && !touches.size) { const g = pinch; pinch = null; padDown = null; if (Date.now() - g.t < 300 && g.moved < 24) (g.n > 2 ? padRedo : padUndo)(); done(); released() } return }
     if (!padDown || e.pointerId !== padDown.id) return;
@@ -1162,7 +1180,7 @@ addEventListener('keydown', e => {
   if (wbTyping(e)) return;
   const key = e.key, z = key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
   if (e.altKey && !mod && (key === 'ArrowLeft' || key === 'ArrowRight') && document.querySelector('.qnav')) { e.preventDefault(); wbQNav(key === 'ArrowRight'); return }
-  if (!document.getElementById('pc')) return;
+  if (!document.getElementById('pc') && !(wbFull && wbFull.board)) return;
   if (mod && (z === 'z' || z === 'y')) { e.preventDefault(); (z === 'y' || e.shiftKey ? padRedo : padUndo)(); return }
   if (mod || e.altKey) return;
   if (key === 'Escape') {
