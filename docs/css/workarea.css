@@ -158,7 +158,7 @@ body .pad canvas { -webkit-tap-highlight-color: transparent; width: 100%; backgr
 #wbdock #wbnav .qnav button, #wbdock #wbnav .qnav button:first-child, #wbdock #wbnav .qnav button:last-child { position: static; left: auto; right: auto; bottom: auto; padding: 7px 16px }
 
 #wbbar { left: auto; right: calc(var(--sa-r) + 8px); top: calc(var(--sa-t) + 54px); bottom: calc(var(--sa-b) + 8px); transform: none; max-width: none; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; pointer-events: none; animation: wbBarR .26s cubic-bezier(.2, .8, .2, 1) .05s backwards }
-#wbbar > .wbrow, #wbbar > .wbball { pointer-events: auto }
+#wbbar > .wbrow, #wbbar > .wbball, #wbbar > .wbpo { pointer-events: auto }
 .wbrow { flex-direction: column; align-items: center; max-height: 100%; overflow-x: hidden; overflow-y: auto; border-radius: 26px; gap: 3px }
 .wbrow button { width: 42px; min-width: 42px; padding: 0 }
 .wbrow button[data-dot] { width: 26px; min-width: 26px; margin: 3px 0 }

@@ -2,7 +2,7 @@
    wb/{room}/obj/{uid} holds one person's strokes, wb/{room}/live/{uid} the stroke being drawn. */
 (() => {
 const css = document.createElement('style');
-css.textContent = '#lbOpen{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:50;border:0;border-radius:99px;padding:10px 14px;background:var(--card);color:var(--fg);cursor:pointer;box-shadow:0 2px 8px #0004}body.wbfs #lbOpen{display:none}#wbfull{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#lbx{position:absolute;left:50%;transform:translateX(-50%);top:calc(56px + env(safe-area-inset-top));display:flex;gap:6px;max-width:96%;overflow-x:auto;white-space:nowrap;z-index:5}#lbx button{flex:none}';
+css.textContent = '#lbOpen{position:fixed;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:50;border:0;border-radius:99px;padding:10px 14px;background:var(--card);color:var(--fg);cursor:pointer;box-shadow:0 2px 8px #0004}body.wbfs #lbOpen{display:none}#wbfull{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';
 document.head.appendChild(css);
 const b = document.createElement('button'); b.id = 'lbOpen'; b.textContent = '♾ Board'; b.onclick = open; document.body.appendChild(b);
 
@@ -90,12 +90,10 @@ function addImg(code, d, mine) {
 }
 async function extras(code, uid, un) {
   room = code; wbBg = [];
-  const bar = document.createElement('div'); bar.id = 'lbx'; wbFull.o.appendChild(bar);
-  const file = document.createElement('input'); file.type = 'file'; file.accept = 'application/pdf,image/*'; file.hidden = true; bar.appendChild(file);
+  const file = document.createElement('input'); file.type = 'file'; file.accept = 'application/pdf,image/*'; file.hidden = true; file.id = 'lbfile'; wbFull.o.appendChild(file);
   file.onchange = () => { const f = file.files[0]; file.value = ''; if (f) take(f) };
-  for (const [t, f] of [['⌫ Stroke eraser', () => { WB.erMode = 'obj'; wbTool('obj') }], ['📋 Paste', clip], ['📄 Insert PDF / image', () => file.click()], ['💾 Save PDF', save], ['🗑 Last picture', drop], ['⌨ Keys', () => alert(HELP)]]) {
-    const b = document.createElement('button'); b.className = 'wbchip'; b.textContent = t; b.onclick = f; bar.appendChild(b);
-  }
+  wbFull.board.items = [['⌫ Stroke eraser', () => { WB.erMode = 'obj'; wbTool('obj') }], ['📋 Paste', clip], ['📄 Insert PDF / image', () => file.click()], ['💾 Save PDF', save], ['🗑 Last picture', drop], ['⌨ Keys', () => alert(HELP)]];
+  wbBar();
   const paste = e => { const f = [...e.clipboardData.files].find(f => f.type.startsWith('image/') || f.type === 'application/pdf'); if (f) { e.preventDefault(); e.stopImmediatePropagation(); take(f) } };
   window.addEventListener('paste', paste, true); un.push(() => window.removeEventListener('paste', paste, true));
   const keys = e => {

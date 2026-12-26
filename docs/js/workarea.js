@@ -1039,11 +1039,13 @@ function wbPill() {
     wbDots() + '<span class="wbsep"></span>' +
     wbB(po === 'brush', '◉<small>▾</small>', 'Size and smoothing', "wbPo('brush')") +
     wbB(false, '↶', 'Undo (Ctrl+Z)', 'padUndo()') + wbB(false, '↷', 'Redo (Ctrl+Y)', 'padRedo()') +
+    (wbFull && wbFull.board ? wbB(po === 'board', '＋<small>▾</small>', 'Insert, paste and save', "wbPo('board')") : '') +
     wbB(po === 'more', '⋯', 'More', "wbPo('more')");
   let pop = '';
   if (po === 'pens') pop = WB_PENS.map(([id, ic, n]) => wbB(WB.penT === id && wbIsInk(WB.tool), `${ic} ${n.replace(/ \(.*/, '')}`, n, `wbTool('${id}')`)).join('');
   if (po === 'shapes') pop = WBS.map(([id, ic, n]) => wbB(WB.tool === id, `${ic} ${n.replace(/ \(.*/, '')}`, n, `wbTool('${id}')`)).join('') + wbB(!!WB.dashShapes, '┅ Dashed shapes', 'Draw new lines, arrows and shapes dashed', 'wbDashToggle()');
   if (po === 'brush') pop = wbSliders() + (wbIsEraser(wbT()) ? wbErMode() : '');
+  if (po === 'board' && wbFull && wbFull.board) pop = (wbFull.board.items || []).map(([label], i) => wbB(false, label, label, `wbBoardDo(${i})`)).join('');
   if (po === 'more') pop =
     wbB(false, '📄 ' + ({ plain: 'Plain', grid: 'Grid', lines: 'Lined', dots: 'Dots' })[WB.paper], 'Paper style', 'wbPaperNext()') +
     wbB(!!WB.pencil, '✍️ Pencil only', 'When on, fingers move the paper and only the Pencil draws', 'wbPencil()') + wbErMode() +
@@ -1071,6 +1073,7 @@ function wbTool(t) {
 }
 function wbPenClick() { if (wbIsInk(WB.tool)) wbPo('pens'); else wbTool(WB.penT || 'pen') }
 function wbDashToggle() { WB.dashShapes = !WB.dashShapes; wbPref(); wbBar() }
+function wbBoardDo(i) { const f = wbFull.board.items[i][1]; wbPoN = ''; wbBar(); f() }
 function wbErToggle() { WB.erMode = WB.erMode === 'obj' ? 'er' : 'obj'; if (wbIsEraser(WB.tool)) WB.tool = WB.erMode; wbPref(); wbBar() }
 function wbColor(c) { wbSetCol(c); wbPref(); wbBar() }
 function wbSize(v) { WB.w[wbSizeKind()] = +v; wbPref() }
